@@ -2135,40 +2135,208 @@ window.addEventListener("popstate", __mmScheduleSync);
 
 
 
+
 <!-- MM_T1_S -->
 <script>
-try {
-  const cur = JSON.parse(localStorage.getItem("mm_disabled_hubs_v1") || "{}");
-  delete cur["DDCET (GTU)"];
-  delete cur["ddcet (gtu)"];
-  localStorage.setItem("mm_disabled_hubs_v1", JSON.stringify(cur));
-} catch (_) {}
+const MM_M_KEY = "mm_disabled_mocks_v1";
+const MM_H_KEY = "mm_disabled_hubs_v1";
 
-function __mmEnsureHubsVisible() {
-  const hdr = Array.from(document.querySelectorAll("div,h2,h3,h4,span,p")).find(
-    el => el.children.length === 0 && (el.textContent || "").trim() === "All-India Exam Hubs"
-  );
-  if (!hdr) return;
-  let sec = hdr.parentElement;
-  for (let i = 0; i < 4 && sec && sec !== document.body; i++) {
-    sec.style.removeProperty("display");
-    sec.style.setProperty("visibility", "visible", "important");
-    Array.from(sec.querySelectorAll("*")).forEach(ch => {
-      if (ch.style && ch.style.display === "none") {
-        const txt = (ch.innerText || "").toLowerCase();
-        if (/ddcet|gujcet|ssc|rrb|jee|gate|open\s*→/i.test(txt)) {
-          ch.style.removeProperty("display");
-          ch.style.setProperty("visibility", "visible", "important");
-        }
-      }
-    });
-    if ((sec.innerText || "").toLowerCase().includes("ddcet")) break;
-    sec = sec.parentElement;
+function mmLoadMap(k) {
+  try {
+    const v = JSON.parse(localStorage.getItem(k) || "{}");
+    return v && typeof v === "object" ? v : {};
+  } catch (_) {
+    return {};
   }
 }
 
-setInterval(__mmEnsureHubsVisible, 300);
-document.addEventListener("DOMContentLoaded", __mmEnsureHubsVisible);
+function mmSaveMap(k, obj) {
+  try {
+    localStorage.setItem(k, JSON.stringify(obj || {}));
+  } catch (_) {}
+}
+
+window.MM_DISABLED_MOCKS = mmLoadMap(MM_M_KEY);
+window.MM_DISABLED_HUBS = mmLoadMap(MM_H_KEY);
+window.MM_CUSTOM_MOCKS = window.MM_CUSTOM_MOCKS || [];
+
+async function mmSyncFromFirebase() {
+  if (typeof fbGet !== "function") return;
+  try {
+    const dm = await fbGet("disabled_mocks_db");
+    if (dm && typeof dm === "object") {
+      window.MM_DISABLED_MOCKS = Object.assign({}, mmLoadMap(MM_M_KEY), dm);
+      mmSaveMap(MM_M_KEY, window.MM_DISABLED_MOCKS);
+    }
+    const dh = await fbGet("disabled_hubs_db");
+    if (dh && typeof dh === "object") {
+      window.MM_DISABLED_HUBS = Object.assign({}, mmLoadMap(MM_H_KEY), dh);
+      mmSaveMap(MM_H_KEY, window.MM_DISABLED_HUBS);
+    }
+    const cm = await fbGet("custom_mocks_db");
+    if (cm) window.MM_CUSTOM_MOCKS = Array.isArray(cm) ? cm : Object.values(cm);
+  } catch (_) {}
+}
+
+const MM_HUBS_LIST = [
+  "DDCET (GTU)",
+  "GUJCET Prep",
+  "SSC CGL & CHSL",
+  "RRB NTPC & Group D",
+  "JEE Main & Adv",
+  "GATE & Technical"
+];
+
+function mmGetTestsList() {
+  const s = new Set([
+    "DDCET 2025 Mock Test",
+    "DDCET 2026 Mock Test",
+    "DDCET 2024 Mock Test",
+    "GUJCET Full Syllabus Mock Test 1",
+    "SSC CGL Tier-1 All-India Live Mock",
+    "RRB NTPC CBT-1 Grand Mock Test",
+    "JEE Main 2026 Full Pattern Test",
+    "GATE Core Engineering Mock"
+  ]);
+  (window.MM_CUSTOM_MOCKS || []).forEach(m => { if (m && m.title) s.add(String(m.title).trim()); });
+  document.querySelectorAll("div,h3,h4,b,strong,span").forEach(el => {
+    if (el.closest("#mm-direct-toggle-panel")) return;
+    if (el.children.length === 0) {
+      const t = (el.textContent || "").trim();
+      if (t.length >= 8 && t.length <= 75 && /mock\s*test/i.test(t)) s.add(t);
+    }
+  });
+  return Array.from(s);
+}
+
+async function mmToggleMock(name) {
+  const cur = mmLoadMap(MM_M_KEY);
+  cur[name] = !cur[name];
+  window.MM_DISABLED_MOCKS = cur;
+  mmSaveMap(MM_M_KEY, cur);
+  if (typeof fbPut === "function") {
+    try { await fbPut("disabled_mocks_db", cur); } catch (_) {}
+  }
+  mmRenderAdminDrawer();
+  mmApplyOffStates();
+}
+
+async function mmToggleHub(name) {
+  const cur = mmLoadMap(MM_H_KEY);
+  cur[name] = !cur[name];
+  window.MM_DISABLED_HUBS = cur;
+  mmSaveMap(MM_H_KEY, cur);
+  if (typeof fbPut === "function") {
+    try { await fbPut("disabled_hubs_db", cur); } catch (_) {}
+  }
+  mmRenderAdminDrawer();
+  mmApplyOffStates();
+}
+
+function mmFindCard(el, reMarker) {
+  let cur = el;
+  let steps = 0;
+  while (cur && cur !== document.body && steps < 7) {
+    const t = cur.innerText || "";
+    if (t.length > 8 && t.length < 320 && reMarker.test(t) && !/available mock tests|all-india exam hubs/i.test(t)) {
+      return cur;
+    }
+    cur = cur.parentElement;
+    steps++;
+  }
+  return null;
+}
+
+function mmApplyOffStates() {
+  if (typeof isOwnerUser === "function" && isOwnerUser()) return;
+  const offMocks = Object.entries(mmLoadMap(MM_M_KEY)).filter(([, v]) => v === true).map(([k]) => String(k).toLowerCase().trim()).filter(Boolean);
+  const offHubs = Object.entries(mmLoadMap(MM_H_KEY)).filter(([, v]) => v === true).map(([k]) => String(k).toLowerCase().trim()).filter(Boolean);
+
+  document.querySelectorAll("div,h2,h3,h4,b,strong,span,p").forEach(el => {
+    if (el.closest("#mm-direct-toggle-panel")) return;
+    if (el.children.length === 0) {
+      const txt = (el.textContent || "").toLowerCase().trim();
+      if (!txt || txt.length < 4) return;
+      if (offMocks.some(k => txt === k || txt.includes(k))) {
+        const mc = mmFindCard(el, /(start\s*→|unlock|mins|qs|marks)/i);
+        if (mc) mc.style.setProperty("display", "none", "important");
+      }
+      if (offHubs.some(k => txt === k || txt.includes(k))) {
+        const hc = mmFindCard(el, /open\s*→/i);
+        if (hc) hc.style.setProperty("display", "none", "important");
+      }
+    }
+  });
+}
+
+function mmSwitchHtml(title, sub, isOn, fnCall) {
+  return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:${isOn ? "#f8fafc" : "#fef2f2"};border:1px solid ${isOn ? "#e2e8f0" : "#fecaca"};margin-bottom:6px;">
+    <div style="min-width:0;overflow:hidden;">
+      <div style="font-size:12px;font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${title}</div>
+      <div style="font-size:10px;font-weight:800;color:${isOn ? "#16a34a" : "#dc2626"};">${sub}</div>
+    </div>
+    <button type="button" onclick="${fnCall}" style="flex-shrink:0;width:40px;height:22px;border-radius:999px;border:1.5px solid ${isOn ? "#4f46e5" : "#94a3b8"};background:${isOn ? "#4f46e5" : "#e2e8f0"};padding:2px;cursor:pointer;position:relative;transition:all .2s;">
+      <span style="display:block;width:16px;height:16px;border-radius:50%;background:#fff;transform:translateX(${isOn ? "18px" : "0px"});transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.25);"></span>
+    </button>
+  </div>`;
+}
+
+function mmFindAdminModalCard() {
+  const hdr = Array.from(document.querySelectorAll("div,h1,h2,h3,h4,b,strong")).find(
+    el => el.children.length === 0 && /Master Admin Control/i.test((el.textContent || "").trim())
+  );
+  if (!hdr) return null;
+  let cur = hdr;
+  let steps = 0;
+  while (cur && cur !== document.body && steps < 6) {
+    if ((cur.innerText || "").includes("All Registered Members")) return cur;
+    cur = cur.parentElement;
+    steps++;
+  }
+  return hdr.parentElement;
+}
+
+function mmRenderAdminDrawer() {
+  const modalCard = mmFindAdminModalCard();
+  if (!modalCard) return;
+  let box = document.getElementById("mm-direct-toggle-panel");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "mm-direct-toggle-panel";
+    box.style.cssText = "margin-top:12px;padding-top:12px;border-top:1px solid #e2e8f0;";
+    modalCard.appendChild(box);
+  } else if (!modalCard.contains(box)) {
+    modalCard.appendChild(box);
+  }
+
+  const curH = mmLoadMap(MM_H_KEY);
+  const curM = mmLoadMap(MM_M_KEY);
+
+  box.innerHTML = `
+    <div style="font-size:13px;font-weight:900;color:#0f172a;margin-bottom:3px;">📁 Exam Folders ON / OFF</div>
+    <div style="font-size:11px;color:#64748b;margin-bottom:8px;">OFF folders are hidden from student accounts.</div>
+    ${MM_HUBS_LIST.map(hb => {
+      const isOn = !curH[hb];
+      return mmSwitchHtml(hb, isOn ? "ON • Visible" : "OFF • Hidden", isOn, `mmToggleHub(decodeURIComponent('${encodeURIComponent(hb)}'))`);
+    }).join("")}
+    <div style="font-size:13px;font-weight:900;color:#0f172a;margin:10px 0 3px;">🎛️ Individual Tests ON / OFF</div>
+    <div style="font-size:11px;color:#64748b;margin-bottom:8px;">OFF tests are hidden from student accounts.</div>
+    ${mmGetTestsList().map(t => {
+      const isOn = !curM[t];
+      return mmSwitchHtml(t, isOn ? "ON • Live" : "OFF • Hidden", isOn, `mmToggleMock(decodeURIComponent('${encodeURIComponent(t)}'))`);
+    }).join("")}
+  `;
+}
+
+setInterval(() => {
+  mmApplyOffStates();
+  mmRenderAdminDrawer();
+}, 450);
+
+document.addEventListener("DOMContentLoaded", () => {
+  mmApplyOffStates();
+  setTimeout(mmSyncFromFirebase, 300);
+});
 </script>
 <!-- MM_T1_E -->
 </body>
