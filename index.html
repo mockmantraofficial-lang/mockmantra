@@ -1149,7 +1149,7 @@ async function openProProf(){
  </div>
  <div class="mm-r" style="cursor:default"><div style="text-align:left"><div>📺 Retro Display</div><div style="font-size:11px;font-weight:400;color:#64748b">Old-TV screen look • off during exams</div></div><input type="checkbox" ${ro?'checked':''} onchange="localStorage.setItem('mm_retro',this.checked?'1':'0');document.body.classList.toggle('mm-retro',this.checked)" style="width:19px;height:19px;accent-color:#4f46e5"></div>
  <div class="mm-r" onclick="mmSubmitStudentFeedback()"><span>💬 Send Feedback</span><span>›</span></div>
- <div class="mm-r" onclick="const __wpTxt=encodeURIComponent('Hello MockMantra Support, I need assistance.');const __wpApp='whatsapp://send?phone=916352746147&text='+__wpTxt;const __wpWeb='https://wa.me/916352746147?text='+__wpTxt;window.location.href=__wpApp;setTimeout(()=>{if(!document.hidden)window.open(__wpWeb,'_blank');},600)','_blank'),'_blank')"><div style="text-align:left"><div>🟢 WhatsApp Support</div><div style="font-size:11px;color:#16a34a">Instant Student Helpdesk</div></div><span>›</span></div>
+ <div class="mm-r" onclick="window.open('https://wa.me/916352746147?text='+encodeURIComponent('Hello MockMantra Support, I need assistance.'),'_blank','noopener,noreferrer')"><div style="text-align:left"><div>🟢 WhatsApp Support</div><div style="font-size:11px;color:#16a34a">Instant Student Helpdesk</div></div><span>›</span></div>
  <button onclick="signOutGoogleMM()" style="width:100%;padding:11px;border-radius:13px;border:1.5px solid #fecaca;background:#fef2f2;color:#dc2626;font-size:14px;font-weight:800;cursor:pointer">Logout</button>`;
 }
 function updBtn(u){
