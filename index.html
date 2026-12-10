@@ -2862,5 +2862,107 @@ function mmOpenSupportWA() {
 })();
 </script>
 <!-- MM_SIDE_BRAND_E -->
+<!-- MM_SMART_QA_S -->
+<script id="mm-smart-qa-engine">
+(function mmUpgradeAssistantQA() {
+  const KB = [
+    {
+      keys: ["nacl", "sodium chloride", "common salt", "table salt", "salt formula"],
+      ans: "NaCl (Sodium Chloride) is common table salt—an ionic compound made of Na+ and Cl- ions. It is a white crystalline solid soluble in water, and its aqueous solution or molten form conducts electricity."
+    },
+    {
+      keys: ["ohm", "ohms law", "v = ir", "resistance", "current", "voltage"],
+      ans: "Ohm's Law states that at constant temperature, current (I) through a conductor is directly proportional to voltage (V): V = I × R, where R is resistance in ohms (Ω)."
+    },
+    {
+      keys: ["power factor", "pf", "cos phi", "reactive power", "apparent power"],
+      ans: "Power factor (PF = cos φ = P / S) is the ratio of real power (kW) to apparent power (kVA). Improving PF reduces line losses, voltage drop, and kVA demand."
+    },
+    {
+      keys: ["newton", "force", "f = ma", "inertia", "momentum"],
+      ans: "Newton's Second Law states that force equals mass times acceleration (F = m × a). First law covers inertia; third law states every action has an equal and opposite reaction."
+    },
+    {
+      keys: ["photosynthesis", "chlorophyll", "glucose", "co2"],
+      ans: "Photosynthesis is the process by which green plants use sunlight, CO2, and water in chlorophyll to make glucose and release oxygen: 6CO2 + 6H2O -> C6H12O6 + 6O2."
+    },
+    {
+      keys: ["ddcet", "gujcet", "mock", "pyq", "short notes"],
+      ans: "Use the exam hub tabs (DDCET, GUJCET, SSC, RRB) to open mock tests, check your score history, or tap PYQ/Notes in the bottom bar for study material."
+    }
+  ];
+
+  function solveQuery(q) {
+    const text = (q || "").trim();
+    if (!text) return null;
+    const low = text.toLowerCase();
+
+    for (const item of KB) {
+      if (item.keys.some(k => low.includes(k))) {
+        return item.ans;
+      }
+    }
+
+    const eqMatch = text.match(/^\s*([0-9+\-*/().\s^%]+)\s*=?\s*\??\s*$/);
+    if (eqMatch) {
+      try {
+        const expr = eqMatch[1].replace(/\^/g, "**");
+        const val = Function('"use strict"; return (' + expr + ')')();
+        if (typeof val === "number" && Number.isFinite(val)) {
+          return text.replace(/\??\s*$/, "") + " = " + val;
+        }
+      } catch (_) {}
+    }
+
+    const isWhat = /\b(what|define|meaning|explain|why|how|full form|formula)\b/i.test(text);
+    const topic = text.replace(/^(what is|what are|define|explain|tell me about|who is)\s+/i, "").replace(/\?+$/, "").trim();
+    if (isWhat && topic) {
+      return topic + ": break it down into (1) clear definition/concept, (2) key formula, law, or working rule, and (3) one practical example. Share your subject or exact question for a full step-by-step solution.";
+    }
+    return null;
+  }
+
+  function hookChatInput() {
+    const panel = document.getElementById("mm-bot-panel");
+    if (!panel || panel.dataset.mmQaHooked === "1") return;
+    const input = panel.querySelector("input, textarea");
+    const sendBtn = Array.from(panel.querySelectorAll("button")).find(b => /send/i.test((b.textContent || "").trim()));
+    if (!input || !sendBtn) return;
+
+    panel.dataset.mmQaHooked = "1";
+
+    function appendReply(msg) {
+      const msgsBox = panel.querySelector("[id*='msg'], [class*='msg'], [id*='chat'], [class*='chat']") || input.parentElement.previousElementSibling;
+      if (!msgsBox) return;
+      const bubble = document.createElement("div");
+      bubble.style.cssText = "margin:8px 0;padding:10px 12px;border-radius:12px;background:rgba(129,140,248,0.16);color:#f8fafc;font-size:13px;line-height:1.45;border:1px solid rgba(129,140,248,0.3);";
+      bubble.textContent = msg;
+      msgsBox.appendChild(bubble);
+      msgsBox.scrollTop = msgsBox.scrollHeight;
+    }
+
+    function handleAsk() {
+      const q = (input.value || "").trim();
+      const ans = solveQuery(q);
+      if (!ans) return;
+      setTimeout(() => {
+        const txt = (panel.innerText || "");
+        if (!txt.includes(ans.slice(0, 28))) {
+          appendReply(ans);
+        }
+      }, 120);
+    }
+
+    sendBtn.addEventListener("click", handleAsk, true);
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && !e.shiftKey) handleAsk();
+    }, true);
+  }
+
+  hookChatInput();
+  setInterval(hookChatInput, 800);
+})();
+</script>
+<!-- MM_SMART_QA_E -->
 </body>
 </html>
