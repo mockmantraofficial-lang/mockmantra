@@ -406,7 +406,15 @@
         </div>
       </div>
       <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px;margin-top:8px;">
-        
+        <div style="font-size:11px;font-weight:800;color:var(--primary);">STEP 1: SEND PAYMENT UTR ON WHATSAPP</div>
+        <input type="text" id="utrInput" class="inp" placeholder="Enter 12-Digit UPI UTR / Ref No." maxlength="12" />
+        <button class="foot-btn" style="width:100%;margin-top:8px;background:#16a34a;color:#fff;border:none;" onclick="sendUtrWhatsApp()">📲 Send UTR on WhatsApp for Key</button>
+      </div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px;margin-top:8px;">
+        <div style="font-size:11px;font-weight:800;color:var(--primary);">STEP 2: ENTER ACTIVATION KEY</div>
+        <input type="text" id="keyInput" class="inp" placeholder="Enter Secret Key received on WhatsApp" />
+        <button class="foot-btn primary" style="width:100%;margin-top:8px;" onclick="verifyProPayment()">🔓 Activate Pro Plan</button>
+      </div>
     </div>
   </div>
 
@@ -996,8 +1004,85 @@
     let selectedPlan = PLANS[4];
 
     function renderPlans() {
-  const c = document.getElementById("plansContainer") || document.getElementById("proPlansList");
-  if (c) c.innerHTML = "";
+      const box = document.getElementById("planCards");
+      if (!box) return;
+      box.innerHTML = PLANS.map(p => {
+        const isSel = selectedPlan.id === p.id;
+        return `
+          <div onclick="selectPlan('${p.id}')" style="border:1.5px solid ${isSel ? "var(--primary)" : "var(--border)"};background:${isSel ? "rgba(79,70,229,0.08)" : "var(--bg)"};border-radius:12px;padding:10px 12px;cursor:pointer;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <div>
+                <strong style="font-size:14px;">${p.name}</strong>
+                <span style="font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;background:rgba(245,158,11,0.18);color:#d97706;margin-left:4px;">${p.badge}</span>
+              </div>
+              <div style="text-align:right;">
+                ${p.oldPrice ? `<span style="text-decoration:line-through;font-size:11px;color:var(--muted);margin-right:4px;">₹${p.oldPrice}</span>` : ""}
+                <strong style="font-size:15px;color:var(--primary);">₹${p.price}</strong>
+                <div style="font-size:10px;color:var(--muted);font-weight:700;">${p.validity}</div>
+              </div>
+            </div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px;">✓ ${p.perks}</div>
+          </div>`;
+      }).join("");
+
+      const sec = document.getElementById("upiPaySection");
+      if (selectedPlan.price === 0) {
+        sec.style.display = "none";
+      } else {
+        sec.style.display = "block";
+        document.getElementById("selectedPlanLabel").textContent = `SELECTED: ${selectedPlan.name.toUpperCase()} — ₹${selectedPlan.price} (${selectedPlan.validity.toUpperCase()})`;
+        const link = document.getElementById("upiDeepLink");
+        link.textContent = `⚡ Pay ₹${selectedPlan.price} Now`;
+        link.href = `upi://pay?pa=Mock.mantra1476@axl&pn=MockMantra&am=${selectedPlan.price}.00&cu=INR&tn=${encodeURIComponent(selectedPlan.name)}`;
+      }
+    }
+
+    function selectPlan(id) {
+      selectedPlan = PLANS.find(p => p.id === id) || PLANS[4];
+      renderPlans();
+    }
+
+    const _origOpenPro = openProModal;
+    openProModal = function() {
+      renderPlans();
+      _origOpenPro();
+    };
+
+    init();
+  </script>
+
+
+
+
+<!-- MM_GAUTH_START -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<style>
+body.mm-retro{filter:contrast(1.06) sepia(.14)}
+#mm-ov{position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.65);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:12px}
+#mm-cd{width:100%;max-width:420px;max-height:92vh;overflow-y:auto;background:#fff;color:#0f172a;border-radius:22px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.35);font-family:system-ui,sans-serif}
+.mm-r{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:14px;background:#f8fafc;border:1px solid #e2e8f0;margin-bottom:10px;cursor:pointer;font-size:14px;font-weight:600;color:#1e293b}
+</style>
+<div id="mm-ov" onclick="if(event.target===this)this.style.display='none'"><div id="mm-cd"></div></div>
+<script>
+const MM_URL="https://mockmantra-1476-default-rtdb.firebaseio.com";
+if(!firebase.apps.length)firebase.initializeApp({apiKey:"AIzaSyC0H42rYGLr0xUNFOMWr7bjoHSGBeNZjA0",authDomain:"mockmantra-1476.firebaseapp.com",databaseURL:MM_URL,projectId:"mockmantra-1476",storageBucket:"mockmantra-1476.firebasestorage.app",messagingSenderId:"188977901606",appId:"1:188977901606:web:644ec68dd91528d36476e7"});
+const mmAuth=firebase.auth(),mmProv=new firebase.auth.GoogleAuthProvider();mmProv.setCustomParameters({prompt:"select_account"});
+(()=>{const r=new URLSearchParams(location.search).get("ref");if(r&&/^MM[A-Z0-9]{4,12}$/i.test(r.trim()))localStorage.setItem("mm_pending_ref",r.trim().toUpperCase())})();
+const mkCode=u=>{let h=0;for(let i=0;i<u.length;i++)h=(h*31+u.charCodeAt(i))>>>0;return"MM"+h.toString(36).toUpperCase().padStart(6,"0").slice(0,6)};
+const fbGet=async p=>{try{const r=await fetch(MM_URL+"/"+p+".json");return r.ok?await r.json():null}catch(e){return null}};
+const fbPut=async(p,d)=>{try{await fetch(MM_URL+"/"+p+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)})}catch(e){}};
+async function syncG(u){
+ if(!u)return null;const uid=u.uid,c=mkCode(uid),pr=localStorage.getItem("mm_pending_ref");
+ let ex=await fbGet("g_users/"+uid);
+ if(!ex){
+  ex={uid,name:u.displayName||"Student",email:u.email||"",photo:u.photoURL||"",phone:"",target:"All Exams",refCode:c,referredBy:(pr&&pr!==c)?pr:"",referrals:[],freeMockClaimed:false,joinedAt:new Date().toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})};
+  await fbPut("g_users/"+uid,ex);await fbPut("g_codes/"+c,uid);
+  if(ex.referredBy){const ru=await fbGet("g_codes/"+ex.referredBy);if(ru&&ru!==uid){const rf=await fbGet("g_users/"+ru);if(rf){const l=Array.isArray(rf.referrals)?rf.referrals:[];if(!l.some(x=>x.uid===uid)){l.push({uid,name:ex.name,email:ex.email,time:ex.joinedAt});rf.referrals=l;await fbPut("g_users/"+ru,rf)}}}localStorage.removeItem("mm_pending_ref")}
+ }else{if(!ex.customEdited){ex.name=u.displayName||ex.name;ex.photo=u.photoURL||ex.photo}if(!ex.refCode)ex.refCode=c;await fbPut("g_users/"+uid,ex);await fbPut("g_codes/"+ex.refCode,uid)}
+ const k="G_"+uid;localStorage.setItem("mm_active_mob",k);localStorage.setItem("mm_google_user",JSON.stringify(ex));
+ if(typeof getUsersDB==="function"&&typeof saveUsersDB==="function"){const db=getUsersDB();db[k]={...(db[k]||{}),name:ex.name,mob:ex.phone||ex.email,target:ex.target||"All",isPro:!!(ex.freeMockClaimed||db[k]?.isPro)};saveUsersDB(db)}
+ return ex;
 }
 async function signInWithGoogleMM(){try{const r=await mmAuth.signInWithPopup(mmProv);if(r?.user){await syncG(r.user);updBtn(r.user);openProProf()}}catch(e){if(e?.code==="auth/popup-blocked")mmAuth.signInWithRedirect(mmProv);else alert(e.message)}}
 async function signOutGoogleMM(){try{await mmAuth.signOut()}catch(e){}localStorage.removeItem("mm_google_user");localStorage.removeItem("mm_active_mob");location.reload()}
@@ -1190,20 +1275,20 @@ async function actDirect(id){
  },1500);
 }
 function drawPay(){
- const hdr=Array.from(document.querySelectorAll("div,h1,h2,h3,span")).find(e=>/Choose Your MockMantra Plan/i.test(e.textContent)&&e.children.length<=2);
- if(!hdr)return;
- let box=hdr.parentElement;
- while(box && box.parentElement && !/fixed|modal|overlay/i.test(getComputedStyle(box.parentElement).position + " " + box.parentElement.id + " " + box.parentElement.className)){
-   if(box.scrollHeight > 250) break;
-   box = box.parentElement;
+ const inp=Array.from(document.querySelectorAll("input")).find(i=>/UTR|Secret Key/i.test(i.placeholder||""));
+ if(!inp)return;
+ let card=inp.parentElement;
+ while(card && card.parentElement && card.parentElement !== document.body){
+   if(/Choose Your MockMantra Plan/i.test(card.textContent)) break;
+   card=card.parentElement;
  }
- if(!box)return;
- Array.from(box.children).forEach(ch=>{
-  if(ch.id==="mm-cp" || ch.contains(hdr)) return;
-  ch.remove();
+ if(!card || card === document.body)return;
+ Array.from(card.children).forEach(ch=>{
+   if(ch.id==="mm-cp" || /Choose Your MockMantra Plan/i.test(ch.textContent)) return;
+   ch.style.display="none";
  });
  let w=document.getElementById("mm-cp");
- if(!w){w=document.createElement("div");w.id="mm-cp";w.style.cssText="text-align:left;font-family:system-ui,sans-serif;margin-top:10px";box.appendChild(w)}
+ if(!w){w=document.createElement("div");w.id="mm-cp";w.style.cssText="text-align:left;font-family:system-ui,sans-serif;margin-top:8px";card.appendChild(w)}
  window._dP=()=>{w.innerHTML=`<div style="background:#f0fdf4;border:1px solid #86efac;border-radius:11px;padding:8px 11px;margin-bottom:9px;font-size:12px;color:#166534;font-weight:700">🎁 Free Plan: First 2 Mock Tests Free</div>`+
   MM_PLANS.map(p=>{const s=p.id===mmSel.id;return`<div onclick="mmSel=MM_PLANS.find(x=>x.id==='${p.id}');window._dP()" style="padding:11px 13px;border-radius:14px;margin-bottom:8px;cursor:pointer;background:${s?'#eef2ff':'#f8fafc'};border:${s?'2px solid #4f46e5':'1px solid #e2e8f0'}"><div style="display:flex;justify-content:space-between;align-items:center"><div><b style="font-size:14px;color:#0f172a">${p.name}</b> <span style="background:#fef3c7;color:#b45309;font-size:10px;font-weight:800;padding:2px 6px;border-radius:99px">${p.badge}</span></div><div style="text-align:right"><b style="color:#4f46e5;font-size:16px">₹${p.price}</b><div style="font-size:10px;color:#64748b">${p.val}</div></div></div><div style="font-size:12px;color:#475569;margin-top:3px">${p.desc}</div></div>`}).join("")+
   `<div style="border:1.5px dashed #818cf8;background:#f8fafc;border-radius:14px;padding:12px;text-align:center;margin-top:8px"><div style="font-size:11px;font-weight:800;color:#475569">SELECTED: ${mmSel.name.toUpperCase()} — ₹${mmSel.price} (${mmSel.val.toUpperCase()})</div><div style="font-size:16px;font-weight:900;color:#4f46e5;margin:4px 0 9px">${MM_UPI}</div><div style="display:flex;gap:8px"><button type="button" onclick="copyNewUPI()" style="flex:1;padding:9px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-size:13px;font-weight:700;cursor:pointer">📋 Copy UPI</button><button type="button" onclick="actDirect('${mmSel.id}')" style="flex:1.4;padding:9px;border-radius:10px;border:none;background:#4f46e5;color:#fff;font-size:13px;font-weight:800;cursor:pointer">⚡ Pay ₹${mmSel.price} & Activate</button></div><div style="font-size:10px;color:#64748b;margin-top:6px">Instant Auto-Activation • No UTR Required</div></div>`};
