@@ -2794,5 +2794,19 @@ function mmOpenSupportWA() {
 })();
 </script>
 <!-- MM_FORCE_LOGO_E -->
+
+<script id="mm-remove-upload-btn">
+(function mmHideUploadBtn() {
+  function killBtn() {
+    const b = document.getElementById("mm-logo-upload-btn");
+    if (b) b.remove();
+    const f = document.getElementById("mm-logo-file-input");
+    if (f) f.remove();
+  }
+  killBtn();
+  setInterval(killBtn, 500);
+})();
+</script>
+
 </body>
 </html>
