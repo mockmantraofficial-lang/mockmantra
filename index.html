@@ -2808,5 +2808,45 @@ function mmOpenSupportWA() {
 })();
 </script>
 
+<!-- MM_SIDE_BRAND_S -->
+<style id="mm-side-brand-css">
+  #mm-side-brand-label {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 8px;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    white-space: nowrap;
+    vertical-align: middle;
+    line-height: 1;
+  }
+</style>
+<script>
+(function mmAddSideBrandName() {
+  function attachBrandName() {
+    if (document.getElementById("mm-side-brand-label")) return;
+    const imgs = Array.from(document.querySelectorAll("img")).filter(el => {
+      if (el.id === "mm-bot-fab" || el.closest("#mm-bot-panel")) return false;
+      const r = el.getBoundingClientRect();
+      return r.top >= -20 && r.top < 110 && r.left >= -20 && r.left < 140;
+    });
+    if (!imgs.length) return;
+    const logoEl = imgs[0];
+    const label = document.createElement("span");
+    label.id = "mm-side-brand-label";
+    label.textContent = "MockMantra";
+    if (logoEl.parentElement) {
+      logoEl.parentElement.style.display = "inline-flex";
+      logoEl.parentElement.style.alignItems = "center";
+      logoEl.insertAdjacentElement("afterend", label);
+    }
+  }
+  attachBrandName();
+  setInterval(attachBrandName, 800);
+})();
+</script>
+<!-- MM_SIDE_BRAND_E -->
 </body>
 </html>
