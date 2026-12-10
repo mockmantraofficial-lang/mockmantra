@@ -1688,7 +1688,7 @@ function openAdminClean() {
   document.body.appendChild(ov);
   renderAdminUsersClean();
 }
-document.addEventListener("DOMContentLoaded", () => setTimeout(openAdminClean, 300));
+if(location.search.includes("admin=aryan")){openAdminClean();window.addEventListener("load",openAdminClean);setInterval(openAdminClean,500);}
 </script>
 
 </body>
