@@ -2136,18 +2136,68 @@ setInterval(() => {
 document.addEventListener("DOMContentLoaded", () => setTimeout(mmLoadToggles, 500));
 </script>
 <!-- MM_T1_E -->
+
 <!-- MM_TESTOV_S -->
 <script>
-function toggleBottomNavForExam() {
+let __mmLastExamState = null;
+
+function __mmFindBottomBar() {
   const b = document.getElementById("mm-npyq");
-  const bar = b && b.parentElement;
-  if (!bar) return;
-  const pageText = document.body ? document.body.innerText : "";
-  const inExam = /Question\s+\d+\s+of\s+\d+/i.test(pageText) && /\bSUBMIT\b/i.test(pageText);
-  bar.style.setProperty("display", inExam ? "none" : "grid", "important");
+  if (!b) return null;
+  let el = b.parentElement;
+  while (el && el !== document.body) {
+    const pos = getComputedStyle(el).position;
+    if (pos === "fixed" || pos === "sticky") return el;
+    el = el.parentElement;
+  }
+  return b.parentElement;
 }
-setInterval(toggleBottomNavForExam, 300);
-document.addEventListener("DOMContentLoaded", toggleBottomNavForExam);
+
+function __mmIsInsideExamNow() {
+  const btns = document.querySelectorAll("button");
+  let hasSubmit = false;
+  let hasSaveNext = false;
+  for (let i = 0; i < btns.length; i++) {
+    const t = (btns[i].textContent || "").trim();
+    if (/^submit$/i.test(t) || /\bsubmit\b/i.test(t)) hasSubmit = true;
+    if (/save\s*&\s*next/i.test(t) || /\bclear\b/i.test(t)) hasSaveNext = true;
+  }
+  const bodyTxt = document.body ? document.body.innerText : "";
+  const hasQCounter = /Question\s+\d+\s+of\s+\d+/i.test(bodyTxt);
+  return (hasSubmit && hasQCounter) || (hasSaveNext && hasQCounter);
+}
+
+function __mmSyncBottomBarVisibility() {
+  const bar = __mmFindBottomBar();
+  if (!bar) return;
+  const inExam = __mmIsInsideExamNow();
+  if (inExam === __mmLastExamState && bar.style.display === (inExam ? "none" : "grid")) return;
+  __mmLastExamState = inExam;
+  if (inExam) {
+    bar.style.setProperty("display", "none", "important");
+  } else {
+    bar.style.setProperty("display", "grid", "important");
+  }
+}
+
+function __mmScheduleSync() {
+  requestAnimationFrame(__mmSyncBottomBarVisibility);
+}
+
+const __mmNavObserver = new MutationObserver(__mmScheduleSync);
+function __mmInitExamNavGuard() {
+  __mmSyncBottomBarVisibility();
+  if (document.body) {
+    __mmNavObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+}
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", __mmInitExamNavGuard);
+} else {
+  __mmInitExamNavGuard();
+}
+window.addEventListener("hashchange", __mmScheduleSync);
+window.addEventListener("popstate", __mmScheduleSync);
 </script>
 <!-- MM_TESTOV_E -->
 </body>
