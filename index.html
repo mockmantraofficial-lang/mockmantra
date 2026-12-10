@@ -2129,18 +2129,44 @@ window.addEventListener("popstate", __mmScheduleSync);
 </script>
 <!-- MM_TESTOV_E -->
 
+
 <!-- MM_T1_S -->
 <script>
-window.MM_DISABLED_MOCKS = window.MM_DISABLED_MOCKS || {};
+const MM_TOG_STORAGE = "mm_disabled_mocks_v1";
+
+function mmReadLocalOff() {
+  try {
+    const raw = localStorage.getItem(MM_TOG_STORAGE);
+    return raw ? JSON.parse(raw) : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+function mmWriteLocalOff(obj) {
+  try {
+    localStorage.setItem(MM_TOG_STORAGE, JSON.stringify(obj || {}));
+  } catch (_) {}
+}
+
+window.MM_DISABLED_MOCKS = Object.assign({}, mmReadLocalOff(), window.MM_DISABLED_MOCKS || {});
 window.MM_CUSTOM_MOCKS = window.MM_CUSTOM_MOCKS || [];
 
 async function mmLoadToggles() {
+  const localObj = mmReadLocalOff();
+  let remoteObj = null;
   if (typeof fbGet === "function") {
-    const d = await fbGet("disabled_mocks_db");
-    if (d && typeof d === "object") window.MM_DISABLED_MOCKS = d;
-    const c = await fbGet("custom_mocks_db");
-    if (c) window.MM_CUSTOM_MOCKS = Array.isArray(c) ? c : Object.values(c);
+    try {
+      const d = await fbGet("disabled_mocks_db");
+      if (d && typeof d === "object") remoteObj = d;
+      const c = await fbGet("custom_mocks_db");
+      if (c) window.MM_CUSTOM_MOCKS = Array.isArray(c) ? c : Object.values(c);
+    } catch (_) {}
   }
+  const merged = Object.assign({}, localObj || {}, remoteObj || {});
+  window.MM_DISABLED_MOCKS = merged;
+  mmWriteLocalOff(merged);
+  mmApplyStudentHiddenMocks();
 }
 
 function mmGetAllTests() {
@@ -2149,17 +2175,17 @@ function mmGetAllTests() {
     "DDCET 2026 Mock Test",
     "DDCET 2024 Mock Test",
     "GUJCET Full Syllabus Mock Test 1",
-    "SSC CGL Tier-1 Mock Test",
-    "RRB NTPC CBT-1 Mock Test",
+    "SSC CGL Tier-1 All-India Live Mock",
+    "RRB NTPC CBT-1 Grand Mock Test",
     "JEE Main 2026 Full Pattern Test",
     "GATE Core Engineering Mock"
   ]);
   (window.MM_CUSTOM_MOCKS || []).forEach(m => { if (m && m.title) s.add(String(m.title).trim()); });
-  document.querySelectorAll("div,h3,h4,b,strong").forEach(el => {
+  document.querySelectorAll("div,h3,h4,b,strong,span").forEach(el => {
     if (el.closest("#mm-admin-ov")) return;
     if (el.children.length === 0) {
       const t = (el.textContent || "").trim();
-      if (t.length >= 6 && t.length <= 70 && /mock\s*test/i.test(t)) s.add(t);
+      if (t.length >= 8 && t.length <= 75 && /mock\s*test/i.test(t)) s.add(t);
     }
   });
   return Array.from(s);
@@ -2168,30 +2194,68 @@ function mmGetAllTests() {
 async function mmFlipTestToggle(testName) {
   const nextOff = !window.MM_DISABLED_MOCKS[testName];
   window.MM_DISABLED_MOCKS[testName] = nextOff;
-  if (typeof fbPut === "function") await fbPut("disabled_mocks_db", window.MM_DISABLED_MOCKS);
-  mmHideOffMocksForStudents();
+  mmWriteLocalOff(window.MM_DISABLED_MOCKS);
+  if (typeof fbPut === "function") {
+    try { await fbPut("disabled_mocks_db", window.MM_DISABLED_MOCKS); } catch (_) {}
+  }
   mmRenderAdminToggleDrawer();
 }
 
-function mmHideOffMocksForStudents() {
-  if (typeof isOwnerUser === "function" && isOwnerUser()) return;
-  const offList = Object.entries(window.MM_DISABLED_MOCKS || {})
+function mmFindTestCard(el) {
+  let cur = el;
+  let steps = 0;
+  while (cur && cur !== document.body && steps < 8) {
+    const txt = (cur.innerText || "");
+    if (txt.length > 10 && txt.length < 450 && /(start\s*→|unlock|mins|qs|marks)/i.test(txt)) {
+      const rect = cur.getBoundingClientRect ? cur.getBoundingClientRect() : null;
+      if (!rect || (rect.height >= 55 && rect.height <= 260)) return cur;
+    }
+    cur = cur.parentElement;
+    steps++;
+  }
+  return null;
+}
+
+function mmApplyStudentHiddenMocks() {
+  const isOwner = typeof isOwnerUser === "function" && isOwnerUser();
+  if (isOwner) return;
+  const latestLocal = mmReadLocalOff();
+  window.MM_DISABLED_MOCKS = Object.assign({}, window.MM_DISABLED_MOCKS || {}, latestLocal || {});
+  const offKeys = Object.entries(window.MM_DISABLED_MOCKS || {})
     .filter(([, v]) => v === true)
     .map(([k]) => String(k).toLowerCase().trim())
     .filter(Boolean);
-  if (!offList.length) return;
-  document.querySelectorAll("div,li,article").forEach(el => {
+  if (!offKeys.length) return;
+
+  document.querySelectorAll("div,h3,h4,b,strong,span,p").forEach(el => {
     if (el.closest("#mm-admin-ov")) return;
-    if (el.children.length >= 1 && el.children.length <= 6) {
-      const txt = (el.innerText || "").toLowerCase();
-      if (txt.length > 5 && txt.length < 220 && /start|mins|qs|marks|unlock/i.test(txt)) {
-        if (offList.some(k => txt.includes(k))) {
-          el.style.setProperty("display", "none", "important");
-        }
+    if (el.children.length === 0) {
+      const t = (el.textContent || "").toLowerCase().trim();
+      if (t.length >= 6 && offKeys.some(k => t === k || t.includes(k))) {
+        const card = mmFindTestCard(el);
+        if (card) card.style.setProperty("display", "none", "important");
       }
     }
   });
 }
+
+document.addEventListener("click", e => {
+  if (typeof isOwnerUser === "function" && isOwnerUser()) return;
+  const offKeys = Object.entries(window.MM_DISABLED_MOCKS || {})
+    .filter(([, v]) => v === true)
+    .map(([k]) => String(k).toLowerCase().trim())
+    .filter(Boolean);
+  if (!offKeys.length) return;
+  const card = mmFindTestCard(e.target);
+  if (card) {
+    const ctxt = (card.innerText || "").toLowerCase();
+    if (offKeys.some(k => ctxt.includes(k))) {
+      e.preventDefault();
+      e.stopPropagation();
+      alert("This mock test is currently turned OFF by Admin.");
+    }
+  }
+}, true);
 
 function mmRenderAdminToggleDrawer() {
   const ov = document.getElementById("mm-admin-ov");
@@ -2207,7 +2271,7 @@ function mmRenderAdminToggleDrawer() {
   const tests = mmGetAllTests();
   panel.innerHTML = `
     <div style="font-size:13px;font-weight:900;color:#0f172a;margin-bottom:3px;">🎛️ Exam Test ON / OFF Switches</div>
-    <div style="font-size:11px;color:#64748b;margin-bottom:8px;">Tap switch to turn OFF tests with no questions yet.</div>
+    <div style="font-size:11px;color:#64748b;margin-bottom:8px;">OFF tests are saved & hidden from student accounts.</div>
     ${tests.map(t => {
       const isOn = !window.MM_DISABLED_MOCKS[t];
       const enc = encodeURIComponent(t);
@@ -2225,11 +2289,11 @@ function mmRenderAdminToggleDrawer() {
 }
 
 setInterval(() => {
-  mmHideOffMocksForStudents();
+  mmApplyStudentHiddenMocks();
   mmRenderAdminToggleDrawer();
-}, 500);
+}, 400);
 
-document.addEventListener("DOMContentLoaded", () => setTimeout(mmLoadToggles, 400));
+document.addEventListener("DOMContentLoaded", () => setTimeout(mmLoadToggles, 300));
 </script>
 <!-- MM_T1_E -->
 </body>
