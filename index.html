@@ -2136,5 +2136,19 @@ setInterval(() => {
 document.addEventListener("DOMContentLoaded", () => setTimeout(mmLoadToggles, 500));
 </script>
 <!-- MM_T1_E -->
+<!-- MM_TESTOV_S -->
+<script>
+function toggleBottomNavForExam() {
+  const b = document.getElementById("mm-npyq");
+  const bar = b && b.parentElement;
+  if (!bar) return;
+  const pageText = document.body ? document.body.innerText : "";
+  const inExam = /Question\s+\d+\s+of\s+\d+/i.test(pageText) && /\bSUBMIT\b/i.test(pageText);
+  bar.style.setProperty("display", inExam ? "none" : "grid", "important");
+}
+setInterval(toggleBottomNavForExam, 300);
+document.addEventListener("DOMContentLoaded", toggleBottomNavForExam);
+</script>
+<!-- MM_TESTOV_E -->
 </body>
 </html>
