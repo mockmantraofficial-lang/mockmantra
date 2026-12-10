@@ -2481,5 +2481,259 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 </script>
 <!-- MM_FB_E -->
+<!-- MM_CHAT_S -->
+<style>
+#mm-bot-fab {
+  position: fixed;
+  right: 16px;
+  bottom: 84px;
+  z-index: 9998;
+  width: 50px;
+  height: 50px;
+  border-radius: 999px;
+  border: 1px solid rgba(129, 140, 248, 0.45);
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: #ffffff;
+  font-size: 22px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.35);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#mm-bot-panel {
+  display: none;
+  position: fixed;
+  right: 14px;
+  bottom: 142px;
+  width: min(340px, calc(100vw - 28px));
+  max-height: 430px;
+  z-index: 9999;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid #334155;
+  box-shadow: 0 18px 40px rgba(2, 6, 23, 0.55);
+  font-family: inherit;
+}
+#mm-bot-panel.open {
+  display: flex;
+  flex-direction: column;
+}
+#mm-bot-head {
+  padding: 11px 14px;
+  background: linear-gradient(135deg, #312e81, #4c1d95);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#mm-bot-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffffff;
+}
+#mm-bot-sub {
+  font-size: 10px;
+  color: #e0e7ff;
+}
+#mm-bot-close {
+  border: none;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+#mm-bot-msgs {
+  padding: 12px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mm-msg {
+  max-width: 86%;
+  padding: 8px 11px;
+  border-radius: 12px;
+  font-size: 12px;
+  line-height: 1.45;
+  word-break: break-word;
+}
+.mm-msg.bot {
+  align-self: flex-start;
+  background: #1e293b;
+  color: #f1f5f9;
+  border: 1px solid #334155;
+}
+.mm-msg.user {
+  align-self: flex-end;
+  background: #4f46e5;
+  color: #ffffff;
+}
+#mm-bot-chips {
+  padding: 0 12px 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mm-chip {
+  border: 1px solid #475569;
+  background: #1e293b;
+  color: #e2e8f0;
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#mm-bot-form {
+  display: flex;
+  gap: 6px;
+  padding: 9px 10px;
+  border-top: 1px solid #1e293b;
+  background: #0b1120;
+}
+#mm-bot-input {
+  flex: 1;
+  border-radius: 10px;
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #ffffff;
+  padding: 7px 10px;
+  font-size: 12px;
+  outline: none;
+}
+#mm-bot-send {
+  border: none;
+  border-radius: 10px;
+  background: #4f46e5;
+  color: #ffffff;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+</style>
+
+<button id="mm-bot-fab" type="button" aria-label="MockMantra Assistant" onclick="mmToggleAssistant()">🤖</button>
+
+<div id="mm-bot-panel" role="dialog" aria-label="MockMantra Assistant">
+  <div id="mm-bot-head">
+    <div>
+      <div id="mm-bot-title">MockMantra Assistant</div>
+      <div id="mm-bot-sub">Instant help for exams, mocks & support</div>
+    </div>
+    <button id="mm-bot-close" type="button" onclick="mmToggleAssistant()">✕</button>
+  </div>
+  <div id="mm-bot-msgs"></div>
+  <div id="mm-bot-chips">
+    <button type="button" class="mm-chip" onclick="mmAskAssistant('DDCET & GUJCET mocks')">DDCET / GUJCET</button>
+    <button type="button" class="mm-chip" onclick="mmAskAssistant('Free mocks')">Free Mocks</button>
+    <button type="button" class="mm-chip" onclick="mmAskAssistant('PYQs & Short Notes')">PYQs & Notes</button>
+    <button type="button" class="mm-chip" onclick="mmOpenSupportWA()">WhatsApp Support</button>
+  </div>
+  <form id="mm-bot-form" onsubmit="mmHandleAssistantSubmit(event)">
+    <input id="mm-bot-input" type="text" placeholder="Ask about tests, PYQs, or support..." autocomplete="off" />
+    <button id="mm-bot-send" type="submit">Send</button>
+  </form>
+</div>
+
+<script>
+let mmBotGreeted = false;
+
+function mmToggleAssistant() {
+  const panel = document.getElementById("mm-bot-panel");
+  if (!panel) return;
+  const willOpen = !panel.classList.contains("open");
+  panel.classList.toggle("open", willOpen);
+  if (willOpen && !mmBotGreeted) {
+    mmBotGreeted = true;
+    mmAppendBot("Hi! 👋 Ask me about DDCET & GUJCET mock tests, free mocks, PYQs & Short Notes, or WhatsApp Support.");
+  }
+  if (willOpen) {
+    const inp = document.getElementById("mm-bot-input");
+    if (inp) inp.focus();
+  }
+}
+
+function mmAppendBot(text) {
+  const box = document.getElementById("mm-bot-msgs");
+  if (!box) return;
+  const el = document.createElement("div");
+  el.className = "mm-msg bot";
+  el.textContent = text;
+  box.appendChild(el);
+  box.scrollTop = box.scrollHeight;
+}
+
+function mmAppendUser(text) {
+  const box = document.getElementById("mm-bot-msgs");
+  if (!box) return;
+  const el = document.createElement("div");
+  el.className = "mm-msg user";
+  el.textContent = text;
+  box.appendChild(el);
+  box.scrollTop = box.scrollHeight;
+}
+
+function mmReplyForQuery(q) {
+  const s = (q || "").toLowerCase();
+  if (s.includes("ddcet") || s.includes("gujcet") || s.includes("exam") || s.includes("hub")) {
+    return "You can browse exam hubs and categories on the home screen and open any active mock test directly.";
+  }
+  if (s.includes("free") || s.includes("invite") || s.includes("earn")) {
+    return "Free mocks are available on the home screen, and you can also check Invite & Earn options in your profile menu.";
+  }
+  if (s.includes("pyq") || s.includes("note") || s.includes("short")) {
+    return "PYQs & Short Notes are available from the menu section—check the app menu for the latest study material.";
+  }
+  if (s.includes("score") || s.includes("leader") || s.includes("rank") || s.includes("history")) {
+    return "You can check your submitted attempts in Score History and compare rankings in the Exam-Wise Live Leaderboard from the menu.";
+  }
+  if (s.includes("feedback") || s.includes("bug") || s.includes("error")) {
+    return "Use Send Feedback in the menu to share issues or suggestions directly with the admin team.";
+  }
+  if (s.includes("whatsapp") || s.includes("support") || s.includes("help") || s.includes("contact")) {
+    return "Tap the WhatsApp Support chip below or use WhatsApp Support in the menu to chat with MockMantra Support (+91 6352746147).";
+  }
+  return "I can help with DDCET & GUJCET mock tests, free mocks, PYQs & Short Notes, Score History, or connecting to WhatsApp Support.";
+}
+
+function mmAskAssistant(questionText) {
+  const panel = document.getElementById("mm-bot-panel");
+  if (panel && !panel.classList.contains("open")) {
+    panel.classList.add("open");
+    mmBotGreeted = true;
+  }
+  mmAppendUser(questionText);
+  setTimeout(() => {
+    mmAppendBot(mmReplyForQuery(questionText));
+  }, 160);
+}
+
+function mmHandleAssistantSubmit(e) {
+  e.preventDefault();
+  const inp = document.getElementById("mm-bot-input");
+  if (!inp) return;
+  const val = inp.value.trim();
+  if (!val) return;
+  inp.value = "";
+  mmAskAssistant(val);
+}
+
+function mmOpenSupportWA() {
+  window.open(
+    "https://wa.me/916352746147?text=" + encodeURIComponent("Hello MockMantra Support, I need assistance."),
+    "_blank",
+    "noopener,noreferrer"
+  );
+}
+</script>
+<!-- MM_CHAT_E -->
 </body>
 </html>
