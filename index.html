@@ -253,15 +253,29 @@
     }
     .inp { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; margin-top: 8px; }
   </style>
+  <link rel="icon" type="image/jpeg" href="logo.jpg">
+
+<style id="mm-logo-styles">
+  .nav-brand, .logo-container, .brand-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+  }
+  .site-logo {
+    height: 40px;
+    width: auto;
+    object-fit: contain;
+    border-radius: 6px;
+  }
+</style>
+
 </head>
 <body>
 
   <!-- TOP HEADER -->
   <header class="topbar">
-    <div class="brand">
-      <div class="brand-icon">🎯</div>
-      <span>MockMantra</span>
-    </div>
+    <a href="./" class="nav-brand"><img src="logo.jpg" alt="MockMantra" class="site-logo"></a>
     <div class="header-actions">
       <button id="proHeaderBtn" class="btn-pro" onclick="openProModal()">👑 Buy Pro</button>
       <button id="userBtn" class="icon-btn" onclick="openLoginModal()" title="Student Profile">👤</button>
