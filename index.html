@@ -2340,5 +2340,33 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 </script>
 <!-- MM_T1_E -->
+<!-- MM_LBL_S -->
+<script>
+function __mmFixLabelsAndTitles() {
+  document.querySelectorAll("div,span,p,b,strong").forEach(el => {
+    if (el.closest("#mm-admin-ov, #mm-direct-toggle-panel")) return;
+    if (el.children.length === 0) {
+      const txt = (el.textContent || "").trim();
+      if (/^\d+\s*Categories$/i.test(txt)) {
+        el.textContent = "Categories";
+      }
+      if (/^\d+\s*Tests?\s*[•·\-|]?\s*First\s*2\s*Free$/i.test(txt)) {
+        el.textContent = "First 2 Free";
+      }
+      if (el.style && el.style.display === "none") {
+        const parentCardTxt = (el.parentElement && el.parentElement.innerText || "").toLowerCase();
+        if (/mins|qs|marks|start\s*→|unlock/i.test(parentCardTxt) && txt.length >= 6 && txt.length <= 75) {
+          el.style.removeProperty("display");
+          el.style.setProperty("visibility", "visible", "important");
+        }
+      }
+    }
+  });
+}
+
+setInterval(__mmFixLabelsAndTitles, 300);
+document.addEventListener("DOMContentLoaded", __mmFixLabelsAndTitles);
+</script>
+<!-- MM_LBL_E -->
 </body>
 </html>
