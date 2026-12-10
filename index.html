@@ -1332,33 +1332,137 @@ document.addEventListener("DOMContentLoaded",()=>{setInterval(()=>{
 <div id="mm-rd-ov" onclick="if(event.target===this)this.style.display='none'"><div class="mm-pq-b" id="mm-rd-cd"></div></div>
 
 <script>
-const MM_PYQ_DATA = {
+const MM_PYQ_DEFAULT = {
   DDCET: [
-    { id:"dd_p1", type:"PYQ", title:"DDCET 2025 Official Question Paper + Key", sub:"200 Marks • Physics, Chemistry, Maths & English", body:"1. Dimensional formula of Planck's constant (h): [M1 L2 T-1]\n2. Unit of Magnetic Flux: Weber (Wb)\n3. If sin θ + cos θ = √2, then θ = 45°\n4. pH of pure water at 25°C = 7.0\n5. Ohm's Law: V = I × R (at constant temperature)\n6. Derivative of log(sin x) = cot x\n7. SI unit of Luminous Intensity: Candela (cd)\n8. Full solved 100-question set included in Season Pass." },
-    { id:"dd_n1", type:"NOTES", title:"DDCET Engineering Maths & Physics Formula Sheet", sub:"Quick Revision Short Notes • All Chapters", body:"• Matrices: |A⁻¹| = 1 / |A| (when |A| ≠ 0)\n• Integration: ∫ eˣ [f(x) + f'(x)] dx = eˣ f(x) + C\n• Kinematics: v² - u² = 2as | s = ut + ½at²\n• Electrostatics: F = k·q₁q₂ / r² (k = 9×10⁹ N·m²/C²)\n• Optics: 1/f = 1/v - 1/u (Lens Formula)\n• Thermodynamics: ΔQ = ΔU + ΔW (First Law)" },
-    { id:"dd_p2", type:"PYQ", title:"DDCET 2024 Shift-1 & Shift-2 Solved Paper", sub:"GTU Diploma to Degree • Complete Answer Key", body:"• Section A: Basic Science & Engineering (50 Qs)\n• Section B: Aptitude, English & Soft Skills (50 Qs)\n• Marking Scheme: +2 for Right, -0.5 for Wrong\n• Key Repeated Topics: Vectors, Trigonometry, Semi-conductors, Corrosion & Polymers." }
+    { id:"dd_p1", type:"PYQ", title:"DDCET 2025 Solved Paper (Physics, Chemistry & Maths)", sub:"Complete Official Questions with Step-by-Step Answers", pdfUrl:"", body:`Q1. Dimensional formula of Planck's constant (h)?
+Ans: [M¹ L² T⁻¹] (Since E = hν → h = E/ν = [ML²T⁻²]/[T⁻¹])
+
+Q2. SI unit of Magnetic Flux is:
+Ans: Weber (Wb) = Tesla × m²
+
+Q3. If sin θ + cos θ = √2, find the value of θ (0° ≤ θ ≤ 90°):
+Ans: 45° (Dividing by √2 gives sin(θ + 45°) = 1 → θ = 45°)
+
+Q4. What is the pH of pure neutral water at 25°C?
+Ans: 7.0 ([H⁺] = 10⁻⁷ mol/L)
+
+Q5. Derivative of log(sin x) with respect to x is:
+Ans: cot x (d/dx[log(sin x)] = (1/sin x)·cos x = cot x)
+
+Q6. Which semiconductor is commonly used in solar cells?
+Ans: Silicon (Si) — Bandgap ≈ 1.1 eV
+
+Q7. Value of ∫₀^(π/2) sin²x dx is:
+Ans: π/4 (Using King's property: I + I = ∫₀^(π/2) 1 dx = π/2 → I = π/4)
+
+Q8. Unit of Coefficient of Viscosity in SI system:
+Ans: Pa·s or N·s/m² (Poiseuille)
+
+Q9. In a series RLC circuit at resonance, impedance Z equals:
+Ans: R (Since X_L = X_C, net reactance = 0)
+
+Q10. Chemical formula of Plaster of Paris (POP):
+Ans: CaSO₄ · ½H₂O (Calcium sulphate hemihydrate)` },
+    { id:"dd_n1", type:"NOTES", title:"DDCET Complete Formula Handbook (Maths + Physics + Chem)", sub:"High-Yield Exam Revision Notes • All Units", pdfUrl:"", body:`📐 ENGINEERING MATHEMATICS:
+• Matrices: |A⁻¹| = 1 / |A| ; A · adj(A) = |A| · I
+• Integration: ∫ eˣ [f(x) + f'(x)] dx = eˣ f(x) + C
+• Integration by Parts: ∫ u·v dx = u∫v dx - ∫(u'∫v dx)dx (ILATE rule)
+• Vectors: a · b = |a||b|cosθ ; |a × b| = |a||b|sinθ
+• Circle Equation: x² + y² + 2gx + 2fy + c = 0, Radius = √(g² + f² - c)
+
+⚡ APPLIED PHYSICS:
+• Kinematics: v = u + at | s = ut + ½at² | v² - u² = 2as
+• Gravitation: Escape velocity vₑ = √(2gR) ≈ 11.2 km/s
+• Electrostatics: F = k·q₁q₂/r² (k = 9×10⁹ N·m²/C²)
+• Current Electricity: R = ρL/A | Power P = V²/R = I²R
+• Optics: Lens Formula 1/f = 1/v - 1/u | Mirror Formula 1/f = 1/v + 1/u
+• Thermodynamics: ΔQ = ΔU + ΔW (1st Law) | Efficiency η = 1 - T₂/T₁
+
+🧪 ENGINEERING CHEMISTRY:
+• pH = -log₁₀[H⁺] | pH + pOH = 14
+• Faraday's 1st Law: W = Z · I · t
+• Hardness of Water: Temporary (Ca/Mg bicarbonates), Permanent (chlorides/sulphates)` }
   ],
   GUJCET: [
-    { id:"gj_p1", type:"PYQ", title:"GUJCET 2025 Physics, Chemistry & Maths Paper", sub:"GSEB Board • Complete Solutions & Key", body:"• Physics (40 Qs): Current Electricity, Ray Optics, Dual Nature, Nuclei\n• Chemistry (40 Qs): Electrochemistry, Chemical Kinetics, Aldehydes & Ketones\n• Maths (40 Qs): Determinants, Continuity, Definite Integrals, Vector Algebra" },
-    { id:"gj_n1", type:"NOTES", title:"GUJCET Organic Chemistry Named Reactions Notes", sub:"1-Page High-Yield Revision Sheet", body:"• Aldol Condensation: Dilute NaOH + α-H aldehyde/ketone\n• Cannizzaro Reaction: Conc. NaOH + aldehyde without α-H\n• Reimer-Tiemann: Phenol + CHCl₃ + NaOH → Salicylaldehyde\n• Hoffmann Bromamide: Amide + Br₂ + 4NaOH → Primary Amine (1 C less)" }
+    { id:"gj_p1", type:"PYQ", title:"GUJCET 2025 Solved Question Bank (PCM)", sub:"GSEB Board Pattern • Detailed Answer Key", pdfUrl:"", body:`Q1. Order and degree of differential equation (d²y/dx²)³ + (dy/dx)⁴ + y = 0:
+Ans: Order = 2, Degree = 3
+
+Q2. Dimensional formula of Permittivity of free space (ε₀):
+Ans: [M⁻¹ L⁻³ T⁴ A²]
+
+Q3. Which reagent converts primary amide into primary amine with one less carbon?
+Ans: Br₂ + 4NaOH (Hoffmann Bromamide Degradation)
+
+Q4. Magnetic field at the center of a circular current-carrying loop of radius R:
+Ans: B = μ₀I / (2R)
+
+Q5. Value of ∫ eˣ (tan x + sec²x) dx:
+Ans: eˣ tan x + C` },
+    { id:"gj_n1", type:"NOTES", title:"GUJCET Organic & Physical Chemistry Revision Sheet", sub:"All Named Reactions & Electrochemistry Formulas", pdfUrl:"", body:`• Aldol Condensation: Dilute NaOH + aldehyde/ketone having α-H
+• Cannizzaro Reaction: Conc. NaOH + aldehyde without α-H (e.g., HCHO, C₆H₅CHO)
+• Reimer-Tiemann: Phenol + CHCl₃ + NaOH → Salicylaldehyde
+• Nernst Equation: E = E° - (0.0591/n) log Q (at 298 K)
+• First Order Half-life: t₁/₂ = 0.693 / k` }
   ],
   SSC: [
-    { id:"ss_p1", type:"PYQ", title:"SSC CGL & CHSL Tier-1 Previous Year Compendium", sub:"Quant, Reasoning, GK & English Solved Sets", body:"• Algebra: If x + 1/x = k, then x² + 1/x² = k² - 2 & x³ + 1/x³ = k³ - 3k\n• Trigonometry: sin²θ + cos²θ = 1 | sec²θ - tan²θ = 1\n• Polity Articles: Art 14 (Equality), Art 21 (Life), Art 32 (Constitutional Remedies)" },
-    { id:"ss_n1", type:"NOTES", title:"SSC Quantitative Aptitude Short Tricks Notes", sub:"Percentage, Profit-Loss, SI/CI & Time-Work", body:"• Successive % Change = a + b + (ab/100)\n• Difference between CI & SI for 2 yrs = P(R/100)²\n• Boats & Streams: Downstream = u + v, Upstream = u - v" }
+    { id:"ss_p1", type:"PYQ", title:"SSC CGL & CHSL Tier-1 Solved PYQ Set", sub:"Quant, Reasoning, General Awareness & English", pdfUrl:"", body:`Q1. If x + 1/x = 5, find x³ + 1/x³:
+Ans: 5³ - 3(5) = 125 - 15 = 110
+
+Q2. Which Article of Indian Constitution abolishes Untouchability?
+Ans: Article 17
+
+Q3. A shopkeeper marks goods 20% above CP and gives 10% discount. Net profit %?
+Ans: +20 - 10 - (20×10)/100 = 8% Profit` },
+    { id:"ss_n1", type:"NOTES", title:"SSC Quantitative Aptitude & GS Quick Formula Notes", sub:"Arithmetic, Algebra, Trigonometry & Static GK", pdfUrl:"", body:`• Successive % Change = a + b + (ab/100)
+• CI - SI for 2 Years = P(R/100)² | For 3 Years = P(R/100)²(3 + R/100)
+• Trigonometry: If sec θ + tan θ = k, then sec θ - tan θ = 1/k` }
   ],
   RRB: [
-    { id:"rb_p1", type:"PYQ", title:"RRB NTPC & Group D CBT-1 Solved Papers", sub:"General Science, Maths & Static GK", body:"• Vitamin C Chemical Name: Ascorbic Acid\n• Powerhouse of Cell: Mitochondria\n• Newton's 2nd Law: F = m × a\n• SI Unit of Frequency: Hertz (Hz)" },
-    { id:"rb_n1", type:"NOTES", title:"Railway General Science (NCERT Class 9-10) Notes", sub:"Physics, Chemistry & Biology One-Liners", body:"• Concave mirror is used in vehicle headlights & dental mirrors.\n• Convex mirror is used as rear-view mirror in vehicles.\n• Bleaching Powder formula: CaOCl₂ | Baking Soda: NaHCO₃" }
+    { id:"rb_p1", type:"PYQ", title:"RRB NTPC & Group-D CBT Solved PYQ Compendium", sub:"General Science, Mathematics & GK", pdfUrl:"", body:`Q1. Chemical name of Vitamin C:
+Ans: Ascorbic Acid
+
+Q2. Which mirror is used as rear-view mirror in vehicles?
+Ans: Convex Mirror (forms virtual, erect, diminished image)
+
+Q3. SI unit of Power of a Lens:
+Ans: Dioptre (D = 1/f in meters)` },
+    { id:"rb_n1", type:"NOTES", title:"RRB General Science NCERT Class 9–10 One-Liners", sub:"Physics, Chemistry & Biology High-Yield Notes", pdfUrl:"", body:`• Bleaching Powder: CaOCl₂ | Baking Soda: NaHCO₃ | Washing Soda: Na₂CO₃·10H₂O
+• Powerhouse of Cell: Mitochondria | Suicidal Bag: Lysosome
+• Universal Donor Blood Group: O⁻ | Universal Recipient: AB⁺` }
   ],
   JEE: [
-    { id:"je_p1", type:"PYQ", title:"JEE Main Chapter-Wise PYQ Question Bank", sub:"High-Weightage Shift Questions with Solutions", body:"• Electrostatics & Current Electricity (12% weightage)\n• Calculus: Limits, Definite Integration & Differential Equations\n• Coordination Compounds & Chemical Bonding" },
-    { id:"je_n1", type:"NOTES", title:"JEE Main Physics & Calculus Flash Notes", sub:"Last-Minute Formula Handbook", body:"• Escape Velocity: vₑ = √(2GM/R) = √(2gR)\n• Work-Energy Theorem: W_total = ΔK\n• L'Hôpital's Rule applies to 0/0 and ∞/∞ indeterminate forms." }
+    { id:"je_p1", type:"PYQ", title:"JEE Main Chapter-Wise PYQ Solved Set", sub:"Physics, Chemistry & Mathematics", pdfUrl:"", body:`Q1. Limit x→0 (sin x - x)/x³:
+Ans: -1/6 (Using Taylor expansion sin x = x - x³/3! + ...)
+
+Q2. Work done in an isothermal reversible expansion of n moles of ideal gas:
+Ans: W = 2.303 nRT log₁₀(V₂/V₁)` },
+    { id:"je_n1", type:"NOTES", title:"JEE Main Physics & Calculus Flash Notes", sub:"Last-Minute Formula Sheet", pdfUrl:"", body:`• Work-Energy Theorem: W_all = ΔK
+• Rotational Kinetic Energy: K = ½Iω²
+• L'Hôpital's Rule: Applicable for 0/0 and ∞/∞ forms` }
   ],
   GATE: [
-    { id:"gt_p1", type:"PYQ", title:"GATE Engineering Mathematics & Aptitude PYQs", sub:"15 Marks General Aptitude + 13 Marks Engg Maths", body:"• Eigenvalues: Sum of eigenvalues = Trace(A); Product = Det(A)\n• Laplace Transform: L{1} = 1/s, L{eᵃᵗ} = 1/(s-a)\n• Probability: Bayes' Theorem & Normal Distribution" },
-    { id:"gt_n1", type:"NOTES", title:"GATE Signals, Control & Network Short Notes", sub:"Quick Formula Revision", body:"• Routh-Hurwitz Criterion for system stability\n• Fourier Transform pairs & Sampling Theorem (f_s ≥ 2f_m)\n• Maximum Power Transfer: R_L = R_th" }
+    { id:"gt_p1", type:"PYQ", title:"GATE Engineering Mathematics & Aptitude PYQs", sub:"Solved Previous Year Questions", pdfUrl:"", body:`Q1. Sum and product of eigenvalues of matrix [[4, 2], [1, 3]]:
+Ans: Sum = Trace = 7; Product = Det = 12 - 2 = 10
+
+Q2. Laplace transform of u(t) (unit step function):
+Ans: 1/s (Re(s) > 0)` },
+    { id:"gt_n1", type:"NOTES", title:"GATE Signals, Control & Networks Short Notes", sub:"Key Theorems & Stability Criteria", pdfUrl:"", body:`• Nyquist Sampling Theorem: f_s ≥ 2 f_max
+• Maximum Power Transfer (DC): R_L = R_th, Efficiency = 50%` }
   ]
 };
+let MM_PYQ_DATA = JSON.parse(JSON.stringify(MM_PYQ_DEFAULT));
+async function loadRemotePyq() {
+  if (typeof fbGet === "function") {
+    const r = await fbGet("pyq_notes_db");
+    if (r && typeof r === "object") {
+      for (const k of Object.keys(r)) {
+        const arr = Array.isArray(r[k]) ? r[k] : Object.values(r[k] || {});
+        if (arr.length) MM_PYQ_DATA[k] = [...arr, ...(MM_PYQ_DEFAULT[k] || [])];
+      }
+    }
+  }
+}
+document.addEventListener("DOMContentLoaded", () => setTimeout(loadRemotePyq, 800));
 
 function hasSeasonPass399() {
   const gu = JSON.parse(localStorage.getItem("mm_google_user") || "null");
@@ -1407,7 +1511,7 @@ function openPyqItem(cat, itemId) {
     </div>
     <div style="font-size:16px;font-weight:800;color:#0f172a;margin-bottom:4px;">${item.title}</div>
     <div style="font-size:12px;color:#64748b;margin-bottom:12px;">${item.sub}</div>
-    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:13px;font-size:13px;color:#1e293b;line-height:1.65;white-space:pre-line;">${item.body}</div>
+    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:13px;font-size:13px;color:#1e293b;line-height:1.65;white-space:pre-line;">${item.body}</div>${item.pdfUrl ? `<a href="${item.pdfUrl}" target="_blank" style="display:block;text-align:center;margin-top:11px;padding:10px;border-radius:11px;background:#4f46e5;color:#fff;font-size:13px;font-weight:800;text-decoration:none;">📄 Open Full PDF / Google Drive File ↗</a>` : ""}
   `;
 }
 
@@ -1487,5 +1591,49 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 </script>
 <!-- MM_PYQ_E -->
+
+<script>
+async function adminAddPyqNote() {
+  const cat = document.getElementById("adm-pq-cat").value;
+  const type = document.getElementById("adm-pq-type").value;
+  const title = document.getElementById("adm-pq-title").value.trim();
+  const sub = document.getElementById("adm-pq-sub").value.trim() || (cat + " Official Material");
+  const pdfUrl = document.getElementById("adm-pq-pdf").value.trim();
+  const body = document.getElementById("adm-pq-body").value.trim();
+  if (!title || (!body && !pdfUrl)) return alert("Enter Title and either Content or PDF Link!");
+  const existing = (typeof fbGet === "function" ? await fbGet("pyq_notes_db/" + cat) : null) || [];
+  const list = Array.isArray(existing) ? existing : Object.values(existing);
+  list.unshift({ id: "adm_" + Date.now(), type, title, sub, pdfUrl, body: body || "Tap the button below to view/download the full PDF." });
+  if (typeof fbPut === "function") await fbPut("pyq_notes_db/" + cat, list);
+  await loadRemotePyq();
+  alert("✅ Published to " + cat + " (₹399 Season Pass Members)!");
+  document.getElementById("adm-pq-title").value = "";
+  document.getElementById("adm-pq-pdf").value = "";
+  document.getElementById("adm-pq-body").value = "";
+}
+setInterval(() => {
+  if (!location.search.includes("admin=aryan")) return;
+  const adm = document.getElementById("adminView") || document.querySelector("[id*='admin']");
+  if (adm && !document.getElementById("adm-pyq-box")) {
+    const box = document.createElement("div");
+    box.id = "adm-pyq-box";
+    box.style.cssText = "background:#fff;color:#0f172a;border-radius:16px;padding:15px;margin:14px 0;border:1.5px solid #cbd5e1;text-align:left;";
+    box.innerHTML = `
+      <div style="font-size:15px;font-weight:900;margin-bottom:8px;">📚 Publish PYQ / Short Notes (₹399 Members Only)</div>
+      <div style="display:flex;gap:8px;margin-bottom:8px;">
+        <select id="adm-pq-cat" style="flex:1;padding:8px;border-radius:9px;border:1px solid #cbd5e1;"><option>DDCET</option><option>GUJCET</option><option>SSC</option><option>RRB</option><option>JEE</option><option>GATE</option></select>
+        <select id="adm-pq-type" style="flex:1;padding:8px;border-radius:9px;border:1px solid #cbd5e1;"><option value="PYQ">PYQ Paper</option><option value="NOTES">Short Notes</option></select>
+      </div>
+      <input id="adm-pq-title" placeholder="Title (e.g. DDCET 2025 Solved Paper)" style="width:100%;box-sizing:border-box;padding:8px;border-radius:9px;border:1px solid #cbd5e1;margin-bottom:7px;">
+      <input id="adm-pq-sub" placeholder="Subtitle (e.g. Full Answer Key + Solutions)" style="width:100%;box-sizing:border-box;padding:8px;border-radius:9px;border:1px solid #cbd5e1;margin-bottom:7px;">
+      <input id="adm-pq-pdf" placeholder="Optional Google Drive PDF Link (https://...)" style="width:100%;box-sizing:border-box;padding:8px;border-radius:9px;border:1px solid #cbd5e1;margin-bottom:7px;">
+      <textarea id="adm-pq-body" rows="4" placeholder="Paste Questions & Answers or Short Notes text here..." style="width:100%;box-sizing:border-box;padding:8px;border-radius:9px;border:1px solid #cbd5e1;margin-bottom:8px;"></textarea>
+      <button type="button" onclick="adminAddPyqNote()" style="width:100%;padding:10px;border-radius:10px;border:none;background:#4f46e5;color:#fff;font-weight:800;cursor:pointer;">🚀 Publish Live for ₹399 Users</button>
+    `;
+    adm.prepend(box);
+  }
+}, 800);
+</script>
+
 </body>
 </html>
