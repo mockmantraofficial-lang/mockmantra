@@ -255,21 +255,26 @@
   </style>
   <link rel="icon" type="image/jpeg" href="logo.jpg">
 
+
+
 <style id="mm-logo-styles">
   .nav-brand, .logo-container, .brand-logo {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    text-decoration: none;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    text-decoration: none !important;
+    flex-shrink: 0 !important;
   }
   .site-logo {
-    height: 40px;
-    width: auto;
-    object-fit: contain;
-    border-radius: 6px;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    max-width: 40px !important;
+    object-fit: cover !important;
+    border-radius: 10px !important;
+    display: block !important;
   }
 </style>
-
 </head>
 <body>
 
