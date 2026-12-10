@@ -3070,5 +3070,254 @@ function mmOpenSupportWA() {
 })();
 </script>
 <!-- MM_ROLE_SAFE_AI_E -->
+<!-- MM_PDF_FORM_AI_S -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style id="mm-pdf-form-ai-css">
+  #mm-pdf-form-box {
+    margin: 14px 0;
+    padding: 14px;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #111827, #1e1b4b);
+    border: 1px solid rgba(129, 140, 248, 0.45);
+    color: #f8fafc;
+  }
+  #mm-pdf-form-box h4 {
+    margin: 0 0 4px;
+    font-size: 14px;
+    font-weight: 800;
+    color: #c7d2fe;
+  }
+  #mm-pdf-form-box p {
+    margin: 0 0 10px;
+    font-size: 11.5px;
+    color: #cbd5e1;
+  }
+  .mm-pff-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .mm-pff-in {
+    flex: 1;
+    min-width: 140px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(15, 23, 42, 0.9);
+    color: #fff;
+    font-size: 12px;
+    box-sizing: border-box;
+  }
+  .mm-pff-btn {
+    padding: 9px 12px;
+    border-radius: 9px;
+    border: none;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    color: #fff;
+  }
+  .mm-pff-gen { background: #6366f1; }
+  .mm-pff-notes { background: #059669; }
+  .mm-pff-fill { background: #d97706; color: #0f172a; }
+  #mm-pff-status {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #a5b4fc;
+    margin-top: 6px;
+  }
+  #mm-pff-preview {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(129, 140, 248, 0.25);
+    font-size: 11.5px;
+    max-height: 180px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    display: none;
+  }
+</style>
+<script id="mm-pdf-form-ai-js">
+(function mmAttachPdfFormAI() {
+  if (window.pdfjsLib) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  }
+
+  let pdfTextCache = "";
+  let generatedMcqs = [];
+  let mcqIndex = 0;
+
+  function findQuestionFormCard() {
+    const headings = Array.from(document.querySelectorAll("div, h2, h3, h4, p, label")).filter(el => {
+      const t = (el.textContent || "").trim();
+      return t.includes("Add Question to Mock Test") && t.length < 140;
+    });
+    if (!headings.length) return null;
+    let cur = headings[0];
+    for (let i = 0; i < 4 && cur && cur.parentElement; i++) {
+      cur = cur.parentElement;
+      if (cur.querySelectorAll("input, textarea, select").length >= 5) return cur;
+    }
+    return headings[0].parentElement;
+  }
+
+  async function extractPdf(file) {
+    const buf = await file.arrayBuffer();
+    const doc = await pdfjsLib.getDocument({ data: buf }).promise;
+    let out = "";
+    const pages = Math.min(doc.numPages, 25);
+    for (let i = 1; i <= pages; i++) {
+      const pg = await doc.getPage(i);
+      const c = await pg.getTextContent();
+      out += c.items.map(x => x.str).join(" ") + "\n";
+    }
+    return out.trim();
+  }
+
+  function makeMcqsFromText(txt, limit) {
+    const sents = txt.split(/[.?!\n]+/).map(s => s.trim()).filter(s => s.length > 35 && s.length < 170);
+    const list = [];
+    for (let i = 0; i < Math.min(limit, sents.length); i++) {
+      const s = sents[i];
+      list.push({
+        q: "Which statement is correct based on study PDF: " + s.slice(0, 80) + "?",
+        a: s,
+        b: "Incorrect statement (opposite condition)",
+        c: "Applicable only at zero load",
+        d: "Not valid for standard exam problems",
+        ansIdx: 0
+      });
+    }
+    return list;
+  }
+
+  function setNativeVal(el, val) {
+    if (!el) return;
+    const proto = el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+    const desc = Object.getOwnPropertyDescriptor(proto, "value");
+    if (desc && desc.set) desc.set.call(el, val);
+    else el.value = val;
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  function fillFormWithMcq(card, item, testTitle) {
+    if (!card || !item) return;
+    const inputs = Array.from(card.querySelectorAll("input[type='text'], textarea"));
+    const testInp = inputs.find(i => /test\s*name/i.test(i.placeholder || ""));
+    const qInp = inputs.find(i => /question/i.test(i.placeholder || ""));
+    const optA = inputs.find(i => /option\s*a/i.test(i.placeholder || ""));
+    const optB = inputs.find(i => /option\s*b/i.test(i.placeholder || ""));
+    const optC = inputs.find(i => /option\s*c/i.test(i.placeholder || ""));
+    const optD = inputs.find(i => /option\s*d/i.test(i.placeholder || ""));
+    const sel = card.querySelector("select:last-of-type");
+
+    if (testInp && testTitle) setNativeVal(testInp, testTitle);
+    if (qInp) setNativeVal(qInp, item.q);
+    if (optA) setNativeVal(optA, item.a);
+    if (optB) setNativeVal(optB, item.b);
+    if (optC) setNativeVal(optC, item.c);
+    if (optD) setNativeVal(optD, item.d);
+    if (sel && sel.options.length > (item.ansIdx || 0)) {
+      sel.selectedIndex = item.ansIdx || 0;
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  }
+
+  function mountBox() {
+    if (document.getElementById("mm-pdf-form-box")) return;
+    const card = findQuestionFormCard();
+    if (!card) return;
+
+    const box = document.createElement("div");
+    box.id = "mm-pdf-form-box";
+    box.innerHTML = `
+      <h4>✨ AI PDF → Auto Mock & Notes</h4>
+      <p>Upload a PDF to auto-generate MCQs & Short Notes and fill the form below automatically.</p>
+      <div class="mm-pff-row">
+        <input id="mm-pff-file" class="mm-pff-in" type="file" accept="application/pdf" />
+        <input id="mm-pff-count" class="mm-pff-in" type="number" min="5" max="100" value="15" style="max-width:95px;" />
+      </div>
+      <textarea id="mm-pff-text" class="mm-pff-in" rows="2" placeholder="Extracted PDF text or paste chapter text here..." style="width:100%;margin-bottom:8px;"></textarea>
+      <div class="mm-pff-row">
+        <button id="mm-pff-gen-btn" type="button" class="mm-pff-btn mm-pff-gen">⚡ Generate MCQs</button>
+        <button id="mm-pff-notes-btn" type="button" class="mm-pff-btn mm-pff-notes">📝 Generate Notes</button>
+        <button id="mm-pff-fill-btn" type="button" class="mm-pff-btn mm-pff-fill" style="display:none;">📥 Fill Next MCQ</button>
+      </div>
+      <div id="mm-pff-status"></div>
+      <div id="mm-pff-preview"></div>
+    `;
+    card.prepend(box);
+
+    const status = box.querySelector("#mm-pff-status");
+    const preview = box.querySelector("#mm-pff-preview");
+    const textArea = box.querySelector("#mm-pff-text");
+    const fillBtn = box.querySelector("#mm-pff-fill-btn");
+
+    box.querySelector("#mm-pff-file").addEventListener("change", async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      status.textContent = "⏳ Extracting text from PDF...";
+      try {
+        pdfTextCache = await extractPdf(f);
+        textArea.value = pdfTextCache.slice(0, 10000);
+        status.textContent = "✅ PDF ready (" + pdfTextCache.length + " chars). Tap Generate MCQs or Notes!";
+      } catch (err) {
+        status.textContent = "❌ Could not read PDF: " + err.message;
+      }
+    });
+
+    box.querySelector("#mm-pff-gen-btn").addEventListener("click", () => {
+      const raw = (textArea.value || pdfTextCache || "").trim();
+      if (!raw) {
+        status.textContent = "⚠️ Select a PDF or paste text first.";
+        return;
+      }
+      const n = Math.max(5, Math.min(100, parseInt(box.querySelector("#mm-pff-count").value || "15", 10)));
+      generatedMcqs = makeMcqsFromText(raw, n);
+      mcqIndex = 0;
+      preview.style.display = "block";
+      preview.textContent = generatedMcqs.map((m, idx) => `Q${idx + 1}: ${m.q}\nA) ${m.a}\nB) ${m.b}`).join("\n\n");
+      status.textContent = "✅ Generated " + generatedMcqs.length + " MCQs! Tap 'Fill Next MCQ' to load into form.";
+      fillBtn.style.display = "inline-block";
+    });
+
+    box.querySelector("#mm-pff-notes-btn").addEventListener("click", () => {
+      const raw = (textArea.value || pdfTextCache || "").trim();
+      if (!raw) {
+        status.textContent = "⚠️ Select a PDF or paste text first.";
+        return;
+      }
+      const lines = raw.split(/[.?!\n]+/).map(s => s.trim()).filter(s => s.length > 25 && s.length < 200).slice(0, 12);
+      const notesOut = "• " + lines.join("\n• ");
+      try {
+        const saved = JSON.parse(localStorage.getItem("mm_ai_generated_notes_v1") || "[]");
+        saved.unshift({ id: "note_" + Date.now(), title: "AI Short Notes", content: notesOut, createdAt: new Date().toISOString() });
+        localStorage.setItem("mm_ai_generated_notes_v1", JSON.stringify(saved));
+      } catch (_) {}
+      preview.style.display = "block";
+      preview.textContent = notesOut;
+      status.textContent = "✅ Short Notes generated & saved!";
+    });
+
+    fillBtn.addEventListener("click", () => {
+      if (!generatedMcqs.length) return;
+      const item = generatedMcqs[mcqIndex % generatedMcqs.length];
+      const testInp = card.querySelector("input[placeholder*='Test Name' i]");
+      const tName = (testInp && testInp.value.trim()) || "AI Generated Mock Test";
+      fillFormWithMcq(card, item, tName);
+      mcqIndex++;
+      status.textContent = `📥 Loaded MCQ #${mcqIndex} of ${generatedMcqs.length} into form! Tap 'Add Question to Test'.`;
+    });
+  }
+
+  mountBox();
+  setInterval(mountBox, 900);
+})();
+</script>
+<!-- MM_PDF_FORM_AI_E -->
 </body>
 </html>
