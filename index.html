@@ -2070,5 +2070,54 @@ setInterval(fixBottomBarExact, 400);
 document.addEventListener("DOMContentLoaded", fixBottomBarExact);
 </script>
 <!-- MM_NAVFIX_E -->
+<!-- MM_TOPFIX_S -->
+<script>
+function compactTopHeader() {
+  const adm = document.getElementById("mm-top-adm");
+  const hdr = adm && adm.parentElement;
+  if (!hdr) return;
+
+  hdr.style.setProperty("display", "flex", "important");
+  hdr.style.setProperty("flex-direction", "row", "important");
+  hdr.style.setProperty("align-items", "center", "important");
+  hdr.style.setProperty("justify-content", "space-between", "important");
+  hdr.style.setProperty("gap", "5px", "important");
+  hdr.style.setProperty("padding", "6px 8px", "important");
+  hdr.style.setProperty("box-sizing", "border-box", "important");
+
+  Array.from(hdr.children).forEach(el => {
+    el.style.setProperty("flex-shrink", "0", "important");
+    el.style.setProperty("white-space", "nowrap", "important");
+    el.style.setProperty("writing-mode", "horizontal-tb", "important");
+    el.style.setProperty("margin", "0", "important");
+  });
+
+  Array.from(hdr.querySelectorAll("button,a,span,div")).forEach(el => {
+    const t = (el.textContent || "").trim();
+    if (/^buy\s*pro$/i.test(t) && el.children.length <= 2) {
+      el.innerHTML = "Pro";
+      el.style.setProperty("padding", "4px 8px", "important");
+      el.style.setProperty("font-size", "10.5px", "important");
+      el.style.setProperty("line-height", "1.1", "important");
+      el.style.setProperty("border-radius", "99px", "important");
+      el.style.setProperty("width", "auto", "important");
+      el.style.setProperty("height", "auto", "important");
+    }
+    if (el.id === "mm-top-adm") {
+      el.innerHTML = "👑";
+      el.title = "Admin";
+      el.style.setProperty("padding", "4px 8px", "important");
+      el.style.setProperty("font-size", "11px", "important");
+      el.style.setProperty("line-height", "1.1", "important");
+      el.style.setProperty("border-radius", "99px", "important");
+      el.style.setProperty("width", "auto", "important");
+      el.style.setProperty("height", "auto", "important");
+    }
+  });
+}
+setInterval(compactTopHeader, 400);
+document.addEventListener("DOMContentLoaded", compactTopHeader);
+</script>
+<!-- MM_TOPFIX_E -->
 </body>
 </html>
