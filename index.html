@@ -2808,43 +2808,57 @@ function mmOpenSupportWA() {
 })();
 </script>
 
+
 <!-- MM_SIDE_BRAND_S -->
 <style id="mm-side-brand-css">
   #mm-side-brand-label {
-    display: inline-flex;
-    align-items: center;
-    margin-left: 8px;
-    font-size: 16px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    color: #ffffff;
-    white-space: nowrap;
-    vertical-align: middle;
-    line-height: 1;
+    display: inline-flex !important;
+    align-items: center !important;
+    margin-left: 8px !important;
+    font-size: 15px !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.02em !important;
+    color: #ffffff !important;
+    white-space: nowrap !important;
+    line-height: 1.1 !important;
+    position: relative !important;
+    z-index: 20 !important;
   }
 </style>
 <script>
-(function mmAddSideBrandName() {
-  function attachBrandName() {
-    if (document.getElementById("mm-side-brand-label")) return;
+(function mmFixSideBrandName() {
+  function placeBrandName() {
     const imgs = Array.from(document.querySelectorAll("img")).filter(el => {
       if (el.id === "mm-bot-fab" || el.closest("#mm-bot-panel")) return false;
       const r = el.getBoundingClientRect();
-      return r.top >= -20 && r.top < 110 && r.left >= -20 && r.left < 140;
+      return r.top >= -25 && r.top < 115 && r.left >= -25 && r.left < 140;
     });
     if (!imgs.length) return;
-    const logoEl = imgs[0];
-    const label = document.createElement("span");
-    label.id = "mm-side-brand-label";
-    label.textContent = "MockMantra";
-    if (logoEl.parentElement) {
-      logoEl.parentElement.style.display = "inline-flex";
-      logoEl.parentElement.style.alignItems = "center";
-      logoEl.insertAdjacentElement("afterend", label);
+    const logo = imgs[0];
+
+    let cur = logo.parentElement;
+    for (let i = 0; i < 4 && cur && cur !== document.body; i++) {
+      cur.style.overflow = "visible";
+      cur.style.width = "auto";
+      cur.style.maxWidth = "none";
+      cur.style.display = "inline-flex";
+      cur.style.alignItems = "center";
+      cur = cur.parentElement;
+    }
+
+    let lbl = document.getElementById("mm-side-brand-label");
+    if (!lbl) {
+      lbl = document.createElement("span");
+      lbl.id = "mm-side-brand-label";
+      lbl.textContent = "MockMantra";
+    }
+    if (logo.nextElementSibling !== lbl) {
+      logo.insertAdjacentElement("afterend", lbl);
     }
   }
-  attachBrandName();
-  setInterval(attachBrandName, 800);
+
+  placeBrandName();
+  setInterval(placeBrandName, 700);
 })();
 </script>
 <!-- MM_SIDE_BRAND_E -->
