@@ -1051,360 +1051,124 @@
     init();
   </script>
 
+
+
+
 <!-- MM_GAUTH_START -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<style>
+body.mm-retro{filter:contrast(1.06) sepia(.14)}
+#mm-ov{position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.65);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:12px}
+#mm-cd{width:100%;max-width:420px;max-height:92vh;overflow-y:auto;background:#fff;color:#0f172a;border-radius:22px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.35);font-family:system-ui,sans-serif}
+.mm-r{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:14px;background:#f8fafc;border:1px solid #e2e8f0;margin-bottom:10px;cursor:pointer;font-size:14px;font-weight:600;color:#1e293b}
+</style>
+<div id="mm-ov" onclick="if(event.target===this)this.style.display='none'"><div id="mm-cd"></div></div>
 <script>
-const MM_FB_CONFIG = {
-  apiKey: "AIzaSyC0H42rYGLr0xUNFOMWr7bjoHSGBeNZjA0",
-  authDomain: "mockmantra-1476.firebaseapp.com",
-  databaseURL: "https://mockmantra-1476-default-rtdb.firebaseio.com",
-  projectId: "mockmantra-1476",
-  storageBucket: "mockmantra-1476.firebasestorage.app",
-  messagingSenderId: "188977901606",
-  appId: "1:188977901606:web:644ec68dd91528d36476e7"
-};
-const MM_FB_URL = "https://mockmantra-1476-default-rtdb.firebaseio.com";
-
-if (!firebase.apps.length) firebase.initializeApp(MM_FB_CONFIG);
-const mmAuth = firebase.auth();
-const mmGoogleProvider = new firebase.auth.GoogleAuthProvider();
-mmGoogleProvider.setCustomParameters({ prompt: "select_account" });
-
-(function captureRefParam() {
-  const p = new URLSearchParams(window.location.search);
-  const r = p.get("ref");
-  if (r && /^MM[A-Z0-9]{4,12}$/i.test(r.trim())) {
-    localStorage.setItem("mm_pending_ref", r.trim().toUpperCase());
-  }
-})();
-
-function makeRefCodeFromUid(uid) {
-  let h = 0;
-  for (let i = 0; i < uid.length; i++) h = (h * 31 + uid.charCodeAt(i)) >>> 0;
-  return "MM" + h.toString(36).toUpperCase().padStart(6, "0").slice(0, 6);
+const MM_URL="https://mockmantra-1476-default-rtdb.firebaseio.com";
+if(!firebase.apps.length)firebase.initializeApp({apiKey:"AIzaSyC0H42rYGLr0xUNFOMWr7bjoHSGBeNZjA0",authDomain:"mockmantra-1476.firebaseapp.com",databaseURL:MM_URL,projectId:"mockmantra-1476",storageBucket:"mockmantra-1476.firebasestorage.app",messagingSenderId:"188977901606",appId:"1:188977901606:web:644ec68dd91528d36476e7"});
+const mmAuth=firebase.auth(),mmProv=new firebase.auth.GoogleAuthProvider();mmProv.setCustomParameters({prompt:"select_account"});
+(()=>{const r=new URLSearchParams(location.search).get("ref");if(r&&/^MM[A-Z0-9]{4,12}$/i.test(r.trim()))localStorage.setItem("mm_pending_ref",r.trim().toUpperCase())})();
+const mkCode=u=>{let h=0;for(let i=0;i<u.length;i++)h=(h*31+u.charCodeAt(i))>>>0;return"MM"+h.toString(36).toUpperCase().padStart(6,"0").slice(0,6)};
+const fbGet=async p=>{try{const r=await fetch(MM_URL+"/"+p+".json");return r.ok?await r.json():null}catch(e){return null}};
+const fbPut=async(p,d)=>{try{await fetch(MM_URL+"/"+p+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)})}catch(e){}};
+async function syncG(u){
+ if(!u)return null;const uid=u.uid,c=mkCode(uid),pr=localStorage.getItem("mm_pending_ref");
+ let ex=await fbGet("g_users/"+uid);
+ if(!ex){
+  ex={uid,name:u.displayName||"Student",email:u.email||"",photo:u.photoURL||"",phone:"",target:"All Exams",refCode:c,referredBy:(pr&&pr!==c)?pr:"",referrals:[],freeMockClaimed:false,joinedAt:new Date().toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})};
+  await fbPut("g_users/"+uid,ex);await fbPut("g_codes/"+c,uid);
+  if(ex.referredBy){const ru=await fbGet("g_codes/"+ex.referredBy);if(ru&&ru!==uid){const rf=await fbGet("g_users/"+ru);if(rf){const l=Array.isArray(rf.referrals)?rf.referrals:[];if(!l.some(x=>x.uid===uid)){l.push({uid,name:ex.name,email:ex.email,time:ex.joinedAt});rf.referrals=l;await fbPut("g_users/"+ru,rf)}}}localStorage.removeItem("mm_pending_ref")}
+ }else{if(!ex.customEdited){ex.name=u.displayName||ex.name;ex.photo=u.photoURL||ex.photo}if(!ex.refCode)ex.refCode=c;await fbPut("g_users/"+uid,ex);await fbPut("g_codes/"+ex.refCode,uid)}
+ const k="G_"+uid;localStorage.setItem("mm_active_mob",k);localStorage.setItem("mm_google_user",JSON.stringify(ex));
+ if(typeof getUsersDB==="function"&&typeof saveUsersDB==="function"){const db=getUsersDB();db[k]={...(db[k]||{}),name:ex.name,mob:ex.phone||ex.email,target:ex.target||"All",isPro:!!(ex.freeMockClaimed||db[k]?.isPro)};saveUsersDB(db)}
+ return ex;
 }
-
-async function fbGet(path) {
-  try {
-    const res = await fetch(MM_FB_URL + "/" + path + ".json");
-    return res.ok ? await res.json() : null;
-  } catch(e) { return null; }
+async function signInWithGoogleMM(){try{const r=await mmAuth.signInWithPopup(mmProv);if(r?.user){await syncG(r.user);updBtn(r.user);openProProf()}}catch(e){if(e?.code==="auth/popup-blocked")mmAuth.signInWithRedirect(mmProv);else alert(e.message)}}
+async function signOutGoogleMM(){try{await mmAuth.signOut()}catch(e){}localStorage.removeItem("mm_google_user");localStorage.removeItem("mm_active_mob");location.reload()}
+const shareWA=c=>window.open("https://api.whatsapp.com/send?text="+encodeURIComponent("🔥 DDCET, GUJCET, SSC & RRB na Free CBT Mock Tests mate MockMantra join kar!\n\nMari referral link:\nhttps://mockmantraofficial-lang.github.io/mockmantra/?ref="+c),"_blank");
+const copyRef=c=>{const l="https://mockmantraofficial-lang.github.io/mockmantra/?ref="+c;navigator.clipboard.writeText(l).then(()=>alert("✅ Copied!\n"+l)).catch(()=>prompt("Copy:",l))};
+async function claimMock(uid){const u=await fbGet("g_users/"+uid);if(!u||(u.referrals?.length||0)<3)return alert("Pehla 3 friends refer karo!");u.freeMockClaimed=true;await fbPut("g_users/"+uid,u);localStorage.setItem("mm_google_user",JSON.stringify(u));if(typeof getUsersDB==="function"){const db=getUsersDB();if(db["G_"+uid]){db["G_"+uid].isPro=true;saveUsersDB(db)}}alert("🎉 1 Pro Mock FREE Unlock thai gayo!");openProProf()}
+function setThemeMM(m){localStorage.setItem("mm_theme_pref",m);const b=Array.from(document.querySelectorAll("button")).find(x=>/[☀️🌙🔆]/.test(x.textContent));const d=document.body.classList.contains("dark")||document.documentElement.classList.contains("dark")||getComputedStyle(document.body).backgroundColor==="rgb(15, 23, 42)";if((m==="dark"&&!d)||(m==="light"&&d))b?.click();openProProf()}
+function openEditProf(){
+ const u=JSON.parse(localStorage.getItem("mm_google_user")||"{}");
+ document.getElementById("mm-cd").innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:17px">✏️ Edit Profile</b><button onclick="openProProf()" style="border:none;background:#f1f5f9;width:30px;height:30px;border-radius:50%;cursor:pointer">✕</button></div>
+ <div style="text-align:center;margin-bottom:12px"><img id="mm-ep" src="${u.photo||'https://ui-avatars.com/api/?name='+encodeURIComponent(u.name||'S')}" style="width:70px;height:70px;border-radius:50%;object-fit:cover;border:3px solid #4f46e5"><br><label style="display:inline-block;margin-top:6px;background:#eef2ff;color:#4f46e5;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700;cursor:pointer">📷 Change Photo<input type="file" accept="image/*" style="display:none" onchange="upPhoto(this)"></label></div>
+ <input id="mm-en" value="${(u.name||'').replace(/"/g,'&quot;')}" placeholder="Full Name" style="width:100%;padding:10px;border-radius:10px;border:1.5px solid #cbd5e1;margin-bottom:8px;box-sizing:border-box">
+ <input value="${u.email||''}" disabled style="width:100%;padding:10px;border-radius:10px;border:1px solid #e2e8f0;background:#f8fafc;color:#64748b;margin-bottom:8px;box-sizing:border-box">
+ <select id="mm-et" style="width:100%;padding:10px;border-radius:10px;border:1.5px solid #cbd5e1;margin-bottom:8px;background:#fff">${["All Exams","DDCET (GTU)","GUJCET","SSC CGL & CHSL","RRB NTPC & Group D","JEE Main & Adv","GATE & Technical"].map(o=>`<option ${u.target===o?"selected":""}>${o}</option>`).join("")}</select>
+ <input id="mm-ephone" value="${u.phone||''}" placeholder="Mobile Number (Optional)" style="width:100%;padding:10px;border-radius:10px;border:1.5px solid #cbd5e1;margin-bottom:12px;box-sizing:border-box">
+ <div style="display:flex;gap:8px"><button onclick="openProProf()" style="flex:1;padding:10px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-weight:700">Cancel</button><button onclick="saveEditProf()" style="flex:2;padding:10px;border-radius:10px;border:none;background:#4f46e5;color:#fff;font-weight:700">💾 Save</button></div>`;
 }
-
-async function fbPut(path, data) {
-  try {
-    await fetch(MM_FB_URL + "/" + path + ".json", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data)
-    });
-  } catch(e) {}
+function upPhoto(inp){const f=inp.files?.[0];if(!f)return;const r=new FileReader();r.onload=e=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=150;c.height=150;c.getContext("2d").drawImage(im,0,0,150,150);window._tmpP=c.toDataURL("image/jpeg",.8);document.getElementById("mm-ep").src=window._tmpP};im.src=e.target.result};r.readAsDataURL(f)}
+async function saveEditProf(){
+ const u=JSON.parse(localStorage.getItem("mm_google_user")||"{}");
+ u.name=document.getElementById("mm-en").value.trim()||u.name;u.target=document.getElementById("mm-et").value;u.phone=document.getElementById("mm-ephone").value.trim();u.customEdited=true;
+ if(window._tmpP){u.photo=window._tmpP;window._tmpP=null}
+ localStorage.setItem("mm_google_user",JSON.stringify(u));await fbPut("g_users/"+u.uid,u);
+ if(typeof getUsersDB==="function"){const db=getUsersDB();if(db["G_"+u.uid]){db["G_"+u.uid].name=u.name;db["G_"+u.uid].target=u.target;saveUsersDB(db)}}
+ updBtn(mmAuth.currentUser);openProProf();
 }
-
-async function syncGoogleStudent(fbUser) {
-  if (!fbUser) return null;
-  const uid = fbUser.uid;
-  const myCode = makeRefCodeFromUid(uid);
-  const pendingRef = localStorage.getItem("mm_pending_ref");
-
-  let existing = await fbGet("g_users/" + uid);
-  if (!existing) {
-    existing = {
-      uid: uid,
-      name: fbUser.displayName || "Student",
-      email: fbUser.email || "",
-      photo: fbUser.photoURL || "",
-      refCode: myCode,
-      referredBy: (pendingRef && pendingRef !== myCode) ? pendingRef : "",
-      referrals: [],
-      freeMockClaimed: false,
-      joinedAt: new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })
-    };
-    await fbPut("g_users/" + uid, existing);
-    await fbPut("g_codes/" + myCode, uid);
-
-    if (existing.referredBy) {
-      const refUid = await fbGet("g_codes/" + existing.referredBy);
-      if (refUid && refUid !== uid) {
-        const referrer = await fbGet("g_users/" + refUid);
-        if (referrer) {
-          const list = Array.isArray(referrer.referrals) ? referrer.referrals : [];
-          if (!list.some(x => x.uid === uid)) {
-            list.push({
-              uid: uid,
-              name: existing.name,
-              email: existing.email,
-              time: existing.joinedAt
-            });
-            referrer.referrals = list;
-            await fbPut("g_users/" + refUid, referrer);
-          }
-        }
-      }
-      localStorage.removeItem("mm_pending_ref");
-    }
-  } else {
-    existing.name = fbUser.displayName || existing.name;
-    existing.photo = fbUser.photoURL || existing.photo;
-    if (!existing.refCode) existing.refCode = myCode;
-    await fbPut("g_users/" + uid, existing);
-    await fbPut("g_codes/" + existing.refCode, uid);
-  }
-
-  // Sync seamlessly with MockMantra local session without changing existing plan
-  const key = "G_" + uid;
-  localStorage.setItem("mm_active_mob", key);
-  localStorage.setItem("mm_google_user", JSON.stringify(existing));
-  if (typeof getUsersDB === "function" && typeof saveUsersDB === "function") {
-    const db = getUsersDB();
-    if (!db[key]) {
-      db[key] = { name: existing.name, mob: key, target: "All", isPro: !!existing.freeMockClaimed };
-    } else {
-      db[key].name = existing.name;
-      if (existing.freeMockClaimed) db[key].isPro = true;
-    }
-    saveUsersDB(db);
-  }
-  return existing;
+async function openProProf(){
+ const raw=localStorage.getItem("mm_google_user");if(!raw){document.getElementById("mm-orig-p")?.click();return}
+ const ov=document.getElementById("mm-ov"),cd=document.getElementById("mm-cd");ov.style.display="flex";
+ let u=JSON.parse(raw);const lat=await fbGet("g_users/"+u.uid);if(lat){u={...u,...lat};localStorage.setItem("mm_google_user",JSON.stringify(u))}
+ const refs=Array.isArray(u.referrals)?u.referrals:[],cnt=refs.length,pct=Math.min(100,Math.round(cnt/3*100));
+ const tp=localStorage.getItem("mm_theme_pref")||"dark",ro=localStorage.getItem("mm_retro")==="1";
+ let isPro=!!u.freeMockClaimed;if(typeof getUsersDB==="function"&&getUsersDB()["G_"+u.uid]?.isPro)isPro=true;
+ const sc=JSON.parse(localStorage.getItem("mm_scores_G_"+u.uid)||localStorage.getItem("mm_scores")||"[]");
+ cd.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:14px">
+  <div style="display:flex;align-items:center;gap:12px;overflow:hidden">
+   <img src="${u.photo||'https://ui-avatars.com/api/?name='+encodeURIComponent(u.name||'S')}" style="width:60px;height:60px;border-radius:50%;object-fit:cover;border:2.5px solid #f59e0b;flex-shrink:0">
+   <div style="text-align:left;overflow:hidden">
+    <div style="display:flex;gap:6px;margin-bottom:3px"><span style="background:${isPro?'#16a34a':'#f59e0b'};color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:99px">👑 ${isPro?'PRO PASS':'FREE PLAN'}</span><button onclick="openEditProf()" style="background:#eef2ff;color:#4f46e5;border:none;border-radius:99px;padding:2px 9px;font-size:11px;font-weight:700;cursor:pointer">✏️ Edit</button></div>
+    <div style="font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${u.name}</div>
+    <div style="font-size:12px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${u.email}</div>
+    <div style="font-size:11px;color:#4f46e5;font-weight:600">🎯 ${u.target||'All Exams'} ${u.phone?'• 📱 '+u.phone:''}</div>
+   </div>
+  </div>
+  <button onclick="document.getElementById('mm-ov').style.display='none'" style="border:none;background:#f1f5f9;width:30px;height:30px;border-radius:50%;cursor:pointer;flex-shrink:0">✕</button>
+ </div>
+ <div onclick="document.getElementById('mm-ov').style.display='none';Array.from(document.querySelectorAll('button')).find(x=>/Buy Pro/i.test(x.textContent))?.click()" style="display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1.5px solid #fcd34d;border-radius:15px;padding:11px 13px;margin-bottom:11px;cursor:pointer">
+  <div style="display:flex;align-items:center;gap:10px;text-align:left"><div style="width:34px;height:34px;border-radius:10px;background:#f59e0b;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px">👑</div><div><div style="font-size:14px;font-weight:800;color:#78350f">Upgrade to Pro Pass</div><div style="font-size:11px;color:#92400e">First 5 Mocks Free • Unlock All Exams</div></div></div>
+  <span style="background:#fef08a;color:#854d0e;font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px">PRO ›</span>
+ </div>
+ <div style="padding:13px;border-radius:15px;background:#f8fafc;border:1.5px solid #e2e8f0;margin-bottom:11px;text-align:left">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b style="font-size:14px">🎁 Invite & Earn Free Mock</b><span style="background:#dcfce7;color:#15803d;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px">${cnt}/3 Friends</span></div>
+  <div style="font-size:12px;color:#475569;margin-bottom:5px">Code: <b style="color:#4f46e5">${u.refCode}</b> • 3 friends join = <b>1 Pro Mock FREE</b></div>
+  <div style="height:6px;background:#e2e8f0;border-radius:99px;margin-bottom:9px;overflow:hidden"><div style="width:${pct}%;height:100%;background:#16a34a"></div></div>
+  <div style="display:flex;gap:8px"><button onclick="copyRef('${u.refCode}')" style="flex:1;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:8px;font-size:13px;font-weight:700;cursor:pointer">📋 Copy Link</button><button onclick="shareWA('${u.refCode}')" style="flex:1;background:#16a34a;color:#fff;border:none;border-radius:10px;padding:8px;font-size:13px;font-weight:700;cursor:pointer">📲 WhatsApp</button></div>
+  ${cnt>=3&&!u.freeMockClaimed?`<button onclick="claimMock('${u.uid}')" style="width:100%;margin-top:8px;background:#facc15;color:#1e1b4b;font-weight:800;border:none;padding:9px;border-radius:10px;cursor:pointer">🎉 Unlock 1 Free Pro Mock Now!</button>`:""}
+  <div style="margin-top:8px;padding-top:6px;border-top:1px solid #e2e8f0;font-size:11px;color:#475569"><b>Joined Friends (${cnt}):</b> ${cnt?refs.map(r=>"✅ "+r.name).join(", "):"Haju koi friend join nathi thayo."}</div>
+ </div>
+ <div class="mm-r" onclick="const s=document.getElementById('mm-sb');s.style.display=s.style.display==='none'?'block':'none'"><span>🕒 Score History (${sc.length})</span><span>›</span></div>
+ <div id="mm-sb" style="display:none;padding:9px;background:#f8fafc;border-radius:10px;margin-bottom:9px;font-size:12px;text-align:left">${sc.length?sc.map(s=>`<div>• <b>${s.title||'Mock'}</b>: ${s.score}/${s.total}</div>`).join(""):"No tests submitted yet."}</div>
+ <div style="padding:11px 13px;border-radius:14px;background:#f8fafc;border:1px solid #e2e8f0;margin-bottom:10px;text-align:left">
+  <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#64748b;margin-bottom:7px"><span>THEME MODE</span><span style="color:#4f46e5;text-transform:capitalize">${tp}</span></div>
+  <div style="display:flex;gap:5px;background:#e2e8f0;padding:4px;border-radius:10px">${["light","dark","system"].map(m=>`<button onclick="setThemeMM('${m}')" style="flex:1;padding:6px;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:${tp===m?'#4f46e5':'transparent'};color:${tp===m?'#fff':'#334155'}">${m==='light'?'☀️ Light':m==='dark'?'🌙 Dark':'💻 System'}</button>`).join("")}</div>
+ </div>
+ <div class="mm-r" style="cursor:default"><div style="text-align:left"><div>📺 Retro Display</div><div style="font-size:11px;font-weight:400;color:#64748b">Old-TV screen look • off during exams</div></div><input type="checkbox" ${ro?'checked':''} onchange="localStorage.setItem('mm_retro',this.checked?'1':'0');document.body.classList.toggle('mm-retro',this.checked)" style="width:19px;height:19px;accent-color:#4f46e5"></div>
+ <div class="mm-r" onclick="const f=prompt('Tamaro feedback lakho:');if(f)alert('✅ Thank you! Feedback received.')"><span>💬 Send Feedback</span><span>›</span></div>
+ <div class="mm-r" onclick="window.open('https://api.whatsapp.com/send?text='+encodeURIComponent('Hello MockMantra Support, mane help joie chhe.'),'_blank')"><div style="text-align:left"><div>🟢 WhatsApp Support</div><div style="font-size:11px;color:#16a34a">Instant Student Helpdesk</div></div><span>›</span></div>
+ <button onclick="signOutGoogleMM()" style="width:100%;padding:11px;border-radius:13px;border:1.5px solid #fecaca;background:#fef2f2;color:#dc2626;font-size:14px;font-weight:800;cursor:pointer">Logout</button>`;
 }
-
-async function signInWithGoogleMM() {
-  try {
-    const res = await mmAuth.signInWithPopup(mmGoogleProvider);
-    if (res && res.user) {
-      await syncGoogleStudent(res.user);
-      updateHeaderGoogleBtn(res.user);
-      location.reload();
-    }
-  } catch (err) {
-    if (err && err.code === "auth/popup-blocked") {
-      mmAuth.signInWithRedirect(mmGoogleProvider);
-    } else {
-      alert("⚠️ Google Sign-In Error: " + (err.message || "Please try again"));
-    }
-  }
+function updBtn(u){
+ const pb=document.getElementById("mm-orig-p")||Array.from(document.querySelectorAll("button")).find(b=>/👤/.test(b.textContent));if(!pb)return;pb.id="mm-orig-p";
+ let gp=document.getElementById("mm-gp");if(!gp){gp=document.createElement("button");gp.id="mm-gp";gp.style.cssText="display:inline-flex;align-items:center;gap:6px;background:#fff;color:#1e293b;border:1px solid #cbd5e1;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;margin-right:6px";pb.parentElement.insertBefore(gp,pb)}
+ const su=JSON.parse(localStorage.getItem("mm_google_user")||"null");
+ if(u||su){const p=su?.photo||u?.photoURL||"",n=su?.name||u?.displayName||"Profile";gp.innerHTML=`${p?`<img src="${p}" style="width:20px;height:20px;border-radius:50%;object-fit:cover">`:'🟢'}<span>${n.split(" ")[0]}</span>`;gp.onclick=openProProf;pb.style.display="none"}
+ else{gp.innerHTML=`<span>G Sign In</span>`;gp.onclick=signInWithGoogleMM;pb.style.display=""}
 }
-
-async function signOutGoogleMM() {
-  try { await mmAuth.signOut(); } catch(e) {}
-  localStorage.removeItem("mm_google_user");
-  localStorage.removeItem("mm_active_mob");
-  location.reload();
+async function renderAdmin(){
+ const h=Array.from(document.querySelectorAll("div,h1,h2,h3,span")).find(e=>/Admin UTR Key Generator/i.test(e.textContent)&&!e.children.length);
+ const c=h?.closest("[style*='border-radius']")||h?.parentElement?.parentElement;if(!c)return;
+ let d=document.getElementById("mm-ad");if(!d){d=document.createElement("div");d.id="mm-ad";c.appendChild(d)}
+ const us=await fbGet("g_users");if(!us){d.innerHTML="<div style='margin-top:10px;font-size:12px;color:#94a3b8'>No Google users yet.</div>";return}
+ const l=Object.values(us);
+ d.innerHTML=`<div style="margin-top:12px;padding:11px;background:#0f172a;border:1px solid #334155;border-radius:12px;color:#fff;font-size:12px;text-align:left"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><b style="color:#38bdf8">📊 Google Users (${l.length})</b><button onclick="renderAdmin()" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:2px 7px;cursor:pointer">🔄</button></div><div style="max-height:200px;overflow-y:auto">${l.map(u=>`<div style="padding:6px 0;border-bottom:1px solid #1e293b"><b>${u.name}</b> (${u.email}) • Code: <b>${u.refCode}</b> • Refs: <b>${u.referrals?.length||0}/3</b></div>`).join("")}</div></div>`;
 }
-
-function shareOnWhatsApp(code) {
-  const link = "https://mockmantraofficial-lang.github.io/mockmantra/?ref=" + encodeURIComponent(code);
-  const msg = "🔥 DDCET, GUJCET, SSC & RRB na Free CBT Mock Tests mate MockMantra join kar!\n\nMari Google link parthi join kar:\n" + link;
-  window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(msg), "_blank");
-}
-
-function copyRefLink(code) {
-  const link = "https://mockmantraofficial-lang.github.io/mockmantra/?ref=" + encodeURIComponent(code);
-  navigator.clipboard.writeText(link).then(() => alert("✅ Referral Link Copied!\n" + link)).catch(() => prompt("Copy Link:", link));
-}
-
-async function claimFreeReferralMock(uid) {
-  const u = await fbGet("g_users/" + uid);
-  if (!u || !Array.isArray(u.referrals) || u.referrals.length < 3) {
-    alert("⚠️ Pehla 3 friends ne refer karo!");
-    return;
-  }
-  if (u.freeMockClaimed) {
-    alert("✅ Tame 1 Free Pro Mock already unlock kari lidho chhe!");
-    return;
-  }
-  u.freeMockClaimed = true;
-  await fbPut("g_users/" + uid, u);
-  localStorage.setItem("mm_google_user", JSON.stringify(u));
-  const key = "G_" + uid;
-  if (typeof getUsersDB === "function" && typeof saveUsersDB === "function") {
-    const db = getUsersDB();
-    if (db[key]) { db[key].isPro = true; saveUsersDB(db); }
-  }
-  alert("🎉 Mubarak! 3 Google Referrals pura thaya — Tamaro 1 Pro Mock FREE unlock thai gayo chhe!");
-  location.reload();
-}
-
-function updateHeaderGoogleBtn(fbUser) {
-  const profileBtn = Array.from(document.querySelectorAll("header button, nav button, button")).find(b => /👤/.test(b.textContent));
-  if (!profileBtn) return;
-  let gPill = document.getElementById("mm-header-gbtn");
-  if (!gPill) {
-    gPill = document.createElement("button");
-    gPill.id = "mm-header-gbtn";
-    gPill.style.cssText = "display:inline-flex;align-items:center;gap:6px;background:#ffffff;color:#1e293b;border:1px solid #cbd5e1;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;margin-right:6px;box-shadow:0 1px 3px rgba(0,0,0,0.12);";
-    profileBtn.parentElement.insertBefore(gPill, profileBtn);
-  }
-  if (fbUser) {
-    const pic = fbUser.photoURL ? `<img src="${fbUser.photoURL}" style="width:20px;height:20px;border-radius:50%;object-fit:cover;">` : "🟢";
-    gPill.innerHTML = `${pic}<span>${(fbUser.displayName || "Profile").split(" ")[0]}</span>`;
-    gPill.onclick = () => profileBtn.click();
-    profileBtn.style.display = "none";
-  } else {
-    gPill.innerHTML = `<svg width="14" height="14" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Sign In</span>`;
-    gPill.onclick = signInWithGoogleMM;
-    profileBtn.style.display = "";
-  }
-}
-
-function enhanceStudentModal() {
-  // 1) If Sign Up / Login form is visible, inject "Continue with Google" button at the top
-  const continueBtn = Array.from(document.querySelectorAll("button")).find(b => /Continue\s*→/i.test(b.textContent) && b.offsetParent !== null);
-  if (continueBtn && !document.getElementById("mm-modal-gbtn")) {
-    const formCard = continueBtn.parentElement;
-    const gWrap = document.createElement("div");
-    gWrap.id = "mm-modal-gbtn";
-    gWrap.style.cssText = "margin-bottom:12px;";
-    gWrap.innerHTML = `
-      <button type="button" onclick="signInWithGoogleMM()" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#ffffff;color:#1e293b;border:1.5px solid #cbd5e1;border-radius:12px;padding:11px 14px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.08);">
-        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-        <span>Continue with Google (Recommended)</span>
-      </button>
-      <div style="text-align:center;font-size:11px;color:#64748b;margin-top:8px;">— or use mobile number below —</div>
-    `;
-    formCard.insertBefore(gWrap, formCard.firstChild);
-  }
-
-  // 2) If logged-in Student Account modal is open, inject Google Profile + Referral Card above Logout
-  const logoutBtn = Array.from(document.querySelectorAll("button")).find(b => /^Logout$/i.test(b.textContent.trim()) && b.offsetParent !== null);
-  if (logoutBtn && !document.getElementById("mm-ref-widget")) {
-    const host = document.createElement("div");
-    host.id = "mm-ref-widget";
-    host.style.marginBottom = "12px";
-    logoutBtn.parentElement.insertBefore(host, logoutBtn);
-
-    const gDataRaw = localStorage.getItem("mm_google_user");
-    if (!gDataRaw) {
-      host.innerHTML = `
-        <div style="padding:12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;text-align:center;">
-          <div style="font-size:12px;font-weight:700;color:#1e293b;margin-bottom:6px;">🎁 Refer 3 Friends = 1 Mock FREE</div>
-          <div style="font-size:11px;color:#64748b;margin-bottom:8px;">Referral link ane live friend tracking mate Google Account thi Sign In karo:</div>
-          <button type="button" onclick="signInWithGoogleMM()" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:#ffffff;color:#1e293b;border:1.5px solid #cbd5e1;border-radius:10px;padding:9px;font-size:13px;font-weight:700;cursor:pointer;">
-            <span>G</span><span>Sign In with Google</span>
-          </button>
-        </div>
-      `;
-      return;
-    }
-
-    const gUser = JSON.parse(gDataRaw);
-    logoutBtn.onclick = signOutGoogleMM;
-
-    // Clean up raw "+91 G_..." UID text in the top profile card
-    const modalRoot = logoutBtn.parentElement;
-    Array.from(modalRoot.querySelectorAll("*")).forEach(el => {
-      if (el.children.length === 0 && /\+91\s*G_[A-Za-z0-9]+/.test(el.textContent)) {
-        el.innerHTML = `<span style="color:#475569;font-weight:600;">📧 ${gUser.email}</span> • Target: All`;
-      }
-    });
-
-    fbGet("g_users/" + gUser.uid).then(latest => {
-      const u = latest || gUser;
-      const refs = Array.isArray(u.referrals) ? u.referrals : [];
-      const count = refs.length;
-      const pct = Math.min(100, Math.round((count / 3) * 100));
-      const link = "https://mockmantraofficial-lang.github.io/mockmantra/?ref=" + u.refCode;
-      const friendsHtml = count === 0
-        ? `<div style="font-size:11px;color:#64748b;margin-top:4px;">Haju koi friend join nathi thayo. WhatsApp par link share karo!</div>`
-        : refs.map((r, idx) => `<div style="display:flex;justify-content:space-between;font-size:11px;padding:4px 0;border-bottom:1px solid #e2e8f0;color:#1e293b;"><span>✅ ${idx+1}. <b>${r.name}</b></span><span style="color:#16a34a;font-weight:700;">Joined</span></div>`).join("");
-
-      host.innerHTML = `
-        
-        </div>
-        <div style="padding:12px;border-radius:14px;background:#f8fafc;border:1.5px solid #cbd5e1;text-align:left;">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-weight:800;font-size:13px;color:#1e1b4b;">🎁 Invite & Earn (3 Friends = 1 Mock Free)</span>
-            <span style="background:#dcfce7;color:#15803d;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:800;">${count}/3</span>
-          </div>
-          <div style="font-size:11px;color:#475569;margin-top:4px;">Code: <b style="color:#4f46e5;">${u.refCode}</b></div>
-          <div style="height:6px;background:#e2e8f0;border-radius:99px;margin:7px 0;overflow:hidden;">
-            <div style="width:${pct}%;height:100%;background:#22c55e;"></div>
-          </div>
-          <div style="display:flex;gap:8px;margin-top:8px;">
-            <button type="button" onclick="copyRefLink('${u.refCode}')" style="flex:1;background:#ffffff;color:#1e293b;font-weight:700;border:1px solid #cbd5e1;padding:8px;border-radius:9px;cursor:pointer;font-size:12px;">📋 Copy Link</button>
-            <button type="button" onclick="shareOnWhatsApp('${u.refCode}')" style="flex:1;background:#16a34a;color:#ffffff;font-weight:700;border:none;padding:8px;border-radius:9px;cursor:pointer;font-size:12px;">📲 WhatsApp</button>
-          </div>
-          ${count >= 3 && !u.freeMockClaimed ? `<button type="button" onclick="claimFreeReferralMock('${u.uid}')" style="width:100%;margin-top:8px;background:#facc15;color:#1e1b4b;font-weight:800;border:none;padding:9px;border-radius:9px;cursor:pointer;font-size:12px;">🎉 Unlock 1 Free Pro Mock Now!</button>` : ""}
-          ${u.freeMockClaimed ? `<div style="margin-top:7px;font-size:11px;color:#16a34a;font-weight:800;">✅ 1 Free Pro Mock Unlocked!</div>` : ""}
-          <div style="margin-top:8px;padding-top:6px;border-top:1px solid #e2e8f0;">
-            <div style="font-size:11px;font-weight:700;color:#334155;">Referred Friends (${count}):</div>
-            ${friendsHtml}
-          </div>
-        </div>
-      `;
-    });
-  }
-}
-
-async function renderAdminGoogleDashboard() {
-  const hdr = Array.from(document.querySelectorAll("div,h1,h2,h3,span")).find(el => /Admin UTR Key Generator/i.test(el.textContent) && el.children.length === 0);
-  const card = hdr ? (hdr.closest("[style*='border-radius']") || hdr.parentElement.parentElement) : null;
-  if (!card) return;
-  let dash = document.getElementById("mm-admin-ref-dash");
-  if (!dash) {
-    dash = document.createElement("div");
-    dash.id = "mm-admin-ref-dash";
-    card.appendChild(dash);
-  }
-  dash.innerHTML = `<div style="margin-top:12px;font-size:12px;color:#94a3b8;">⏳ Loading Google signups & referrals...</div>`;
-
-  const users = await fbGet("g_users");
-  if (!users) {
-    dash.innerHTML = `<div style="margin-top:12px;padding:10px;background:#0f172a;border-radius:10px;color:#94a3b8;font-size:12px;">Haju koi student Google thi Sign In nathi thayo.</div>`;
-    return;
-  }
-
-  const list = Object.values(users);
-  const totalUsers = list.length;
-  const totalRefs = list.reduce((acc, u) => acc + (Array.isArray(u.referrals) ? u.referrals.length : 0), 0);
-
-  const rows = list.sort((a,b) => (b.referrals?.length||0) - (a.referrals?.length||0)).map(u => {
-    const rList = Array.isArray(u.referrals) ? u.referrals : [];
-    const rNames = rList.map(x => `${x.name} (${x.email})`).join(", ") || "None";
-    return `
-      <div style="padding:8px;border-bottom:1px solid #1e293b;font-size:12px;text-align:left;">
-        <div style="display:flex;justify-content:space-between;">
-          <b style="color:#f8fafc;">${u.name}</b>
-          <span style="background:${rList.length>=3?'#16a34a':'#334155'};color:#fff;padding:1px 7px;border-radius:99px;font-size:11px;">Refs: ${rList.length}/3 ${u.freeMockClaimed?'🎁':''}</span>
-        </div>
-        <div style="color:#cbd5e1;font-size:11px;">${u.email}</div>
-        <div style="color:#94a3b8;font-size:11px;margin-top:2px;">Code: <b>${u.refCode||'-'}</b> ${u.referredBy?`| Referred By: <b>${u.referredBy}</b>`:''}</div>
-        <div style="color:#38bdf8;font-size:11px;margin-top:2px;">Joined Friends: ${rNames}</div>
-      </div>
-    `;
-  }).join("");
-
-  dash.innerHTML = `
-    <div style="margin-top:14px;padding:12px;background:#0f172a;border:1px solid #334155;border-radius:12px;color:#fff;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <span style="font-weight:700;font-size:13px;color:#38bdf8;">📊 Google Sign-In & Referral Tracker</span>
-        <button type="button" onclick="renderAdminGoogleDashboard()" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;">🔄 Refresh</button>
-      </div>
-      <div style="display:flex;gap:8px;margin-bottom:8px;font-size:12px;">
-        <div style="flex:1;background:#1e293b;padding:6px;border-radius:8px;text-align:center;">Google Users: <b>${totalUsers}</b></div>
-        <div style="flex:1;background:#1e293b;padding:6px;border-radius:8px;text-align:center;">Verified Referrals: <b>${totalRefs}</b></div>
-      </div>
-      <div style="max-height:220px;overflow-y:auto;">${rows}</div>
-    </div>
-  `;
-}
-
-mmAuth.onAuthStateChanged(async (user) => {
-  if (user) await syncGoogleStudent(user);
-  updateHeaderGoogleBtn(user);
-});
-
-document.addEventListener("DOMContentLoaded", () => {
-  updateHeaderGoogleBtn(mmAuth.currentUser);
-  setInterval(() => {
-    updateHeaderGoogleBtn(mmAuth.currentUser);
-    enhanceStudentModal();
-  }, 600);
-  if (new URLSearchParams(window.location.search).get("admin") === "aryan") {
-    setTimeout(renderAdminGoogleDashboard, 800);
-  }
-});
+mmAuth.onAuthStateChanged(async u=>{if(u)await syncG(u);updBtn(u)});
+document.addEventListener("DOMContentLoaded",()=>{if(localStorage.getItem("mm_retro")==="1")document.body.classList.add("mm-retro");updBtn(mmAuth.currentUser);setInterval(()=>updBtn(mmAuth.currentUser),700);if(new URLSearchParams(location.search).get("admin")==="aryan")setTimeout(renderAdmin,800)});
 </script>
 <!-- MM_GAUTH_END -->
 </body>
