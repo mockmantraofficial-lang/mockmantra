@@ -915,7 +915,175 @@
         alert('Verified & Activated: ' + matchedPlan + ' (UTR: ' + utr + ')');
       } else { alert('Invalid Key for UTR ' + utr + '!'); }
     }
-    function genAdminKey(){}
+    function genAdminKey() {
+      const utr = document.getElementById('admUtr').value.trim();
+      const pid = document.getElementById('admPlan').value;
+      if (!/^\d{12}$/.test(utr)) { alert('Enter valid 12-digit UTR!'); return; }
+      const k = computeUtrKey(utr, pid);
+      const out = document.getElementById('admKeyOut');
+      out.style.display = 'block'; out.textContent = k;
+      if (navigator.clipboard) navigator.clipboard.writeText(k);
+      alert('Key Generated & Copied: ' + k);
+    }
+
+    let authMode = "signup";
+    function switchAuthTab(mode) {
+      authMode = mode;
+      document.getElementById("signupFields").style.display = mode === "signup" ? "block" : "none";
+      document.getElementById("tabSignupBtn").classList.toggle("primary", mode === "signup");
+      document.getElementById("tabLoginBtn").classList.toggle("primary", mode === "login");
+    }
+    function getUsersDB() { try { return JSON.parse(localStorage.getItem("mm_users") || "{}"); } catch { return {}; } }
+    function saveUsersDB(db) { localStorage.setItem("mm_users", JSON.stringify(db)); }
+    function syncCurrentUser() {
+      const mob = localStorage.getItem("mm_active_mob"); if (!mob) return;
+      const db = getUsersDB(); if (db[mob]) { db[mob].isPro = state.isPro; db[mob].plan = localStorage.getItem("mm_plan") || "Free (5 Mocks)"; saveUsersDB(db); }
+    }
+    function submitAuth() {
+      const mob = document.getElementById("stuMobileInp").value.trim();
+      const pass = document.getElementById("stuPassInp").value.trim();
+      if (!/^\d{10}$/.test(mob)) { alert("Enter valid 10-digit mobile number."); return; }
+      if (pass.length < 4) { alert("Password must be at least 4 characters."); return; }
+      const db = getUsersDB();
+      if (authMode === "signup") {
+        const name = document.getElementById("stuNameInp").value.trim();
+        const target = document.getElementById("stuTargetInp").value;
+        if (!name) { alert("Enter your full name."); return; }
+        db[mob] = { name, mob, pass, target, isPro: state.isPro, plan: localStorage.getItem("mm_plan") || "Free (5 Mocks)", scores: [] };
+        saveUsersDB(db); loginSuccess(db[mob]);
+      } else {
+        if (!db[mob] || db[mob].pass !== pass) { alert("Account not found or wrong password. Tap Sign Up."); return; }
+        loginSuccess(db[mob]);
+      }
+    }
+    function loginSuccess(u) {
+      localStorage.setItem("mm_active_mob", u.mob); state.userName = u.name; state.targetExam = u.target || "All"; state.isPro = !!u.isPro;
+      localStorage.setItem("mm_name", state.userName); localStorage.setItem("mm_target", state.targetExam); localStorage.setItem("mm_pro", state.isPro ? "true" : "false");
+      if (u.plan) localStorage.setItem("mm_plan", u.plan); updateProUI(); closeModals(); renderHome(); alert("Welcome, " + u.name + "!");
+    }
+    function logoutStudent() {
+      ["mm_active_mob","mm_pro","mm_plan","mm_name"].forEach(k => localStorage.removeItem(k));
+      state.isPro = false; state.userName = "Student Guest"; updateProUI(); closeModals(); renderHome();
+    }
+    openLoginModal = function() {
+      const mob = localStorage.getItem("mm_active_mob"); const intentDb = getUsersDB();
+      if (mob && intentDb[mob]) {
+        const u = intentDb[mob];
+        document.getElementById("authLoggedOutView").style.display = "none";
+        document.getElementById("authLoggedInView").style.display = "block";
+        document.getElementById("profNameDisp").textContent = u.name;
+        document.getElementById("profMetaDisp").textContent = ` +91 ${u.mob} • Target: ${u.target}`;
+        document.getElementById("profPlanDisp").textContent = "Plan: " + (u.isPro ? "Active - " + (u.plan || "Pro") : "Free (First 2 Mocks)");
+        const scList = document.getElementById("scoreHistoryList");
+        scList.innerHTML = (u.scores && u.scores.length) ? u.scores.map(x => `<div style="padding:7px 9px;border-radius:8px;background:var(--bg);border:1px solid var(--border);display:flex;justify-content:space-between;"><span>${x.title}</span><strong>${x.score}</strong></div>`).join("") : `<div style="color:var(--muted);">No tests submitted yet.</div>`;
+      } else {
+        document.getElementById("authLoggedOutView").style.display = "block";
+        document.getElementById("authLoggedInView").style.display = "none";
+        switchAuthTab("signup");
+      }
+      document.getElementById("loginModal").classList.add("active");
+    };
+    const _origSubmitTest = submitTest;
+    submitTest = function() {
+      _origSubmitTest();
+      const mob = localStorage.getItem("mm_active_mob"); const intentDb = getUsersDB();
+      if (mob && intentDb[mob]) { const big = document.getElementById("scoreBig").textContent; intentDb[mob].scores = intentDb[mob].scores || []; intentDb[mob].scores.unshift({ title: state.activeTest.title, score: big }); saveUsersDB(intentDb); }
+    };
+    if (new URLSearchParams(window.location.search).get("admin") === "aryan") {
+      setTimeout(() => document.getElementById("adminModal").classList.add("active"), 400);
+    }
+
+    
+    const PLANS = [
+      { id: "free", name: "Free", price: 0, oldPrice: null, validity: "Lifetime", perks: "5 Free Mock Tests", badge: "ACTIVE" },
+      { id: "trial", name: "Trial Pack", price: 25, oldPrice: null, validity: "15 Days", perks: "5 Full Mock Tests", badge: "STARTER" },
+      { id: "monthly", name: "Monthly", price: 199, oldPrice: null, validity: "30 Days", perks: "25 Mock Tests + Gujarat Rank", badge: "POPULAR" },
+      { id: "monthly_pro", name: "Monthly Pro", price: 299, oldPrice: null, validity: "30 Days", perks: "50+ Mocks + Old Papers + Notes PDF", badge: "PRO" },
+      { id: "season", name: "Exam Season Pass", price: 399, oldPrice: 499, validity: "Till Exam & ACPC", perks: "Unlimited Mocks (DDCET + GUJCET) + All Notes + Rank & College Predictor", badge: "🔥 LAUNCH OFFER" }
+    ];
+    let selectedPlan = PLANS[4];
+
+    function renderPlans() {
+      const box = document.getElementById("planCards");
+      if (!box) return;
+      box.innerHTML = PLANS.map(p => {
+        const isSel = selectedPlan.id === p.id;
+        return `
+          <div onclick="selectPlan('${p.id}')" style="border:1.5px solid ${isSel ? "var(--primary)" : "var(--border)"};background:${isSel ? "rgba(79,70,229,0.08)" : "var(--bg)"};border-radius:12px;padding:10px 12px;cursor:pointer;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <div>
+                <strong style="font-size:14px;">${p.name}</strong>
+                <span style="font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;background:rgba(245,158,11,0.18);color:#d97706;margin-left:4px;">${p.badge}</span>
+              </div>
+              <div style="text-align:right;">
+                ${p.oldPrice ? `<span style="text-decoration:line-through;font-size:11px;color:var(--muted);margin-right:4px;">₹${p.oldPrice}</span>` : ""}
+                <strong style="font-size:15px;color:var(--primary);">₹${p.price}</strong>
+                <div style="font-size:10px;color:var(--muted);font-weight:700;">${p.validity}</div>
+              </div>
+            </div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px;">✓ ${p.perks}</div>
+          </div>`;
+      }).join("");
+
+      const sec = document.getElementById("upiPaySection");
+      if (selectedPlan.price === 0) {
+        sec.style.display = "none";
+      } else {
+        sec.style.display = "block";
+        document.getElementById("selectedPlanLabel").textContent = `SELECTED: ${selectedPlan.name.toUpperCase()} — ₹${selectedPlan.price} (${selectedPlan.validity.toUpperCase()})`;
+        const link = document.getElementById("upiDeepLink");
+        link.textContent = `⚡ Pay ₹${selectedPlan.price} Now`;
+        link.href = `upi://pay?pa=Mock.mantra1476@axl&pn=MockMantra&am=${selectedPlan.price}.00&cu=INR&tn=${encodeURIComponent(selectedPlan.name)}`;
+      }
+    }
+
+    function selectPlan(id) {
+      selectedPlan = PLANS.find(p => p.id === id) || PLANS[4];
+      renderPlans();
+    }
+
+    const _origOpenPro = openProModal;
+    openProModal = function() {
+      renderPlans();
+      _origOpenPro();
+    };
+
+    init();
+  </script>
+
+
+
+
+<!-- MM_GAUTH_START -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<style>
+body.mm-retro{filter:contrast(1.06) sepia(.14)}
+#mm-ov{position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.65);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:12px}
+#mm-cd{width:100%;max-width:420px;max-height:92vh;overflow-y:auto;background:#fff;color:#0f172a;border-radius:22px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.35);font-family:system-ui,sans-serif}
+.mm-r{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:14px;background:#f8fafc;border:1px solid #e2e8f0;margin-bottom:10px;cursor:pointer;font-size:14px;font-weight:600;color:#1e293b}
+</style>
+<div id="mm-ov" onclick="if(event.target===this)this.style.display='none'"><div id="mm-cd"></div></div>
+<script>
+const MM_URL="https://mockmantra-1476-default-rtdb.firebaseio.com";
+if(!firebase.apps.length)firebase.initializeApp({apiKey:"AIzaSyC0H42rYGLr0xUNFOMWr7bjoHSGBeNZjA0",authDomain:"mockmantra-1476.firebaseapp.com",databaseURL:MM_URL,projectId:"mockmantra-1476",storageBucket:"mockmantra-1476.firebasestorage.app",messagingSenderId:"188977901606",appId:"1:188977901606:web:644ec68dd91528d36476e7"});
+const mmAuth=firebase.auth(),mmProv=new firebase.auth.GoogleAuthProvider();mmProv.setCustomParameters({prompt:"select_account"});
+(()=>{const r=new URLSearchParams(location.search).get("ref");if(r&&/^MM[A-Z0-9]{4,12}$/i.test(r.trim()))localStorage.setItem("mm_pending_ref",r.trim().toUpperCase())})();
+const mkCode=u=>{let h=0;for(let i=0;i<u.length;i++)h=(h*31+u.charCodeAt(i))>>>0;return"MM"+h.toString(36).toUpperCase().padStart(6,"0").slice(0,6)};
+const fbGet=async p=>{try{const r=await fetch(MM_URL+"/"+p+".json");return r.ok?await r.json():null}catch(e){return null}};
+const fbPut=async(p,d)=>{try{await fetch(MM_URL+"/"+p+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)})}catch(e){}};
+async function syncG(u){
+ if(!u)return null;const uid=u.uid,c=mkCode(uid),pr=localStorage.getItem("mm_pending_ref");
+ let ex=await fbGet("g_users/"+uid);
+ if(!ex){
+  ex={uid,name:u.displayName||"Student",email:u.email||"",photo:u.photoURL||"",phone:"",target:"All Exams",refCode:c,referredBy:(pr&&pr!==c)?pr:"",referrals:[],freeMockClaimed:false,joinedAt:new Date().toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})};
+  await fbPut("g_users/"+uid,ex);await fbPut("g_codes/"+c,uid);
+  if(ex.referredBy){const ru=await fbGet("g_codes/"+ex.referredBy);if(ru&&ru!==uid){const rf=await fbGet("g_users/"+ru);if(rf){const l=Array.isArray(rf.referrals)?rf.referrals:[];if(!l.some(x=>x.uid===uid)){l.push({uid,name:ex.name,email:ex.email,time:ex.joinedAt});rf.referrals=l;await fbPut("g_users/"+ru,rf)}}}localStorage.removeItem("mm_pending_ref")}
+ }else{if(!ex.customEdited){ex.name=u.displayName||ex.name;ex.photo=u.photoURL||ex.photo}if(!ex.refCode)ex.refCode=c;await fbPut("g_users/"+uid,ex);await fbPut("g_codes/"+ex.refCode,uid)}
+ const k="G_"+uid;localStorage.setItem("mm_active_mob",k);localStorage.setItem("mm_google_user",JSON.stringify(ex));
+ if(typeof getUsersDB==="function"&&typeof saveUsersDB==="function"){const db=getUsersDB();db[k]={...(db[k]||{}),name:ex.name,mob:ex.phone||ex.email,target:ex.target||"All",isPro:!!(ex.freeMockClaimed||db[k]?.isPro)};saveUsersDB(db)}
+ return ex;
+}
 async function signInWithGoogleMM(){try{const r=await mmAuth.signInWithPopup(mmProv);if(r?.user){await syncG(r.user);updBtn(r.user);openProProf()}}catch(e){if(e?.code==="auth/popup-blocked")mmAuth.signInWithRedirect(mmProv);else alert(e.message)}}
 async function signOutGoogleMM(){try{await mmAuth.signOut()}catch(e){}localStorage.removeItem("mm_google_user");localStorage.removeItem("mm_active_mob");location.reload()}
 const shareWA=c=>window.open("https://api.whatsapp.com/send?text="+encodeURIComponent("🔥 Join MockMantra for Free CBT Mock Tests (DDCET, GUJCET, SSC, RRB & more)!\n\nMy referral link:\nhttps://mockmantraofficial-lang.github.io/mockmantra/?ref="+c),"_blank");
@@ -1487,13 +1655,17 @@ async function renderAdminUsersClean() {
     `).join("") : `<div style="font-size:12px;color:#64748b;">No students registered yet.</div>`);
 }
 
-setInterval(() => {
+function openAdminClean() {
   if (!location.search.includes("admin=aryan")) return;
-  const adm = document.getElementById("adminView") || document.querySelector("[id*='admin']");
-  if (!adm || document.getElementById("adm-clean-wrap")) return;
+  const oldAdm = document.getElementById("adminView");
+  if (oldAdm) oldAdm.style.display = "none";
+  if (document.getElementById("mm-admin-ov")) return;
 
-  adm.innerHTML = `
-    <div id="adm-clean-wrap" style="width:94%;max-width:440px;max-height:88vh;overflow-y:auto;background:#fff;color:#0f172a;border-radius:20px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.35);font-family:system-ui,sans-serif;text-align:left;">
+  const ov = document.createElement("div");
+  ov.id = "mm-admin-ov";
+  ov.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.75);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:12px;";
+  ov.innerHTML = `
+    <div style="width:100%;max-width:440px;max-height:90vh;overflow-y:auto;background:#fff;color:#0f172a;border-radius:20px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.35);font-family:system-ui,sans-serif;text-align:left;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
         <b style="font-size:17px;">🛠️ MockMantra Admin</b>
         <button type="button" onclick="location.href=location.pathname" style="border:none;background:#f1f5f9;width:30px;height:30px;border-radius:50%;font-weight:800;cursor:pointer;">✕</button>
@@ -1513,8 +1685,10 @@ setInterval(() => {
       <div id="adm-users-clean">⏳ Loading students...</div>
     </div>
   `;
+  document.body.appendChild(ov);
   renderAdminUsersClean();
-}, 600);
+}
+document.addEventListener("DOMContentLoaded", () => setTimeout(openAdminClean, 300));
 </script>
 
 </body>
