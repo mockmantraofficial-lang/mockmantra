@@ -1050,5 +1050,234 @@
 
     init();
   </script>
+<!-- MM_REF_START -->
+<script>
+const MM_FB_URL = "https://mockmantra-1476-default-rtdb.firebaseio.com";
+
+(function captureRefParam() {
+  const p = new URLSearchParams(window.location.search);
+  const r = p.get("ref");
+  if (r && /^MM[A-Z0-9]{4,10}$/i.test(r.trim())) {
+    localStorage.setItem("mm_pending_ref", r.trim().toUpperCase());
+  }
+})();
+
+function getRefCode(mob) {
+  return "MM" + String(mob || "").slice(-5) + String(mob || "").split("").reduce((a,c)=>a+c.charCodeAt(0),0).toString(36).toUpperCase().slice(-2);
+}
+
+async function fbGet(path) {
+  try {
+    const res = await fetch(MM_FB_URL + "/" + path + ".json");
+    return res.ok ? await res.json() : null;
+  } catch(e) { return null; }
+}
+
+async function fbPut(path, data) {
+  try {
+    await fetch(MM_FB_URL + "/" + path + ".json", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+  } catch(e) {}
+}
+
+async function registerStudentCloud(userObj) {
+  if (!userObj || !userObj.mob) return;
+  const myCode = userObj.refCode || getRefCode(userObj.mob);
+  userObj.refCode = myCode;
+  const pendingRef = localStorage.getItem("mm_pending_ref");
+
+  let existing = await fbGet("users/" + userObj.mob);
+  if (!existing) {
+    existing = {
+      name: userObj.name || "Student",
+      mob: userObj.mob,
+      refCode: myCode,
+      referredBy: (pendingRef && pendingRef !== myCode) ? pendingRef : "",
+      referrals: [],
+      freeMockClaimed: false,
+      joinedAt: new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })
+    };
+    await fbPut("users/" + userObj.mob, existing);
+    await fbPut("codes/" + myCode, userObj.mob);
+
+    if (existing.referredBy) {
+      const refMob = await fbGet("codes/" + existing.referredBy);
+      if (refMob && refMob !== userObj.mob) {
+        const referrer = await fbGet("users/" + refMob);
+        if (referrer) {
+          const list = Array.isArray(referrer.referrals) ? referrer.referrals : [];
+          if (!list.some(x => x.mob === userObj.mob)) {
+            list.push({ name: existing.name, mob: userObj.mob, time: existing.joinedAt });
+            referrer.referrals = list;
+            await fbPut("users/" + refMob, referrer);
+          }
+        }
+      }
+      localStorage.removeItem("mm_pending_ref");
+    }
+  } else {
+    if (!existing.refCode) {
+      existing.refCode = myCode;
+      await fbPut("users/" + userObj.mob, existing);
+      await fbPut("codes/" + myCode, userObj.mob);
+    }
+  }
+  return existing;
+}
+
+function shareOnWhatsApp(code) {
+  const link = "https://mockmantraofficial-lang.github.io/mockmantra/?ref=" + encodeURIComponent(code);
+  const msg = "🔥 DDCET, GUJCET, SSC & RRB na Free CBT Mock Tests mate MockMantra join kar!\n\nMari link parthi join kar:\n" + link;
+  window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(msg), "_blank");
+}
+
+function copyRefLink(code) {
+  const link = "https://mockmantraofficial-lang.github.io/mockmantra/?ref=" + encodeURIComponent(code);
+  navigator.clipboard.writeText(link).then(() => alert("✅ Referral Link Copied!\n" + link)).catch(() => prompt("Copy Link:", link));
+}
+
+async function claimFreeReferralMock(mob) {
+  const u = await fbGet("users/" + mob);
+  if (!u || !Array.isArray(u.referrals) || u.referrals.length < 3) {
+    alert("⚠️ Pehla 3 friends ne refer karo!");
+    return;
+  }
+  if (u.freeMockClaimed) {
+    alert("✅ Tame 1 Free Pro Mock already claim kari lidho chhe!");
+    return;
+  }
+  u.freeMockClaimed = true;
+  await fbPut("users/" + mob, u);
+  localStorage.setItem("mm_free_mock_unlocked", "1");
+  // Unlock Pro/1 Mock access locally
+  const db = typeof getUsersDB === "function" ? getUsersDB() : {};
+  if (db[mob]) { db[mob].isPro = true; db[mob].plan = "Referral 1-Mock Free"; if (typeof saveUsersDB === "function") saveUsersDB(db); }
+  alert("🎉 Mubarak! 3 Referrals pura thaya — Tamaro 1 Pro Mock FREE unlock thai gayo chhe!");
+  location.reload();
+}
+
+async function renderReferralCard() {
+  const mob = localStorage.getItem("mm_active_mob");
+  if (!mob) return;
+  const db = typeof getUsersDB === "function" ? getUsersDB() : {};
+  const localUser = db[mob] || { name: "Student", mob: mob };
+  const cloudUser = await registerStudentCloud(localUser);
+  if (!cloudUser) return;
+
+  const refs = Array.isArray(cloudUser.referrals) ? cloudUser.referrals : [];
+  const count = refs.length;
+  const pct = Math.min(100, Math.round((count / 3) * 100));
+  const link = "https://mockmantraofficial-lang.github.io/mockmantra/?ref=" + cloudUser.refCode;
+
+  let host = document.getElementById("mm-ref-widget");
+  if (!host) {
+    // Attach inside profile/auth modal if open, else floating pill card
+    const modalTarget = document.querySelector("#authModal .modal-card, #profileBox, #authLoggedInBox");
+    if (!modalTarget) return;
+    host = document.createElement("div");
+    host.id = "mm-ref-widget";
+    modalTarget.appendChild(host);
+  }
+
+  const friendsHtml = count === 0
+    ? `<div style="font-size:12px;color:#94a3b8;margin-top:6px;">Haju koi friend join nathi thayo. Link share karo!</div>`
+    : refs.map((r, idx) => `<div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.08);"><span>✅ ${idx+1}. <b>${r.name}</b> (${r.mob.slice(0,2)}******${r.mob.slice(-2)})</span><span style="color:#4ade80;">Joined</span></div>`).join("");
+
+  host.innerHTML = `
+    <div style="margin-top:14px;padding:14px;border-radius:14px;background:linear-gradient(135deg,#1e1b4b,#312e81);color:#fff;border:1px solid #6366f1;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-weight:700;font-size:14px;">🎁 Refer 3 Friends = 1 Mock FREE</span>
+        <span style="background:#4f46e5;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700;">${count}/3</span>
+      </div>
+      <div style="height:7px;background:rgba(255,255,255,0.15);border-radius:99px;margin:8px 0;overflow:hidden;">
+        <div style="width:${pct}%;height:100%;background:#22c55e;transition:width .3s;"></div>
+      </div>
+      <div style="font-size:11px;background:rgba(0,0,0,0.3);padding:7px 9px;border-radius:8px;word-break:break-all;margin-bottom:8px;color:#c7d2fe;">${link}</div>
+      <div style="display:flex;gap:8px;">
+        <button onclick="shareOnWhatsApp('${cloudUser.refCode}')" style="flex:1;background:#22c55e;color:#052e16;font-weight:700;border:none;padding:9px;border-radius:9px;cursor:pointer;font-size:12px;">📲 WhatsApp Share</button>
+        <button onclick="copyRefLink('${cloudUser.refCode}')" style="background:#4f46e5;color:#fff;font-weight:600;border:none;padding:9px 12px;border-radius:9px;cursor:pointer;font-size:12px;">📋 Copy</button>
+      </div>
+      ${count >= 3 && !cloudUser.freeMockClaimed ? `<button onclick="claimFreeReferralMock('${mob}')" style="width:100%;margin-top:9px;background:#facc15;color:#1e1b4b;font-weight:800;border:none;padding:10px;border-radius:9px;cursor:pointer;">🎉 Unlock 1 Free Pro Mock Now!</button>` : ""}
+      ${cloudUser.freeMockClaimed ? `<div style="margin-top:8px;font-size:12px;color:#4ade80;font-weight:700;">✅ 1 Free Pro Mock Unlocked!</div>` : ""}
+      <div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.12);">
+        <div style="font-size:11px;font-weight:700;color:#a5b4fc;">Referred Friends (${count}):</div>
+        ${friendsHtml}
+      </div>
+    </div>
+  `;
+}
+
+async function renderAdminReferralDashboard() {
+  const adminPanel = document.getElementById("adminKeyModal") || document.querySelector("[id*='admin']");
+  if (!adminPanel) return;
+  let dash = document.getElementById("mm-admin-ref-dash");
+  if (!dash) {
+    const card = adminPanel.querySelector("div > div") || adminPanel;
+    dash = document.createElement("div");
+    dash.id = "mm-admin-ref-dash";
+    card.appendChild(dash);
+  }
+  dash.innerHTML = `<div style="margin-top:12px;font-size:12px;color:#94a3b8;">⏳ Loading live student referrals...</div>`;
+
+  const users = await fbGet("users");
+  if (!users) {
+    dash.innerHTML = `<div style="margin-top:12px;padding:10px;background:#0f172a;border-radius:10px;color:#94a3b8;font-size:12px;">Haju koi student cloud ma register nathi thayo.</div>`;
+    return;
+  }
+
+  const list = Object.values(users);
+  const totalUsers = list.length;
+  const totalRefs = list.reduce((acc, u) => acc + (Array.isArray(u.referrals) ? u.referrals.length : 0), 0);
+
+  const rows = list.sort((a,b) => (b.referrals?.length||0) - (a.referrals?.length||0)).map(u => {
+    const rList = Array.isArray(u.referrals) ? u.referrals : [];
+    const rNames = rList.map(x => `${x.name} (${x.mob})`).join(", ") || "None";
+    return `
+      <div style="padding:8px;border-bottom:1px solid #1e293b;font-size:12px;text-align:left;">
+        <div style="display:flex;justify-content:space-between;">
+          <b style="color:#f8fafc;">${u.name} (${u.mob})</b>
+          <span style="background:${rList.length>=3?'#16a34a':'#334155'};color:#fff;padding:1px 7px;border-radius:99px;font-size:11px;">Refs: ${rList.length}/3 ${u.freeMockClaimed?'🎁':''}</span>
+        </div>
+        <div style="color:#94a3b8;font-size:11px;margin-top:2px;">Code: <b>${u.refCode||'-'}</b> ${u.referredBy?`| By: <b>${u.referredBy}</b>`:''}</div>
+        <div style="color:#38bdf8;font-size:11px;margin-top:2px;">Joined Friends: ${rNames}</div>
+      </div>
+    `;
+  }).join("");
+
+  dash.innerHTML = `
+    <div style="margin-top:14px;padding:12px;background:#0f172a;border:1px solid #334155;border-radius:12px;color:#fff;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-weight:700;font-size:13px;color:#38bdf8;">📊 Admin Referral & Login Tracker</span>
+        <button onclick="renderAdminReferralDashboard()" style="background:#1e293b;color:#38bdf8;border:1px solid #334155;border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;">🔄 Refresh</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:8px;font-size:12px;">
+        <div style="flex:1;background:#1e293b;padding:6px;border-radius:8px;text-align:center;">Students: <b>${totalUsers}</b></div>
+        <div style="flex:1;background:#1e293b;padding:6px;border-radius:8px;text-align:center;">Total Referrals: <b>${totalRefs}</b></div>
+      </div>
+      <div style="max-height:200px;overflow-y:auto;">${rows}</div>
+    </div>
+  `;
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const mob = localStorage.getItem("mm_active_mob");
+  if (mob) {
+    const db = typeof getUsersDB === "function" ? getUsersDB() : {};
+    registerStudentCloud(db[mob] || { name: "Student", mob });
+  }
+  setInterval(() => {
+    if (localStorage.getItem("mm_active_mob") && document.querySelector("#authModal[style*='flex'], #authModal.active, #authLoggedInBox")) {
+      if (!document.getElementById("mm-ref-widget")) renderReferralCard();
+    }
+  }, 800);
+  if (new URLSearchParams(window.location.search).get("admin") === "aryan") {
+    setTimeout(renderAdminReferralDashboard, 700);
+  }
+});
+</script>
+<!-- MM_REF_END -->
 </body>
 </html>
