@@ -2754,5 +2754,50 @@ function mmOpenSupportWA() {
 }
 </script>
 <!-- MM_CHAT_E -->
+<!-- MM_FORCE_LOGO_S -->
+<style id="mm-force-logo-css">
+  .mm-header-logo {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    max-width: 36px !important;
+    border-radius: 10px !important;
+    object-fit: cover !important;
+    display: inline-block !important;
+    vertical-align: middle !important;
+  }
+</style>
+<script>
+(function mmForceTopLogo() {
+  const SRC = "logo.jpg?v=1796920338";
+  const icon = document.querySelector("link[rel~='icon']");
+  if (icon) icon.href = SRC;
+
+  const topImgs = Array.from(document.querySelectorAll("img")).filter(img => {
+    if (img.id === "mm-bot-fab" || img.closest("#mm-bot-panel")) return false;
+    const r = img.getBoundingClientRect();
+    return r.top >= -20 && r.top < 140 && r.left < 180;
+  });
+
+  if (topImgs.length > 0) {
+    topImgs[0].src = SRC;
+    topImgs[0].alt = "MockMantra";
+    topImgs[0].classList.add("mm-header-logo");
+    return;
+  }
+
+  const header = document.querySelector("header, nav, .header, .navbar, .topbar") || document.body;
+  const target = header.querySelector("a, button, .brand, .logo") || header.firstElementChild;
+  if (target) {
+    const img = document.createElement("img");
+    img.src = SRC;
+    img.alt = "MockMantra";
+    img.className = "mm-header-logo";
+    img.style.marginRight = "8px";
+    target.prepend(img);
+  }
+})();
+</script>
+<!-- MM_FORCE_LOGO_E -->
 </body>
 </html>
