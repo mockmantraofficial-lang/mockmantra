@@ -1275,15 +1275,19 @@ async function actDirect(id){
  },1500);
 }
 function drawPay(){
- const inp=Array.from(document.querySelectorAll("input")).find(i=>/UTR|Secret Key/i.test(i.placeholder||""));
- const box=inp?(inp.closest("[style*='border-radius']")?.parentElement||inp.parentElement.parentElement):null;
- if(!box||document.getElementById("mm-cp"))return;
- Array.from(box.children).forEach(ch=>{if(/Trial Pack|Monthly|Exam Season|STEP 1|STEP 2|Aryan\.parmar3|Mock\.mantra/i.test(ch.textContent))ch.style.display="none"});
- const w=document.createElement("div");w.id="mm-cp";w.style.cssText="text-align:left;font-family:system-ui,sans-serif";box.appendChild(w);
+ const hdr=Array.from(document.querySelectorAll("div,h1,h2,h3,span")).find(e=>/Choose Your MockMantra Plan/i.test(e.textContent)&&e.children.length<=2);
+ const box=hdr?(hdr.closest("[style*='border-radius']")||hdr.parentElement.parentElement):null;
+ if(!box)return;
+ Array.from(box.children).forEach(ch=>{
+  if(ch.id==="mm-cp"||ch.contains(hdr))return;
+  ch.style.display="none";
+ });
+ let w=document.getElementById("mm-cp");
+ if(!w){w=document.createElement("div");w.id="mm-cp";w.style.cssText="text-align:left;font-family:system-ui,sans-serif;margin-top:8px";box.appendChild(w)}
  window._dP=()=>{w.innerHTML=`<div style="background:#f0fdf4;border:1px solid #86efac;border-radius:11px;padding:8px 11px;margin-bottom:9px;font-size:12px;color:#166534;font-weight:700">🎁 Free Plan: First 2 Mock Tests Free</div>`+
   MM_PLANS.map(p=>{const s=p.id===mmSel.id;return`<div onclick="mmSel=MM_PLANS.find(x=>x.id==='${p.id}');window._dP()" style="padding:11px 13px;border-radius:14px;margin-bottom:8px;cursor:pointer;background:${s?'#eef2ff':'#f8fafc'};border:${s?'2px solid #4f46e5':'1px solid #e2e8f0'}"><div style="display:flex;justify-content:space-between;align-items:center"><div><b style="font-size:14px">${p.name}</b> <span style="background:#fef3c7;color:#b45309;font-size:10px;font-weight:800;padding:2px 6px;border-radius:99px">${p.badge}</span></div><div style="text-align:right"><b style="color:#4f46e5;font-size:16px">₹${p.price}</b><div style="font-size:10px;color:#64748b">${p.val}</div></div></div><div style="font-size:12px;color:#475569;margin-top:3px">${p.desc}</div></div>`}).join("")+
   `<div style="border:1.5px dashed #818cf8;background:#f8fafc;border-radius:14px;padding:12px;text-align:center;margin-top:8px"><div style="font-size:11px;font-weight:800;color:#475569">SELECTED: ${mmSel.name.toUpperCase()} — ₹${mmSel.price} (${mmSel.val.toUpperCase()})</div><div style="font-size:16px;font-weight:900;color:#4f46e5;margin:4px 0 9px">${MM_UPI}</div><div style="display:flex;gap:8px"><button type="button" onclick="copyNewUPI()" style="flex:1;padding:9px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:13px;font-weight:700;cursor:pointer">📋 Copy UPI</button><button type="button" onclick="actDirect('${mmSel.id}')" style="flex:1.4;padding:9px;border-radius:10px;border:none;background:#4f46e5;color:#fff;font-size:13px;font-weight:800;cursor:pointer">⚡ Pay ₹${mmSel.price} & Activate</button></div><div style="font-size:10px;color:#64748b;margin-top:6px">Instant Auto-Activation • No UTR Required</div></div>`};
- window._dP();
+ if(!w.innerHTML)window._dP();
 }
 document.addEventListener("DOMContentLoaded",()=>{setInterval(()=>{
  drawPay();
