@@ -1884,5 +1884,63 @@ setInterval(() => {
 }, 500);
 </script>
 
+<!-- MM_T1_S -->
+<script>
+let MM_DISABLED_MOCKS = {};
+let MM_CUSTOM_MOCKS = [];
+
+async function mmLoadToggles() {
+  if (typeof fbGet === "function") {
+    const d = await fbGet("disabled_mocks_db");
+    if (d && typeof d === "object") MM_DISABLED_MOCKS = d;
+    const c = await fbGet("custom_mocks_db");
+    if (c) MM_CUSTOM_MOCKS = Array.isArray(c) ? c : Object.values(c);
+  }
+}
+
+async function adminToggleMockStatus(key, isOff) {
+  MM_DISABLED_MOCKS[key] = !isOff;
+  if (typeof fbPut === "function") await fbPut("disabled_mocks_db", MM_DISABLED_MOCKS);
+  renderToggleTab();
+}
+
+function renderToggleTab() {
+  const body = document.getElementById("mm-adm-body");
+  if (!body || typeof admActiveTab === "undefined" || admActiveTab !== "tests") return;
+  const defaults = ["DDCET 2025 Mock Test","DDCET 2026 Full Mock Test","GUJCET Physics & Maths Test","SSC CGL Tier-1 Mock Test","RRB NTPC CBT-1 Mock Test","JEE Main 2026 Full Pattern Test","GATE Core Engineering Mock"];
+  const names = [...new Set([...(MM_CUSTOM_MOCKS||[]).map(m=>m.title), ...defaults])];
+  const top = body.innerHTML.split("🎛️ Mock Test ON / OFF Control")[0];
+  body.innerHTML = top + `🎛️ Mock Test ON / OFF Control</b></div>
+    <div style="font-size:11px;color:#64748b;margin-bottom:9px;">Switch OFF any test that has no questions yet.</div>
+    ${names.map(n=>{
+      const off = !!MM_DISABLED_MOCKS[n];
+      return `<div style="padding:9px 11px;border-radius:11px;background:${off?'#fef2f2':'#f8fafc'};border:1px solid ${off?'#fecaca':'#e2e8f0'};margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;">
+        <div><div style="font-size:12px;font-weight:800;">${n}</div><span style="font-size:10px;font-weight:800;color:${off?'#dc2626':'#16a34a'};">${off?'⏸️ OFF':'✅ ON'}</span></div>
+        <input type="checkbox" ${!off?'checked':''} onchange="adminToggleMockStatus('${n.replace(/'/g,"\\'")}', ${off})" style="width:18px;height:18px;accent-color:#4f46e5;">
+      </div>`;
+    }).join("")}`;
+}
+
+setInterval(() => {
+  if (typeof admActiveTab !== "undefined" && admActiveTab === "tests" && document.getElementById("mm-adm-body") && !document.getElementById("mm-adm-body").innerHTML.includes("Switch OFF any test")) {
+    renderToggleTab();
+  }
+  if (typeof isOwnerUser === "function" && !isOwnerUser()) {
+    document.querySelectorAll("div,li").forEach(el => {
+      if (el.children.length > 0 && el.children.length <= 5) {
+        const t = (el.innerText || "").trim();
+        if (t.length > 5 && t.length < 180) {
+          for (const [k, off] of Object.entries(MM_DISABLED_MOCKS || {})) {
+            if (off === true && t.toLowerCase().includes(String(k).toLowerCase())) el.style.display = "none";
+          }
+        }
+      }
+    });
+  }
+}, 700);
+
+document.addEventListener("DOMContentLoaded", () => setTimeout(mmLoadToggles, 500));
+</script>
+<!-- MM_T1_E -->
 </body>
 </html>
