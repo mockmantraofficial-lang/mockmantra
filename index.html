@@ -1148,7 +1148,7 @@ async function openProProf(){
   <div style="display:flex;gap:5px;background:#e2e8f0;padding:4px;border-radius:10px">${["light","dark","system"].map(m=>`<button onclick="setThemeMM('${m}')" style="flex:1;padding:6px;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:${tp===m?'#4f46e5':'transparent'};color:${tp===m?'#fff':'#334155'}">${m==='light'?'☀️ Light':m==='dark'?'🌙 Dark':'💻 System'}</button>`).join("")}</div>
  </div>
  <div class="mm-r" style="cursor:default"><div style="text-align:left"><div>📺 Retro Display</div><div style="font-size:11px;font-weight:400;color:#64748b">Old-TV screen look • off during exams</div></div><input type="checkbox" ${ro?'checked':''} onchange="localStorage.setItem('mm_retro',this.checked?'1':'0');document.body.classList.toggle('mm-retro',this.checked)" style="width:19px;height:19px;accent-color:#4f46e5"></div>
- <div class="mm-r" onclick="const f=prompt('Enter your feedback:');if(f)alert('✅ Thank you! Feedback received.')"><span>💬 Send Feedback</span><span>›</span></div>
+ <div class="mm-r" onclick="mmSubmitStudentFeedback()"><span>💬 Send Feedback</span><span>›</span></div>
  <div class="mm-r" onclick="window.open('https://api.whatsapp.com/send?text='+encodeURIComponent('Hello MockMantra Support, I need assistance.'),'_blank')"><div style="text-align:left"><div>🟢 WhatsApp Support</div><div style="font-size:11px;color:#16a34a">Instant Student Helpdesk</div></div><span>›</span></div>
  <button onclick="signOutGoogleMM()" style="width:100%;padding:11px;border-radius:13px;border:1.5px solid #fecaca;background:#fef2f2;color:#dc2626;font-size:14px;font-weight:800;cursor:pointer">Logout</button>`;
 }
@@ -2368,5 +2368,118 @@ setInterval(__mmFixLabelsAndTitles, 300);
 document.addEventListener("DOMContentLoaded", __mmFixLabelsAndTitles);
 </script>
 <!-- MM_LBL_E -->
+<!-- MM_FB_S -->
+<script>
+const MM_FB_KEY = "mm_feedback_v1";
+
+function mmReadFeedbacks() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(MM_FB_KEY) || "[]");
+    return Array.isArray(arr) ? arr : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function mmWriteFeedbacks(arr) {
+  try {
+    localStorage.setItem(MM_FB_KEY, JSON.stringify(arr || []));
+  } catch (_) {}
+}
+
+async function mmSyncFeedbacksFromCloud() {
+  if (typeof fbGet !== "function") return;
+  try {
+    const remote = await fbGet("feedback_db");
+    if (Array.isArray(remote) && remote.length) {
+      const local = mmReadFeedbacks();
+      const map = new Map();
+      [...remote, ...local].forEach(item => {
+        if (item && item.id) map.set(item.id, item);
+      });
+      const merged = Array.from(map.values()).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      mmWriteFeedbacks(merged);
+      mmRenderAdminFeedbacks();
+    }
+  } catch (_) {}
+}
+
+async function mmSubmitStudentFeedback() {
+  const msg = prompt("Enter your feedback:");
+  if (!msg || !msg.trim()) return;
+  const userName =
+    (window.currentUser && (window.currentUser.name || window.currentUser.email)) ||
+    localStorage.getItem("mm_user_name") ||
+    "Student";
+  const entry = {
+    id: "fb_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    user: String(userName),
+    text: msg.trim(),
+    time: new Date().toLocaleString(),
+    ts: Date.now()
+  };
+  const list = [entry, ...mmReadFeedbacks()];
+  mmWriteFeedbacks(list);
+  if (typeof fbPut === "function") {
+    try { await fbPut("feedback_db", list); } catch (_) {}
+  }
+  mmRenderAdminFeedbacks();
+  alert("✅ Thank you! Feedback saved & sent to Admin.");
+}
+
+async function mmDeleteFeedback(id) {
+  const list = mmReadFeedbacks().filter(x => x.id !== id);
+  mmWriteFeedbacks(list);
+  if (typeof fbPut === "function") {
+    try { await fbPut("feedback_db", list); } catch (_) {}
+  }
+  mmRenderAdminFeedbacks();
+}
+
+function mmRenderAdminFeedbacks() {
+  const hdr = Array.from(document.querySelectorAll("div,h1,h2,h3,h4,b,strong")).find(
+    el => el.children.length === 0 && /Master Admin Control/i.test((el.textContent || "").trim())
+  );
+  if (!hdr) return;
+  let modalCard = hdr;
+  for (let i = 0; i < 6 && modalCard && modalCard !== document.body; i++) {
+    if ((modalCard.innerText || "").includes("All Registered Members")) break;
+    modalCard = modalCard.parentElement;
+  }
+  if (!modalCard) return;
+
+  let box = document.getElementById("mm-admin-feedback-box");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "mm-admin-feedback-box";
+    box.style.cssText = "margin-top:12px;padding-top:12px;border-top:1px solid #e2e8f0;";
+    modalCard.appendChild(box);
+  } else if (!modalCard.contains(box)) {
+    modalCard.appendChild(box);
+  }
+
+  const items = mmReadFeedbacks();
+  box.innerHTML = `
+    <div style="font-size:13px;font-weight:900;color:#0f172a;margin-bottom:6px;">💬 Student Feedbacks (${items.length})</div>
+    ${items.length ? items.map(it => `
+      <div style="padding:8px 10px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;margin-bottom:6px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:3px;">
+          <span style="font-size:11px;font-weight:800;color:#4f46e5;">${it.user}</span>
+          <button type="button" onclick="mmDeleteFeedback('${it.id}')" style="border:none;background:#fee2e2;color:#dc2626;font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;cursor:pointer;">Delete</button>
+        </div>
+        <div style="font-size:12px;color:#0f172a;word-break:break-word;">${it.text}</div>
+        <div style="font-size:10px;color:#64748b;margin-top:2px;">${it.time || ""}</div>
+      </div>
+    `).join("") : `<div style="font-size:11px;color:#64748b;">No feedback received yet.</div>`}
+  `;
+}
+
+setInterval(mmRenderAdminFeedbacks, 500);
+document.addEventListener("DOMContentLoaded", () => {
+  mmRenderAdminFeedbacks();
+  setTimeout(mmSyncFeedbacksFromCloud, 350);
+});
+</script>
+<!-- MM_FB_E -->
 </body>
 </html>
