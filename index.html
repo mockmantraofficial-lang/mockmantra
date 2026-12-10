@@ -2063,79 +2063,7 @@ document.addEventListener("DOMContentLoaded", compactTopHeader);
 </script>
 <!-- MM_TOPFIX_E -->
 
-<!-- MM_T1_S -->
-<script>
-let MM_DISABLED_MOCKS = {};
-let MM_CUSTOM_MOCKS = [];
 
-async function mmLoadToggles() {
-  if (typeof fbGet === "function") {
-    const d = await fbGet("disabled_mocks_db");
-    if (d && typeof d === "object") MM_DISABLED_MOCKS = d;
-    const c = await fbGet("custom_mocks_db");
-    if (c) MM_CUSTOM_MOCKS = Array.isArray(c) ? c : Object.values(c);
-  }
-}
-
-async function adminToggleMockStatus(key, currentOff) {
-  MM_DISABLED_MOCKS[key] = !currentOff;
-  if (typeof fbPut === "function") await fbPut("disabled_mocks_db", MM_DISABLED_MOCKS);
-  renderToggleTab();
-}
-
-function renderToggleTab() {
-  const body = document.getElementById("mm-adm-body");
-  if (!body || typeof admActiveTab === "undefined" || admActiveTab !== "tests") return;
-  const defaults = [
-    "DDCET 2025 Mock Test",
-    "DDCET 2026 Full Mock Test",
-    "GUJCET Physics & Maths Test",
-    "SSC CGL Tier-1 Mock Test",
-    "RRB NTPC CBT-1 Mock Test",
-    "JEE Main 2026 Full Pattern Test",
-    "GATE Core Engineering Mock"
-  ];
-  const names = [...new Set([...(MM_CUSTOM_MOCKS || []).map(m => m.title), ...defaults])];
-  const top = body.innerHTML.split("🎛️ Mock Test ON / OFF Control")[0];
-
-  body.innerHTML = top + `🎛️ Mock Test ON / OFF Control</b></div>
-    <div style="font-size:11px;color:#64748b;margin-bottom:9px;">Toggle ON/OFF to show or hide tests from students.</div>
-    ${names.map(n => {
-      const isOn = !MM_DISABLED_MOCKS[n];
-      const safeKey = n.replace(/'/g, "\\'");
-      return `<div style="padding:9px 11px;border-radius:11px;background:${isOn ? "#f8fafc" : "#fef2f2"};border:1px solid ${isOn ? "#e2e8f0" : "#fecaca"};margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <div style="overflow:hidden;">
-          <div style="font-size:12px;font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${n}</div>
-          <span style="font-size:10px;font-weight:800;color:${isOn ? "#16a34a" : "#dc2626"};">${isOn ? "ON • Live" : "OFF • Hidden"}</span>
-        </div>
-        <button type="button" onclick="adminToggleMockStatus('${safeKey}', ${!isOn})" aria-label="Toggle ${safeKey}" style="flex-shrink:0;width:38px;height:20px;border-radius:999px;border:1.5px solid ${isOn ? "#4f46e5" : "#94a3b8"};background:${isOn ? "#4f46e5" : "#e2e8f0"};padding:2px;cursor:pointer;position:relative;transition:all .2s;">
-          <span style="display:block;width:14px;height:14px;border-radius:50%;background:#fff;transform:translateX(${isOn ? "18px" : "0px"});transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.25);"></span>
-        </button>
-      </div>`;
-    }).join("")}`;
-}
-
-setInterval(() => {
-  if (typeof admActiveTab !== "undefined" && admActiveTab === "tests" && document.getElementById("mm-adm-body") && !document.getElementById("mm-adm-body").innerHTML.includes("Toggle ON/OFF to show or hide tests")) {
-    renderToggleTab();
-  }
-  if (typeof isOwnerUser === "function" && !isOwnerUser()) {
-    document.querySelectorAll("div,li").forEach(el => {
-      if (el.children.length > 0 && el.children.length <= 5) {
-        const t = (el.innerText || "").trim();
-        if (t.length > 5 && t.length < 180) {
-          for (const [k, off] of Object.entries(MM_DISABLED_MOCKS || {})) {
-            if (off === true && t.toLowerCase().includes(String(k).toLowerCase())) el.style.display = "none";
-          }
-        }
-      }
-    });
-  }
-}, 700);
-
-document.addEventListener("DOMContentLoaded", () => setTimeout(mmLoadToggles, 500));
-</script>
-<!-- MM_T1_E -->
 
 <!-- MM_TESTOV_S -->
 <script>
@@ -2200,5 +2128,113 @@ window.addEventListener("hashchange", __mmScheduleSync);
 window.addEventListener("popstate", __mmScheduleSync);
 </script>
 <!-- MM_TESTOV_E -->
+<!-- MM_T1_S -->
+<script>
+window.MM_DISABLED_MOCKS = window.MM_DISABLED_MOCKS || {};
+window.MM_CUSTOM_MOCKS = window.MM_CUSTOM_MOCKS || [];
+
+async function mmLoadToggles() {
+  if (typeof fbGet === "function") {
+    const d = await fbGet("disabled_mocks_db");
+    if (d && typeof d === "object") window.MM_DISABLED_MOCKS = d;
+    const c = await fbGet("custom_mocks_db");
+    if (c) window.MM_CUSTOM_MOCKS = Array.isArray(c) ? c : Object.values(c);
+  }
+}
+
+function mmCollectTestNames() {
+  const names = new Set([
+    "DDCET 2025 Mock Test",
+    "DDCET 2026 Mock Test",
+    "DDCET 2024 Mock Test",
+    "GUJCET Full Syllabus Mock Test 1",
+    "SSC CGL Tier-1 Mock Test",
+    "RRB NTPC CBT-1 Mock Test",
+    "JEE Main 2026 Full Pattern Test",
+    "GATE Core Engineering Mock"
+  ]);
+  (window.MM_CUSTOM_MOCKS || []).forEach(m => { if (m && m.title) names.add(String(m.title).trim()); });
+  document.querySelectorAll("h1,h2,h3,h4,b,strong,div").forEach(el => {
+    if (el.closest("#mm-admin-ov")) return;
+    if (el.children.length === 0) {
+      const t = (el.textContent || "").trim();
+      if (t.length >= 6 && t.length <= 75 && /mock\s*test|exam|cbt|tier|gujcet|ddcet|jee|gate|ssc|rrb/i.test(t) && !/available mock tests|all-india exam hubs|search/i.test(t)) {
+        names.add(t);
+      }
+    }
+  });
+  return Array.from(names);
+}
+
+async function adminToggleMockStatus(key, currentlyOff) {
+  window.MM_DISABLED_MOCKS[key] = !currentlyOff;
+  if (typeof fbPut === "function") await fbPut("disabled_mocks_db", window.MM_DISABLED_MOCKS);
+  mmApplyStudentHiddenMocks();
+  const box = document.getElementById("mm-toggle-list-box");
+  if (box) renderToggleItemsInto(box);
+}
+
+function renderToggleItemsInto(box) {
+  const names = mmCollectTestNames();
+  box.innerHTML = `
+    <div style="font-size:13px;font-weight:900;color:#0f172a;margin-bottom:3px;">🎛️ Mock Test ON / OFF Control</div>
+    <div style="font-size:11px;color:#64748b;margin-bottom:9px;">Switch OFF tests that have no questions yet. Students won't see OFF tests.</div>
+    ${names.map(n => {
+      const isOn = !window.MM_DISABLED_MOCKS[n];
+      const safe = encodeURIComponent(n);
+      return `<div style="padding:9px 11px;border-radius:11px;background:${isOn ? "#f8fafc" : "#fef2f2"};border:1px solid ${isOn ? "#e2e8f0" : "#fecaca"};margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div style="overflow:hidden;min-width:0;">
+          <div style="font-size:12px;font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${n}</div>
+          <span style="font-size:10px;font-weight:800;color:${isOn ? "#16a34a" : "#dc2626"};">${isOn ? "ON • Live for students" : "OFF • Hidden from students"}</span>
+        </div>
+        <button type="button" onclick="adminToggleMockStatus(decodeURIComponent('${safe}'), ${!isOn})" style="flex-shrink:0;width:40px;height:22px;border-radius:999px;border:1.5px solid ${isOn ? "#4f46e5" : "#94a3b8"};background:${isOn ? "#4f46e5" : "#e2e8f0"};padding:2px;cursor:pointer;position:relative;transition:all .2s;">
+          <span style="display:block;width:16px;height:16px;border-radius:50%;background:#fff;transform:translateX(${isOn ? "18px" : "0px"});transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.25);"></span>
+        </button>
+      </div>`;
+    }).join("")}
+  `;
+}
+
+function mmApplyStudentHiddenMocks() {
+  const isOwner = typeof isOwnerUser === "function" && isOwnerUser();
+  if (isOwner) return;
+  const offKeys = Object.entries(window.MM_DISABLED_MOCKS || {}).filter(([, v]) => v === true).map(([k]) => String(k).toLowerCase().trim());
+  if (!offKeys.length) return;
+  document.querySelectorAll("div,li,article,tr").forEach(el => {
+    if (el.closest("#mm-admin-ov")) return;
+    if (el.children.length >= 1 && el.children.length <= 6) {
+      const txt = (el.innerText || "").toLowerCase();
+      if (txt.length > 5 && txt.length < 220 && /start|mins|qs|marks|unlock/i.test(txt)) {
+        if (offKeys.some(k => k && txt.includes(k))) {
+          el.style.setProperty("display", "none", "important");
+        }
+      }
+    }
+  });
+}
+
+setInterval(() => {
+  mmApplyStudentHiddenMocks();
+  const body = document.getElementById("mm-adm-body");
+  if (body && typeof admActiveTab !== "undefined" && admActiveTab === "tests") {
+    let box = document.getElementById("mm-toggle-list-box");
+    if (!box) {
+      const tabsRow = Array.from(body.querySelectorAll("button")).find(b => /ON\/OFF/i.test(b.textContent || ""));
+      box = document.createElement("div");
+      box.id = "mm-toggle-list-box";
+      box.style.marginTop = "6px";
+      if (tabsRow && tabsRow.parentElement && tabsRow.parentElement.nextSibling) {
+        body.insertBefore(box, tabsRow.parentElement.nextSibling);
+      } else {
+        body.appendChild(box);
+      }
+      renderToggleItemsInto(box);
+    }
+  }
+}, 400);
+
+document.addEventListener("DOMContentLoaded", () => setTimeout(mmLoadToggles, 400));
+</script>
+<!-- MM_T1_E -->
 </body>
 </html>
