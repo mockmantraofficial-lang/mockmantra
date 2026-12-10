@@ -1154,7 +1154,7 @@ async function claimFreeReferralMock(mob) {
   localStorage.setItem("mm_free_mock_unlocked", "1");
   // Unlock Pro/1 Mock access locally
   const db = typeof getUsersDB === "function" ? getUsersDB() : {};
-  if (db[mob]) { db[mob].isPro = true; db[mob].plan = "Referral 1-Mock Free"; if (typeof saveUsersDB === "function") saveUsersDB(db); }
+  if (db[mob]) { db[mob].isPro = true; if (typeof saveUsersDB === "function") saveUsersDB(db); }
   alert("🎉 Mubarak! 3 Referrals pura thaya — Tamaro 1 Pro Mock FREE unlock thai gayo chhe!");
   location.reload();
 }
@@ -1175,11 +1175,12 @@ async function renderReferralCard() {
   let host = document.getElementById("mm-ref-widget");
   if (!host) {
     // Attach inside profile/auth modal if open, else floating pill card
-    const modalTarget = document.querySelector("#authModal .modal-card, #profileBox, #authLoggedInBox");
-    if (!modalTarget) return;
+    const logoutBtn = Array.from(document.querySelectorAll("button")).find(b => /logout/i.test(b.textContent) && b.offsetParent !== null);
+    if (!logoutBtn || !logoutBtn.parentElement) return;
     host = document.createElement("div");
     host.id = "mm-ref-widget";
-    modalTarget.appendChild(host);
+    host.style.marginBottom = "12px";
+    logoutBtn.parentElement.insertBefore(host, logoutBtn);
   }
 
   const friendsHtml = count === 0
@@ -1211,11 +1212,11 @@ async function renderReferralCard() {
 }
 
 async function renderAdminReferralDashboard() {
-  const adminPanel = document.getElementById("adminKeyModal") || document.querySelector("[id*='admin']");
-  if (!adminPanel) return;
+  const hdr = Array.from(document.querySelectorAll("div,h1,h2,h3,span")).find(el => /Admin UTR Key Generator/i.test(el.textContent) && el.children.length === 0);
+  const card = hdr ? (hdr.closest("[style*='border-radius']") || hdr.parentElement.parentElement) : null;
+  if (!card) return;
   let dash = document.getElementById("mm-admin-ref-dash");
   if (!dash) {
-    const card = adminPanel.querySelector("div > div") || adminPanel;
     dash = document.createElement("div");
     dash.id = "mm-admin-ref-dash";
     card.appendChild(dash);
@@ -1269,7 +1270,7 @@ document.addEventListener("DOMContentLoaded", () => {
     registerStudentCloud(db[mob] || { name: "Student", mob });
   }
   setInterval(() => {
-    if (localStorage.getItem("mm_active_mob") && document.querySelector("#authModal[style*='flex'], #authModal.active, #authLoggedInBox")) {
+    if (localStorage.getItem("mm_active_mob") && Array.from(document.querySelectorAll("button")).find(b => /logout/i.test(b.textContent) && b.offsetParent !== null)) {
       if (!document.getElementById("mm-ref-widget")) renderReferralCard();
     }
   }, 800);
