@@ -1655,23 +1655,141 @@ async function renderAdminUsersClean() {
     `).join("") : `<div style="font-size:12px;color:#64748b;">No students registered yet.</div>`);
 }
 
-function openAdminClean() {
-  if (!location.search.includes("admin=aryan")) return;
-  const oldAdm = document.getElementById("adminView");
-  if (oldAdm) oldAdm.style.display = "none";
-  if (document.getElementById("mm-admin-ov")) return;
+const OWNER_EMAILS = [
+  "aryanvparmar1325@gmail.com",
+  "chakravyuhesports.in@gmail.com",
+  "mockmantra.official@gmail.com",
+  "parmararyan699@gmail.com",
+  "gayatriparmar854@gmail.com",
+  "officialakesports@gmail.com"
+];
+function isOwnerUser() {
+  const gu = JSON.parse(localStorage.getItem("mm_google_user") || "null");
+  return !!(gu && OWNER_EMAILS.includes((gu.email || "").toLowerCase().trim()));
+}
 
-  const ov = document.createElement("div");
-  ov.id = "mm-admin-ov";
-  ov.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.75);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:12px;";
-  ov.innerHTML = `
-    <div style="width:100%;max-width:440px;max-height:90vh;overflow-y:auto;background:#fff;color:#0f172a;border-radius:20px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.35);font-family:system-ui,sans-serif;text-align:left;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <b style="font-size:17px;">🛠️ MockMantra Admin</b>
-        <button type="button" onclick="location.href=location.pathname" style="border:none;background:#f1f5f9;width:30px;height:30px;border-radius:50%;font-weight:800;cursor:pointer;">✕</button>
+async function adminDeletePyq(cat, idx) {
+  if (!confirm("Delete this PYQ / Note?")) return;
+  const existing = (typeof fbGet === "function" ? await fbGet("pyq_notes_db/" + cat) : null) || [];
+  const list = Array.isArray(existing) ? existing : Object.values(existing);
+  list.splice(idx, 1);
+  if (typeof fbPut === "function") await fbPut("pyq_notes_db/" + cat, list);
+  await loadRemotePyq();
+  renderMasterAdminBody();
+}
+
+async function adminToggleBlockUser(uid, blocked) {
+  if (typeof fbGet !== "function" || typeof fbPut !== "function") return;
+  const u = await fbGet("g_users/" + uid);
+  if (!u) return;
+  u.isBlocked = !blocked;
+  await fbPut("g_users/" + uid, u);
+  renderMasterAdminBody();
+}
+
+async function adminSaveAnnouncement() {
+  const msg = document.getElementById("adm-notice-txt").value.trim();
+  if (typeof fbPut === "function") await fbPut("site_notice", msg);
+  alert(msg ? "✅ Live Banner Updated!" : "✅ Banner Removed!");
+}
+
+async function adminAddCustomMock() {
+  const cat = document.getElementById("adm-mk-cat").value;
+  const title = document.getElementById("adm-mk-title").value.trim();
+  const qText = document.getElementById("adm-mk-q").value.trim();
+  const opts = [
+    document.getElementById("adm-mk-o1").value.trim(),
+    document.getElementById("adm-mk-o2").value.trim(),
+    document.getElementById("adm-mk-o3").value.trim(),
+    document.getElementById("adm-mk-o4").value.trim()
+  ];
+  const ans = parseInt(document.getElementById("adm-mk-ans").value, 10);
+  if (!title || !qText || opts.some(x => !x)) return alert("Fill Mock Title, Question & all 4 Options!");
+  const existing = (typeof fbGet === "function" ? await fbGet("custom_mocks_db") : null) || [];
+  const list = Array.isArray(existing) ? existing : Object.values(existing);
+  let mock = list.find(m => m.title === title && m.cat === cat);
+  if (!mock) {
+    mock = { id: "cm_" + Date.now(), cat, title, questions: [] };
+    list.unshift(mock);
+  }
+  mock.questions.push({ q: qText, options: opts, answer: ans });
+  if (typeof fbPut === "function") await fbPut("custom_mocks_db", list);
+  alert(`✅ Question added to "${title}" (Total Qs: ${mock.questions.length})!`);
+  document.getElementById("adm-mk-q").value = "";
+  document.getElementById("adm-mk-o1").value = "";
+  document.getElementById("adm-mk-o2").value = "";
+  document.getElementById("adm-mk-o3").value = "";
+  document.getElementById("adm-mk-o4").value = "";
+}
+
+let admActiveTab = "members";
+async function renderMasterAdminBody() {
+  const body = document.getElementById("mm-adm-body");
+  if (!body) return;
+
+  const rawUsers = typeof fbGet === "function" ? await fbGet("g_users") : null;
+  const users = rawUsers ? Object.values(rawUsers) : [];
+  const pass399Count = users.filter(u => u.planId === "p399" || u.isSeasonPass).length;
+  const paidCount = users.filter(u => u.freeMockClaimed || (u.planId && u.planId !== "free")).length;
+
+  const statsHtml = `
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px;text-align:center;">
+      <div style="background:#eef2ff;padding:9px 6px;border-radius:12px;"><b style="font-size:16px;color:#4f46e5;">${users.length}</b><div style="font-size:10px;color:#475569;font-weight:700;">Total Users</div></div>
+      <div style="background:#f0fdf4;padding:9px 6px;border-radius:12px;"><b style="font-size:16px;color:#16a34a;">${paidCount}</b><div style="font-size:10px;color:#475569;font-weight:700;">Paid Plans</div></div>
+      <div style="background:#fef3c7;padding:9px 6px;border-radius:12px;"><b style="font-size:16px;color:#b45309;">${pass399Count}</b><div style="font-size:10px;color:#475569;font-weight:700;">₹399 Pass</div></div>
+    </div>
+    <div style="display:flex;gap:6px;margin-bottom:12px;">
+      <button type="button" onclick="admActiveTab='members';renderMasterAdminBody()" style="flex:1;padding:8px 4px;border-radius:10px;border:none;font-size:11px;font-weight:800;cursor:pointer;background:${admActiveTab==='members'?'#4f46e5':'#f1f5f9'};color:${admActiveTab==='members'?'#fff':'#334155'};">👥 Members</button>
+      <button type="button" onclick="admActiveTab='pyq';renderMasterAdminBody()" style="flex:1;padding:8px 4px;border-radius:10px;border:none;font-size:11px;font-weight:800;cursor:pointer;background:${admActiveTab==='pyq'?'#4f46e5':'#f1f5f9'};color:${admActiveTab==='pyq'?'#fff':'#334155'};">📚 PYQ/Notes</button>
+      <button type="button" onclick="admActiveTab='mocks';renderMasterAdminBody()" style="flex:1;padding:8px 4px;border-radius:10px;border:none;font-size:11px;font-weight:800;cursor:pointer;background:${admActiveTab==='mocks'?'#4f46e5':'#f1f5f9'};color:${admActiveTab==='mocks'?'#fff':'#334155'};">📝 Add Mock</button>
+    </div>
+  `;
+
+  if (admActiveTab === "members") {
+    const notice = (typeof fbGet === "function" ? await fbGet("site_notice") : "") || "";
+    body.innerHTML = statsHtml + `
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;margin-bottom:10px;">
+        <div style="font-size:12px;font-weight:800;margin-bottom:5px;">📢 Homepage Live Banner</div>
+        <div style="display:flex;gap:6px;">
+          <input id="adm-notice-txt" value="${notice}" placeholder="e.g. DDCET New Mock Live Now!" style="flex:1;padding:7px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px;">
+          <button type="button" onclick="adminSaveAnnouncement()" style="padding:7px 11px;border-radius:8px;border:none;background:#0f172a;color:#fff;font-size:11px;font-weight:800;cursor:pointer;">Save</button>
+        </div>
       </div>
-      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px;margin-bottom:12px;">
-        <div style="font-size:14px;font-weight:900;margin-bottom:8px;">📚 Publish PYQ / Short Notes (₹399 Only)</div>
+      <div style="font-size:13px;font-weight:900;margin-bottom:7px;">👥 All Registered Members (${users.length})</div>
+      ${users.length ? users.map(u => `
+        <div style="padding:9px 10px;border-radius:12px;background:${u.isBlocked?'#fef2f2':'#f8fafc'};border:1px solid ${u.isBlocked?'#fecaca':'#e2e8f0'};margin-bottom:7px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+            <div style="overflow:hidden;">
+              <div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${u.name || "Student"} ${u.isBlocked?'🚫':''}</div>
+              <div style="font-size:11px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${u.email || ""} • Refs: ${(u.referrals||[]).length}/3</div>
+            </div>
+            <button type="button" onclick="adminToggleBlockUser('${u.uid}', ${!!u.isBlocked})" style="padding:4px 8px;border-radius:7px;border:1px solid #cbd5e1;background:#fff;color:${u.isBlocked?'#16a34a':'#dc2626'};font-size:10px;font-weight:800;cursor:pointer;">${u.isBlocked?'Unblock':'Block'}</button>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <span style="font-size:11px;color:#475569;font-weight:700;">Plan Access:</span>
+            <select onchange="adminSetUserPlan('${u.uid}', this.value)" style="padding:5px 8px;border-radius:8px;border:1px solid #cbd5e1;font-size:11px;font-weight:800;background:#fff;">
+              <option value="free" ${(!u.planId||u.planId==='free')?'selected':''}>Free (2 Mocks)</option>
+              <option value="p25" ${u.planId==='p25'?'selected':''}>₹25 Trial Pack</option>
+              <option value="p99" ${u.planId==='p99'?'selected':''}>₹99 Starter Pack</option>
+              <option value="p199" ${u.planId==='p199'?'selected':''}>₹199 Pro Pack</option>
+              <option value="p399" ${(u.planId==='p399'||u.isSeasonPass)?'selected':''}>👑 ₹399 Season Pass</option>
+            </select>
+          </div>
+        </div>
+      `).join("") : `<div style="font-size:12px;color:#64748b;">No members found.</div>`}
+    `;
+  } else if (admActiveTab === "pyq") {
+    const db = (typeof fbGet === "function" ? await fbGet("pyq_notes_db") : null) || {};
+    let uploadedHtml = "";
+    for (const c of Object.keys(db)) {
+      const arr = Array.isArray(db[c]) ? db[c] : Object.values(db[c] || {});
+      arr.forEach((it, idx) => {
+        uploadedHtml += `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 9px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;margin-bottom:5px;font-size:12px;"><span><b>[${c} • ${it.type}]</b> ${it.title}</span><button type="button" onclick="adminDeletePyq('${c}',${idx})" style="border:none;background:#fee2e2;color:#dc2626;padding:3px 7px;border-radius:6px;font-weight:800;cursor:pointer;">Del</button></div>`;
+      });
+    }
+    body.innerHTML = statsHtml + `
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px;margin-bottom:10px;">
+        <div style="font-size:13px;font-weight:900;margin-bottom:8px;">📚 Publish PYQ / Short Notes (₹399 Only)</div>
         <div style="display:flex;gap:8px;margin-bottom:7px;">
           <select id="adm-pq-cat" style="flex:1;padding:8px;border-radius:9px;border:1px solid #cbd5e1;background:#fff;"><option>DDCET</option><option>GUJCET</option><option>SSC</option><option>RRB</option><option>JEE</option><option>GATE</option></select>
           <select id="adm-pq-type" style="flex:1;padding:8px;border-radius:9px;border:1px solid #cbd5e1;background:#fff;"><option value="PYQ">PYQ Paper</option><option value="NOTES">Short Notes</option></select>
@@ -1680,15 +1798,90 @@ function openAdminClean() {
         <input id="adm-pq-sub" placeholder="Subtitle (e.g. Full Answer Key + Solutions)" style="width:100%;box-sizing:border-box;padding:8px;border-radius:9px;border:1px solid #cbd5e1;margin-bottom:7px;">
         <input id="adm-pq-pdf" placeholder="Optional Google Drive PDF Link (https://...)" style="width:100%;box-sizing:border-box;padding:8px;border-radius:9px;border:1px solid #cbd5e1;margin-bottom:7px;">
         <textarea id="adm-pq-body" rows="3" placeholder="Paste Questions & Answers or Short Notes text here..." style="width:100%;box-sizing:border-box;padding:8px;border-radius:9px;border:1px solid #cbd5e1;margin-bottom:8px;"></textarea>
-        <button type="button" onclick="adminAddPyqNote()" style="width:100%;padding:10px;border-radius:10px;border:none;background:#4f46e5;color:#fff;font-weight:800;cursor:pointer;">🚀 Publish Live for ₹399 Users</button>
+        <button type="button" onclick="adminAddPyqNote().then(renderMasterAdminBody)" style="width:100%;padding:10px;border-radius:10px;border:none;background:#4f46e5;color:#fff;font-weight:800;cursor:pointer;">🚀 Publish Live for ₹399 Users</button>
       </div>
-      <div id="adm-users-clean">⏳ Loading students...</div>
-    </div>
-  `;
-  document.body.appendChild(ov);
-  renderAdminUsersClean();
+      ${uploadedHtml ? `<div style="font-size:12px;font-weight:800;margin-bottom:6px;">Published Items:</div>` + uploadedHtml : ""}
+    `;
+  } else {
+    body.innerHTML = statsHtml + `
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px;">
+        <div style="font-size:13px;font-weight:900;margin-bottom:8px;">📝 Add Question to Mock Test (Gujarati / English)</div>
+        <select id="adm-mk-cat" style="width:100%;padding:8px;border-radius:9px;border:1px solid #cbd5e1;background:#fff;margin-bottom:7px;"><option>DDCET</option><option>GUJCET</option><option>SSC</option><option>RRB</option><option>JEE</option><option>GATE</option></select>
+        <input id="adm-mk-title" placeholder="Test Name (e.g. DDCET Full Mock Test 2)" style="width:100%;box-sizing:border-box;padding:8px;border-radius:9px;border:1px solid #cbd5e1;margin-bottom:7px;">
+        <textarea id="adm-mk-q" rows="2" placeholder="Question (Gujarati or English)..." style="width:100%;box-sizing:border-box;padding:8px;border-radius:9px;border:1px solid #cbd5e1;margin-bottom:7px;"></textarea>
+        <input id="adm-mk-o1" placeholder="Option A" style="width:100%;box-sizing:border-box;padding:7px;border-radius:8px;border:1px solid #cbd5e1;margin-bottom:5px;">
+        <input id="adm-mk-o2" placeholder="Option B" style="width:100%;box-sizing:border-box;padding:7px;border-radius:8px;border:1px solid #cbd5e1;margin-bottom:5px;">
+        <input id="adm-mk-o3" placeholder="Option C" style="width:100%;box-sizing:border-box;padding:7px;border-radius:8px;border:1px solid #cbd5e1;margin-bottom:5px;">
+        <input id="adm-mk-o4" placeholder="Option D" style="width:100%;box-sizing:border-box;padding:7px;border-radius:8px;border:1px solid #cbd5e1;margin-bottom:7px;">
+        <select id="adm-mk-ans" style="width:100%;padding:8px;border-radius:9px;border:1px solid #cbd5e1;background:#fff;margin-bottom:8px;">
+          <option value="0">Correct Answer: Option A</option>
+          <option value="1">Correct Answer: Option B</option>
+          <option value="2">Correct Answer: Option C</option>
+          <option value="3">Correct Answer: Option D</option>
+        </select>
+        <button type="button" onclick="adminAddCustomMock()" style="width:100%;padding:10px;border-radius:10px;border:none;background:#4f46e5;color:#fff;font-weight:800;cursor:pointer;">➕ Add Question to Test</button>
+      </div>
+    `;
+  }
 }
-if(location.search.includes("admin=aryan")){openAdminClean();window.addEventListener("load",openAdminClean);setInterval(openAdminClean,500);}
+
+function openAdminClean(force) {
+  if (!force && !isOwnerUser()) return;
+  const oldAdm = document.getElementById("adminView");
+  if (oldAdm) oldAdm.style.display = "none";
+  let ov = document.getElementById("mm-admin-ov");
+  if (!ov) {
+    ov = document.createElement("div");
+    ov.id = "mm-admin-ov";
+    ov.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.75);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:12px;";
+    ov.innerHTML = `
+      <div style="width:100%;max-width:440px;max-height:90vh;overflow-y:auto;background:#fff;color:#0f172a;border-radius:20px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.35);font-family:system-ui,sans-serif;text-align:left;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div>
+            <b style="font-size:17px;">👑 Master Admin Control</b>
+            <div style="font-size:11px;color:#16a34a;font-weight:700;">● Owner Full Access Active</div>
+          </div>
+          <button type="button" onclick="document.getElementById('mm-admin-ov').style.display='none';if(location.search.includes('admin=aryan'))history.replaceState(null,'',location.pathname);" style="border:none;background:#f1f5f9;width:30px;height:30px;border-radius:50%;font-weight:800;cursor:pointer;">✕</button>
+        </div>
+        <div id="mm-adm-body">⏳ Loading dashboard...</div>
+      </div>
+    `;
+    document.body.appendChild(ov);
+  }
+  ov.style.display = "flex";
+  renderMasterAdminBody();
+}
+
+// Auto-inject Top Header "👑 Admin" pill + Profile row ONLY when logged in with one of your 6 Owner Emails
+setInterval(() => {
+  const isOwner = isOwnerUser();
+  const topBtn = document.getElementById("mm-top-adm");
+  const profRow = document.getElementById("mm-padm");
+  if (!isOwner) {
+    if (topBtn) topBtn.remove();
+    if (profRow) profRow.remove();
+    return;
+  }
+  const buyBtn = Array.from(document.querySelectorAll("button")).find(b => /Buy Pro/i.test(b.textContent));
+  if (buyBtn && !topBtn) {
+    const ab = document.createElement("button");
+    ab.id = "mm-top-adm";
+    ab.type = "button";
+    ab.innerHTML = "👑 Admin";
+    ab.style.cssText = "background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border:none;border-radius:99px;padding:6px 11px;font-size:12px;font-weight:800;cursor:pointer;margin-left:6px;box-shadow:0 2px 8px rgba(79,70,229,.4);";
+    ab.onclick = () => openAdminClean(true);
+    buyBtn.parentElement.insertBefore(ab, buyBtn.nextSibling);
+  }
+  const pq = document.getElementById("mm-ppyq");
+  if (pq && !profRow) {
+    const r = document.createElement("div");
+    r.id = "mm-padm";
+    r.className = "mm-r";
+    r.innerHTML = `<span>👑 Master Admin Dashboard <b style="background:#eef2ff;color:#4f46e5;font-size:10px;padding:2px 6px;border-radius:99px;margin-left:4px;">OWNER</b></span><span>›</span>`;
+    r.onclick = () => openAdminClean(true);
+    pq.parentElement.insertBefore(r, pq);
+  }
+}, 500);
 </script>
 
 </body>
