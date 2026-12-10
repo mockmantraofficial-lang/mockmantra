@@ -1291,6 +1291,14 @@ function enhanceStudentModal() {
     const gUser = JSON.parse(gDataRaw);
     logoutBtn.onclick = signOutGoogleMM;
 
+    // Clean up raw "+91 G_..." UID text in the top profile card
+    const modalRoot = logoutBtn.parentElement;
+    Array.from(modalRoot.querySelectorAll("*")).forEach(el => {
+      if (el.children.length === 0 && /\+91\s*G_[A-Za-z0-9]+/.test(el.textContent)) {
+        el.innerHTML = `<span style="color:#475569;font-weight:600;">📧 ${gUser.email}</span> • Target: All`;
+      }
+    });
+
     fbGet("g_users/" + gUser.uid).then(latest => {
       const u = latest || gUser;
       const refs = Array.isArray(u.referrals) ? u.referrals : [];
@@ -1302,12 +1310,7 @@ function enhanceStudentModal() {
         : refs.map((r, idx) => `<div style="display:flex;justify-content:space-between;font-size:11px;padding:4px 0;border-bottom:1px solid #e2e8f0;color:#1e293b;"><span>✅ ${idx+1}. <b>${r.name}</b></span><span style="color:#16a34a;font-weight:700;">Joined</span></div>`).join("");
 
       host.innerHTML = `
-        <div style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:#f1f5f9;margin-bottom:10px;">
-          ${u.photo ? `<img src="${u.photo}" style="width:38px;height:38px;border-radius:50%;object-fit:cover;">` : `<div style="width:38px;height:38px;border-radius:50%;background:#4f46e5;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;">${(u.name||"S")[0]}</div>`}
-          <div style="text-align:left;overflow:hidden;">
-            <div style="font-size:13px;font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${u.name}</div>
-            <div style="font-size:11px;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${u.email}</div>
-          </div>
+        
         </div>
         <div style="padding:12px;border-radius:14px;background:#f8fafc;border:1.5px solid #cbd5e1;text-align:left;">
           <div style="display:flex;justify-content:space-between;align-items:center;">
