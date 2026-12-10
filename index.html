@@ -2343,10 +2343,11 @@ setInterval(() => {
 document.addEventListener("DOMContentLoaded", () => setTimeout(mmLoadToggles, 300));
 </script>
 <!-- MM_T1_E -->
+
 <!-- MM_HUBFIX_S -->
 <script>
-function __mmForceHideOffHubs() {
-  if (typeof isOwnerUser === "function" && isOwnerUser()) return;
+function __mmSyncHubVisibility() {
+  const isOwner = typeof isOwnerUser === "function" && isOwnerUser();
   let offHubs = {};
   try {
     offHubs = JSON.parse(localStorage.getItem("mm_disabled_hubs_v1") || "{}");
@@ -2354,39 +2355,33 @@ function __mmForceHideOffHubs() {
   if (window.MM_DISABLED_HUBS && typeof window.MM_DISABLED_HUBS === "object") {
     offHubs = Object.assign({}, offHubs, window.MM_DISABLED_HUBS);
   }
-  const disabledNames = Object.entries(offHubs)
-    .filter(([, v]) => v === true)
-    .map(([k]) => String(k).toLowerCase().trim())
-    .filter(Boolean);
-  if (!disabledNames.length) return;
 
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  let node;
-  const matchedNodes = [];
-  while ((node = walker.nextNode())) {
-    const txt = (node.nodeValue || "").toLowerCase().trim();
-    if (txt.length >= 4 && disabledNames.some(dn => txt === dn || txt.includes(dn))) {
-      matchedNodes.push(node.parentElement);
-    }
-  }
+  const allHubs = ["ddcet (gtu)", "gujcet prep", "ssc cgl & chsl", "rrb ntpc & group d", "jee main & adv", "gate & technical"];
+  const offSet = new Set(
+    Object.entries(offHubs)
+      .filter(([, v]) => v === true)
+      .map(([k]) => String(k).toLowerCase().trim())
+  );
 
-  matchedNodes.forEach(el => {
-    let cur = el;
-    let steps = 0;
-    while (cur && cur !== document.body && steps < 7) {
-      const boxText = (cur.innerText || "").toLowerCase();
-      if (/open\s*→|mocks|full mocks|engineering|entrance|govt|railways|psu/i.test(boxText) && boxText.length < 260) {
-        cur.style.setProperty("display", "none", "important");
-        break;
+  document.querySelectorAll("div,section,article,li").forEach(card => {
+    if (card.closest("#mm-admin-ov")) return;
+    const txt = (card.innerText || "").toLowerCase();
+    if (txt.length > 10 && txt.length < 240 && /open\s*→/i.test(txt)) {
+      const matchedHub = allHubs.find(hb => txt.includes(hb));
+      if (matchedHub) {
+        const shouldHide = !isOwner && offSet.has(matchedHub);
+        if (shouldHide) {
+          card.style.setProperty("display", "none", "important");
+        } else if (card.style.display === "none") {
+          card.style.removeProperty("display");
+        }
       }
-      cur = cur.parentElement;
-      steps++;
     }
   });
 }
 
-setInterval(__mmForceHideOffHubs, 350);
-document.addEventListener("DOMContentLoaded", __mmForceHideOffHubs);
+setInterval(__mmSyncHubVisibility, 350);
+document.addEventListener("DOMContentLoaded", __mmSyncHubVisibility);
 </script>
 <!-- MM_HUBFIX_E -->
 </body>
