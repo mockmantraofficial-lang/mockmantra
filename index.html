@@ -2026,88 +2026,48 @@ setInterval(() => {
 }, 700);
 </script>
 <!-- MM_A2_E -->
+
 <!-- MM_NAVFIX_S -->
-<style>
-#mm-npyq {
-  flex: 1 1 0 !important;
-  min-width: 0 !important;
-  white-space: nowrap !important;
-  font-size: 10.5px !important;
-  padding: 6px 2px !important;
-  text-align: center !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 3px !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-}
-#mm-npyq ~ *, #mm-npyq {
-  box-sizing: border-box !important;
-}
-</style>
 <script>
-function polishBottomNavAndHeader() {
-  const pyqBtn = document.getElementById("mm-npyq");
-  if (pyqBtn && pyqBtn.parentElement) {
-    const bar = pyqBtn.parentElement;
-    bar.style.setProperty("display", "flex", "important");
-    bar.style.setProperty("flex-direction", "row", "important");
-    bar.style.setProperty("align-items", "center", "important");
-    bar.style.setProperty("justify-content", "space-between", "important");
-    bar.style.setProperty("width", "100%", "important");
-    bar.style.setProperty("max-width", "100vw", "important");
-    bar.style.setProperty("left", "0", "important");
-    bar.style.setProperty("right", "0", "important");
-    bar.style.setProperty("padding", "6px 6px", "important");
-    bar.style.setProperty("gap", "4px", "important");
-    bar.style.setProperty("box-sizing", "border-box", "important");
-    bar.style.setProperty("overflow", "hidden", "important");
+function fixBottomBarExact() {
+  const b = document.getElementById("mm-npyq");
+  const bar = b && b.parentElement;
+  if (!bar) return;
+  bar.style.setProperty("position", "fixed", "important");
+  bar.style.setProperty("bottom", "0", "important");
+  bar.style.setProperty("left", "0", "important");
+  bar.style.setProperty("right", "0", "important");
+  bar.style.setProperty("top", "auto", "important");
+  bar.style.setProperty("transform", "none", "important");
+  bar.style.setProperty("width", "100vw", "important");
+  bar.style.setProperty("max-width", "100vw", "important");
+  bar.style.setProperty("display", "grid", "important");
+  bar.style.setProperty("grid-template-columns", "repeat(4, minmax(0, 1fr))", "important");
+  bar.style.setProperty("align-items", "center", "important");
+  bar.style.setProperty("padding", "6px 4px", "important");
+  bar.style.setProperty("margin", "0", "important");
+  bar.style.setProperty("gap", "2px", "important");
+  bar.style.setProperty("z-index", "9998", "important");
+  bar.style.setProperty("box-sizing", "border-box", "important");
 
-    Array.from(bar.children).forEach(ch => {
-      ch.style.setProperty("flex", "1 1 0", "important");
-      ch.style.setProperty("min-width", "0", "important");
-      ch.style.setProperty("max-width", "25%", "important");
-      ch.style.setProperty("white-space", "nowrap", "important");
-      ch.style.setProperty("font-size", "10.5px", "important");
-      ch.style.setProperty("padding", "7px 2px", "important");
-      ch.style.setProperty("margin", "0", "important");
-      ch.style.setProperty("overflow", "hidden", "important");
-      ch.style.setProperty("text-overflow", "ellipsis", "important");
-      ch.style.setProperty("display", "inline-flex", "important");
-      ch.style.setProperty("align-items", "center", "important");
-      ch.style.setProperty("justify-content", "center", "important");
-    });
-
-    const txtMap = {
-      "home": "🏠 Home",
-      "my exam": "📝 My Exam",
-      "leaderboard": "🏆 Ranks",
-      "pyq": "📚 PYQ/Notes"
-    };
-    Array.from(bar.children).forEach(ch => {
-      const low = (ch.textContent || "").toLowerCase().trim();
-      for (const [k, label] of Object.entries(txtMap)) {
-        if (low.includes(k)) {
-          ch.innerHTML = label;
-          break;
-        }
-      }
-    });
-  }
-
-  // Keep top "Buy Pro" button neat pill-shaped without tall height
-  Array.from(document.querySelectorAll("button")).forEach(b => {
-    if (/^\s*Buy\s*Pro\s*$/i.test(b.textContent || "")) {
-      b.style.setProperty("white-space", "nowrap", "important");
-      b.style.setProperty("padding", "6px 11px", "important");
-      b.style.setProperty("line-height", "1.2", "important");
-      b.style.setProperty("border-radius", "99px", "important");
-    }
+  const labels = ["🏠 Home", "📝 My Exam", "🏆 Ranks", "📚 PYQ/Notes"];
+  Array.from(bar.children).slice(0, 4).forEach((el, i) => {
+    el.style.setProperty("width", "100%", "important");
+    el.style.setProperty("min-width", "0", "important");
+    el.style.setProperty("max-width", "100%", "important");
+    el.style.setProperty("white-space", "nowrap", "important");
+    el.style.setProperty("overflow", "hidden", "important");
+    el.style.setProperty("text-overflow", "ellipsis", "important");
+    el.style.setProperty("font-size", "10px", "important");
+    el.style.setProperty("padding", "7px 2px", "important");
+    el.style.setProperty("margin", "0", "important");
+    el.style.setProperty("text-align", "center", "important");
+    el.style.setProperty("display", "block", "important");
+    if (labels[i]) el.innerHTML = labels[i];
   });
 }
-setInterval(polishBottomNavAndHeader, 400);
-document.addEventListener("DOMContentLoaded", polishBottomNavAndHeader);
+setInterval(fixBottomBarExact, 400);
+document.addEventListener("DOMContentLoaded", fixBottomBarExact);
 </script>
 <!-- MM_NAVFIX_E -->
 </body>
