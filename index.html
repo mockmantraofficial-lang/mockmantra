@@ -2130,43 +2130,59 @@ window.addEventListener("popstate", __mmScheduleSync);
 <!-- MM_TESTOV_E -->
 
 
+
 <!-- MM_T1_S -->
 <script>
 const MM_TOG_STORAGE = "mm_disabled_mocks_v1";
+const MM_HUB_STORAGE = "mm_disabled_hubs_v1";
 
-function mmReadLocalOff() {
+function mmReadJson(key) {
   try {
-    const raw = localStorage.getItem(MM_TOG_STORAGE);
+    const raw = localStorage.getItem(key);
     return raw ? JSON.parse(raw) : {};
   } catch (_) {
     return {};
   }
 }
 
-function mmWriteLocalOff(obj) {
+function mmWriteJson(key, val) {
   try {
-    localStorage.setItem(MM_TOG_STORAGE, JSON.stringify(obj || {}));
+    localStorage.setItem(key, JSON.stringify(val || {}));
   } catch (_) {}
 }
 
-window.MM_DISABLED_MOCKS = Object.assign({}, mmReadLocalOff(), window.MM_DISABLED_MOCKS || {});
+window.MM_DISABLED_MOCKS = Object.assign({}, mmReadJson(MM_TOG_STORAGE), window.MM_DISABLED_MOCKS || {});
+window.MM_DISABLED_HUBS = Object.assign({}, mmReadJson(MM_HUB_STORAGE), window.MM_DISABLED_HUBS || {});
 window.MM_CUSTOM_MOCKS = window.MM_CUSTOM_MOCKS || [];
 
+const MM_EXAM_HUBS = [
+  "DDCET (GTU)",
+  "GUJCET Prep",
+  "SSC CGL & CHSL",
+  "RRB NTPC & Group D",
+  "JEE Main & Adv",
+  "GATE & Technical"
+];
+
 async function mmLoadToggles() {
-  const localObj = mmReadLocalOff();
-  let remoteObj = null;
+  const locM = mmReadJson(MM_TOG_STORAGE);
+  const locH = mmReadJson(MM_HUB_STORAGE);
+  let remM = null, remH = null;
   if (typeof fbGet === "function") {
     try {
       const d = await fbGet("disabled_mocks_db");
-      if (d && typeof d === "object") remoteObj = d;
+      if (d && typeof d === "object") remM = d;
+      const hb = await fbGet("disabled_hubs_db");
+      if (hb && typeof hb === "object") remH = hb;
       const c = await fbGet("custom_mocks_db");
       if (c) window.MM_CUSTOM_MOCKS = Array.isArray(c) ? c : Object.values(c);
     } catch (_) {}
   }
-  const merged = Object.assign({}, localObj || {}, remoteObj || {});
-  window.MM_DISABLED_MOCKS = merged;
-  mmWriteLocalOff(merged);
-  mmApplyStudentHiddenMocks();
+  window.MM_DISABLED_MOCKS = Object.assign({}, locM || {}, remM || {});
+  window.MM_DISABLED_HUBS = Object.assign({}, locH || {}, remH || {});
+  mmWriteJson(MM_TOG_STORAGE, window.MM_DISABLED_MOCKS);
+  mmWriteJson(MM_HUB_STORAGE, window.MM_DISABLED_HUBS);
+  mmApplyStudentFilters();
 }
 
 function mmGetAllTests() {
@@ -2192,23 +2208,31 @@ function mmGetAllTests() {
 }
 
 async function mmFlipTestToggle(testName) {
-  const nextOff = !window.MM_DISABLED_MOCKS[testName];
-  window.MM_DISABLED_MOCKS[testName] = nextOff;
-  mmWriteLocalOff(window.MM_DISABLED_MOCKS);
+  window.MM_DISABLED_MOCKS[testName] = !window.MM_DISABLED_MOCKS[testName];
+  mmWriteJson(MM_TOG_STORAGE, window.MM_DISABLED_MOCKS);
   if (typeof fbPut === "function") {
     try { await fbPut("disabled_mocks_db", window.MM_DISABLED_MOCKS); } catch (_) {}
   }
   mmRenderAdminToggleDrawer();
 }
 
-function mmFindTestCard(el) {
+async function mmFlipHubToggle(hubName) {
+  window.MM_DISABLED_HUBS[hubName] = !window.MM_DISABLED_HUBS[hubName];
+  mmWriteJson(MM_HUB_STORAGE, window.MM_DISABLED_HUBS);
+  if (typeof fbPut === "function") {
+    try { await fbPut("disabled_hubs_db", window.MM_DISABLED_HUBS); } catch (_) {}
+  }
+  mmRenderAdminToggleDrawer();
+}
+
+function mmFindCardByMarkers(el, markersRegex) {
   let cur = el;
   let steps = 0;
   while (cur && cur !== document.body && steps < 8) {
     const txt = (cur.innerText || "");
-    if (txt.length > 10 && txt.length < 450 && /(start\s*→|unlock|mins|qs|marks)/i.test(txt)) {
+    if (txt.length > 8 && txt.length < 450 && markersRegex.test(txt)) {
       const rect = cur.getBoundingClientRect ? cur.getBoundingClientRect() : null;
-      if (!rect || (rect.height >= 55 && rect.height <= 260)) return cur;
+      if (!rect || (rect.height >= 50 && rect.height <= 280)) return cur;
     }
     cur = cur.parentElement;
     steps++;
@@ -2216,24 +2240,32 @@ function mmFindTestCard(el) {
   return null;
 }
 
-function mmApplyStudentHiddenMocks() {
-  const isOwner = typeof isOwnerUser === "function" && isOwnerUser();
-  if (isOwner) return;
-  const latestLocal = mmReadLocalOff();
-  window.MM_DISABLED_MOCKS = Object.assign({}, window.MM_DISABLED_MOCKS || {}, latestLocal || {});
-  const offKeys = Object.entries(window.MM_DISABLED_MOCKS || {})
-    .filter(([, v]) => v === true)
-    .map(([k]) => String(k).toLowerCase().trim())
-    .filter(Boolean);
-  if (!offKeys.length) return;
+function mmApplyStudentFilters() {
+  if (typeof isOwnerUser === "function" && isOwnerUser()) return;
+  window.MM_DISABLED_MOCKS = Object.assign({}, window.MM_DISABLED_MOCKS || {}, mmReadJson(MM_TOG_STORAGE) || {});
+  window.MM_DISABLED_HUBS = Object.assign({}, window.MM_DISABLED_HUBS || {}, mmReadJson(MM_HUB_STORAGE) || {});
 
-  document.querySelectorAll("div,h3,h4,b,strong,span,p").forEach(el => {
+  const offTests = Object.entries(window.MM_DISABLED_MOCKS).filter(([, v]) => v === true).map(([k]) => String(k).toLowerCase().trim()).filter(Boolean);
+  const offHubs = Object.entries(window.MM_DISABLED_HUBS).filter(([, v]) => v === true).map(([k]) => String(k).toLowerCase().trim()).filter(Boolean);
+
+  document.querySelectorAll("div,h3,h4,b,strong,span,p,button,a").forEach(el => {
     if (el.closest("#mm-admin-ov")) return;
     if (el.children.length === 0) {
       const t = (el.textContent || "").toLowerCase().trim();
-      if (t.length >= 6 && offKeys.some(k => t === k || t.includes(k))) {
-        const card = mmFindTestCard(el);
-        if (card) card.style.setProperty("display", "none", "important");
+      if (!t || t.length < 3) return;
+
+      if (offTests.length && t.length >= 6 && offTests.some(k => t === k || t.includes(k))) {
+        const tCard = mmFindCardByMarkers(el, /(start\s*→|unlock|mins|qs|marks)/i);
+        if (tCard) tCard.style.setProperty("display", "none", "important");
+      }
+
+      if (offHubs.length && offHubs.some(hKey => t === hKey || t.includes(hKey))) {
+        const hCard = mmFindCardByMarkers(el, /(open\s*→|mocks|full mocks|engineering|entrance|govt|railways)/i);
+        if (hCard) hCard.style.setProperty("display", "none", "important");
+        const pillEl = el.closest("button,a,div");
+        if (pillEl && (pillEl.textContent || "").trim().length <= 16) {
+          pillEl.style.setProperty("display", "none", "important");
+        }
       }
     }
   });
@@ -2241,21 +2273,34 @@ function mmApplyStudentHiddenMocks() {
 
 document.addEventListener("click", e => {
   if (typeof isOwnerUser === "function" && isOwnerUser()) return;
-  const offKeys = Object.entries(window.MM_DISABLED_MOCKS || {})
-    .filter(([, v]) => v === true)
-    .map(([k]) => String(k).toLowerCase().trim())
-    .filter(Boolean);
-  if (!offKeys.length) return;
-  const card = mmFindTestCard(e.target);
-  if (card) {
-    const ctxt = (card.innerText || "").toLowerCase();
-    if (offKeys.some(k => ctxt.includes(k))) {
-      e.preventDefault();
-      e.stopPropagation();
-      alert("This mock test is currently turned OFF by Admin.");
-    }
+  const offTests = Object.entries(window.MM_DISABLED_MOCKS || {}).filter(([, v]) => v === true).map(([k]) => String(k).toLowerCase().trim()).filter(Boolean);
+  const offHubs = Object.entries(window.MM_DISABLED_HUBS || {}).filter(([, v]) => v === true).map(([k]) => String(k).toLowerCase().trim()).filter(Boolean);
+
+  const tCard = mmFindCardByMarkers(e.target, /(start\s*→|unlock|mins|qs|marks)/i);
+  if (tCard && offTests.some(k => (tCard.innerText || "").toLowerCase().includes(k))) {
+    e.preventDefault(); e.stopPropagation();
+    alert("This mock test is currently OFF.");
+    return;
+  }
+
+  const hCard = mmFindCardByMarkers(e.target, /(open\s*→|mocks|full mocks)/i);
+  if (hCard && offHubs.some(k => (hCard.innerText || "").toLowerCase().includes(k))) {
+    e.preventDefault(); e.stopPropagation();
+    alert("This exam folder is currently OFF.");
   }
 }, true);
+
+function mmSwitchRowHtml(title, subtitle, isOn, clickExpr) {
+  return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:${isOn ? "#f8fafc" : "#fef2f2"};border:1px solid ${isOn ? "#e2e8f0" : "#fecaca"};margin-bottom:6px;">
+    <div style="min-width:0;overflow:hidden;">
+      <div style="font-size:12px;font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${title}</div>
+      <div style="font-size:10px;font-weight:800;color:${isOn ? "#16a34a" : "#dc2626"};">${subtitle}</div>
+    </div>
+    <button type="button" onclick="${clickExpr}" style="flex-shrink:0;width:40px;height:22px;border-radius:999px;border:1.5px solid ${isOn ? "#4f46e5" : "#94a3b8"};background:${isOn ? "#4f46e5" : "#e2e8f0"};padding:2px;cursor:pointer;position:relative;transition:all .2s;">
+      <span style="display:block;width:16px;height:16px;border-radius:50%;background:#fff;transform:translateX(${isOn ? "18px" : "0px"});transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.25);"></span>
+    </button>
+  </div>`;
+}
 
 function mmRenderAdminToggleDrawer() {
   const ov = document.getElementById("mm-admin-ov");
@@ -2268,28 +2313,30 @@ function mmRenderAdminToggleDrawer() {
     const innerBox = ov.firstElementChild || ov;
     innerBox.appendChild(panel);
   }
-  const tests = mmGetAllTests();
+  const hubsHtml = MM_EXAM_HUBS.map(hb => {
+    const isOn = !window.MM_DISABLED_HUBS[hb];
+    const enc = encodeURIComponent(hb);
+    return mmSwitchRowHtml(hb, isOn ? "Folder ON • Visible" : "Folder OFF • Hidden from students", isOn, `mmFlipHubToggle(decodeURIComponent('${enc}'))`);
+  }).join("");
+
+  const testsHtml = mmGetAllTests().map(t => {
+    const isOn = !window.MM_DISABLED_MOCKS[t];
+    const enc = encodeURIComponent(t);
+    return mmSwitchRowHtml(t, isOn ? "Test ON • Live" : "Test OFF • Hidden from students", isOn, `mmFlipTestToggle(decodeURIComponent('${enc}'))`);
+  }).join("");
+
   panel.innerHTML = `
-    <div style="font-size:13px;font-weight:900;color:#0f172a;margin-bottom:3px;">🎛️ Exam Test ON / OFF Switches</div>
-    <div style="font-size:11px;color:#64748b;margin-bottom:8px;">OFF tests are saved & hidden from student accounts.</div>
-    ${tests.map(t => {
-      const isOn = !window.MM_DISABLED_MOCKS[t];
-      const enc = encodeURIComponent(t);
-      return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:${isOn ? "#f8fafc" : "#fef2f2"};border:1px solid ${isOn ? "#e2e8f0" : "#fecaca"};margin-bottom:6px;">
-        <div style="min-width:0;overflow:hidden;">
-          <div style="font-size:12px;font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t}</div>
-          <div style="font-size:10px;font-weight:800;color:${isOn ? "#16a34a" : "#dc2626"};">${isOn ? "ON • Live" : "OFF • Hidden"}</div>
-        </div>
-        <button type="button" onclick="mmFlipTestToggle(decodeURIComponent('${enc}'))" style="flex-shrink:0;width:40px;height:22px;border-radius:999px;border:1.5px solid ${isOn ? "#4f46e5" : "#94a3b8"};background:${isOn ? "#4f46e5" : "#e2e8f0"};padding:2px;cursor:pointer;position:relative;transition:all .2s;">
-          <span style="display:block;width:16px;height:16px;border-radius:50%;background:#fff;transform:translateX(${isOn ? "18px" : "0px"});transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.25);"></span>
-        </button>
-      </div>`;
-    }).join("")}
+    <div style="font-size:13px;font-weight:900;color:#0f172a;margin-bottom:3px;">📁 Exam Folders ON / OFF</div>
+    <div style="font-size:11px;color:#64748b;margin-bottom:8px;">Turn OFF empty exam folders so students don't enter blank tests.</div>
+    ${hubsHtml}
+    <div style="font-size:13px;font-weight:900;color:#0f172a;margin:10px 0 3px;">🎛️ Individual Tests ON / OFF</div>
+    <div style="font-size:11px;color:#64748b;margin-bottom:8px;">Turn OFF individual mock tests without questions.</div>
+    ${testsHtml}
   `;
 }
 
 setInterval(() => {
-  mmApplyStudentHiddenMocks();
+  mmApplyStudentFilters();
   mmRenderAdminToggleDrawer();
 }, 400);
 
