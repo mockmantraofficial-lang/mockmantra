@@ -2964,5 +2964,111 @@ function mmOpenSupportWA() {
 })();
 </script>
 <!-- MM_SMART_QA_E -->
+<!-- MM_ROLE_SAFE_AI_S -->
+<script id="mm-role-safe-ai-engine">
+(function mmRoleSafeAssistantAI() {
+  function isAdminSession() {
+    const hasAdminStudio = !!document.getElementById("mm-admin-ai-studio");
+    const txt = (document.body.innerText || "").toLowerCase();
+    const hasAdminText = /admin\s*(dashboard|panel|studio)|create\s*mock|publish\s*to\s*website/.test(txt);
+    const hasStudentBadge = /\b(student|rudrani)\b/i.test(txt) && !/admin/i.test(txt);
+    if (hasStudentBadge && !hasAdminStudio) return false;
+    return hasAdminStudio || hasAdminText;
+  }
+
+  function enforceRoleLock() {
+    const admin = isAdminSession();
+    const studio = document.getElementById("mm-admin-ai-studio");
+    if (studio) {
+      studio.style.display = admin ? "block" : "none";
+      if (!admin) studio.remove();
+    }
+    if (!admin) {
+      const keyInput = document.getElementById("mm-ai-apikey");
+      if (keyInput) keyInput.remove();
+    }
+  }
+
+  async function askStudentAI(question) {
+    const key = (localStorage.getItem("mm_gemini_api_key") || "").trim();
+    if (!key) return null;
+
+    const prompt = [
+      "You are MockMantra Student Study Assistant for Indian competitive/engineering exams (DDCET, GUJCET, SSC, RRB, JEE, GATE) and core subjects.",
+      "Rules: Answer ONLY the student's study/exam question clearly and concisely with key steps or formula.",
+      "Never mention or expose admin controls, API keys, storage, or internal code.",
+      "Question: " + question
+    ].join("\n");
+
+    const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(key);
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.25, maxOutputTokens: 450 }
+      })
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const out = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    return out.replace(/```[\s\S]*?```/g, "").trim() || null;
+  }
+
+  function renderStudentAnswer(question, replyText) {
+    if (isAdminSession()) return;
+    const panel = document.getElementById("mm-bot-panel");
+    if (!panel || !replyText) return;
+
+    const bubbles = Array.from(panel.querySelectorAll("div, p")).filter(el => {
+      const t = (el.textContent || "").trim();
+      return t === question || t.startsWith("I can help with DDCET");
+    });
+
+    let bubble = panel.querySelector(".mm-ai-student-reply");
+    if (!bubble) {
+      bubble = document.createElement("div");
+      bubble.className = "mm-ai-student-reply";
+      bubble.style.cssText = "margin:8px 0;padding:10px 12px;border-radius:12px;background:#1e1b4b;color:#f8fafc;font-size:13px;line-height:1.45;border:1px solid #818cf8;white-space:pre-line;";
+    }
+    bubble.textContent = replyText;
+
+    if (bubbles.length > 0) {
+      bubbles[bubbles.length - 1].insertAdjacentElement("afterend", bubble);
+    }
+  }
+
+  function bindStudentSolver() {
+    enforceRoleLock();
+    const panel = document.getElementById("mm-bot-panel");
+    if (!panel || panel.dataset.mmStudentAiBound === "1") return;
+    const input = panel.querySelector("input, textarea");
+    const sendBtn = Array.from(panel.querySelectorAll("button")).find(b => /send/i.test((b.textContent || "").trim()));
+    if (!input || !sendBtn) return;
+
+    panel.dataset.mmStudentAiBound = "1";
+
+    async function onStudentAsk() {
+      enforceRoleLock();
+      if (isAdminSession()) return;
+      const q = (input.value || "").trim();
+      if (!q) return;
+      const aiAns = await askStudentAI(q);
+      if (aiAns) {
+        [200, 650, 1200].forEach(d => setTimeout(() => renderStudentAnswer(q, aiAns), d));
+      }
+    }
+
+    sendBtn.addEventListener("click", onStudentAsk, true);
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && !e.shiftKey) onStudentAsk();
+    }, true);
+  }
+
+  bindStudentSolver();
+  setInterval(bindStudentSolver, 900);
+})();
+</script>
+<!-- MM_ROLE_SAFE_AI_E -->
 </body>
 </html>
