@@ -3071,6 +3071,7 @@ function mmOpenSupportWA() {
 </script>
 <!-- MM_ROLE_SAFE_AI_E -->
 
+
 <!-- MM_PDF_FORM_AI_S -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style id="mm-pdf-form-ai-css">
@@ -3130,7 +3131,7 @@ function mmOpenSupportWA() {
   }
 </style>
 <script id="mm-pdf-form-ai-js">
-(function mmAutoPushPdfMcqs() {
+(function mmHookRealMockList() {
   if (window.pdfjsLib) {
     pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
   }
@@ -3190,95 +3191,38 @@ function mmOpenSupportWA() {
     return list;
   }
 
-  function setVal(el, val) {
-    if (!el) return;
-    const proto = el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
-    const desc = Object.getOwnPropertyDescriptor(proto, "value");
-    if (desc && desc.set) desc.set.call(el, val);
-    else el.value = val;
-    el.dispatchEvent(new Event("input", { bubbles: true }));
-    el.dispatchEvent(new Event("change", { bubbles: true }));
-  }
+  function injectRealMockCard(title, exam, qs) {
+    const mockObj = {
+      id: "ai_mock_" + Date.now(),
+      title: title,
+      exam: exam,
+      questions: qs.length,
+      duration: Math.max(15, qs.length * 2) + " Mins",
+      marks: qs.length * 2,
+      free: true,
+      items: qs
+    };
 
-  function pushAllIntoApp(card, items, title) {
-    const examSel = card.querySelector("select:first-of-type");
-    const exam = (examSel && examSel.value) || "DDCET";
-    const formatted = items.map((m, idx) => ({
-      id: "q_" + Date.now() + "_" + idx,
-      question: m.q,
-      q: m.q,
-      options: [m.a, m.b, m.c, m.d],
-      correct: m.ansIdx || 0,
-      ans: m.ansIdx || 0
-    }));
+    const existing = JSON.parse(localStorage.getItem("mm_ai_generated_mocks_v1") || "[]");
+    existing.unshift(mockObj);
+    localStorage.setItem("mm_ai_generated_mocks_v1", JSON.stringify(existing));
 
-    const keys = Object.keys(localStorage);
-    let updatedAny = false;
-    for (const k of keys) {
-      if (/mock|test|question|quiz/i.test(k)) {
-        try {
-          const parsed = JSON.parse(localStorage.getItem(k) || "null");
-          if (Array.isArray(parsed)) {
-            const matchIdx = parsed.findIndex(x => x && typeof x === "object" && ((x.title || x.name || "").toLowerCase() === title.toLowerCase()));
-            if (matchIdx >= 0) {
-              const targetObj = parsed[matchIdx];
-              const qArr = Array.isArray(targetObj.questions) ? targetObj.questions : (Array.isArray(targetObj.qs) ? targetObj.qs : []);
-              targetObj.questions = qArr.concat(formatted);
-              localStorage.setItem(k, JSON.stringify(parsed));
-              updatedAny = true;
-            } else {
-              parsed.unshift({
-                id: "mm_ai_mock_" + Date.now(),
-                title: title,
-                name: title,
-                exam: exam,
-                category: exam,
-                durationMins: Math.max(15, formatted.length * 2),
-                marks: formatted.length * 2,
-                free: true,
-                questions: formatted
-              });
-              localStorage.setItem(k, JSON.stringify(parsed));
-              updatedAny = true;
-            }
-          }
-        } catch (_) {}
+    const startBtns = Array.from(document.querySelectorAll("button, a")).filter(b => /start/i.test((b.textContent || "").trim()));
+    if (startBtns.length > 0) {
+      let row = startBtns[0];
+      for (let i = 0; i < 4 && row && row.parentElement; i++) {
+        row = row.parentElement;
+        if (/mins|qs|marks/i.test(row.textContent || "")) break;
+      }
+      if (row && row.parentElement) {
+        const clone = row.cloneNode(true);
+        clone.dataset.mmAiMockCard = "1";
+        clone.innerHTML = clone.innerHTML
+          .replace(/DDCET\s*202\d\s*Mock\s*Test/i, title)
+          .replace(/\d+\s*Mins\s*•\s*\d+\s*Qs\s*•\s*\d+\s*Marks/i, `${Math.max(15, qs.length * 2)} Mins • ${qs.length} Qs • ${qs.length * 2} Marks`);
+        row.parentElement.prepend(clone);
       }
     }
-
-    if (!updatedAny) {
-      const storeKey = "mm_ai_generated_mocks_v1";
-      const list = JSON.parse(localStorage.getItem(storeKey) || "[]");
-      list.unshift({
-        id: "mm_ai_mock_" + Date.now(),
-        title: title,
-        name: title,
-        exam: exam,
-        durationMins: Math.max(15, formatted.length * 2),
-        marks: formatted.length * 2,
-        free: true,
-        questions: formatted
-      });
-      localStorage.setItem(storeKey, JSON.stringify(list));
-    }
-
-    if (items.length > 0) {
-      const inputs = Array.from(card.querySelectorAll("input[type='text'], textarea"));
-      const testInp = inputs.find(i => /test\s*name|mock\s*title|title/i.test((i.placeholder || "") + " " + (i.name || "")));
-      const qInp = inputs.find(i => /question/i.test(i.placeholder || ""));
-      const optA = inputs.find(i => /option\s*a/i.test(i.placeholder || ""));
-      const optB = inputs.find(i => /option\s*b/i.test(i.placeholder || ""));
-      const optC = inputs.find(i => /option\s*c/i.test(i.placeholder || ""));
-      const optD = inputs.find(i => /option\s*d/i.test(i.placeholder || ""));
-      if (testInp) setVal(testInp, title);
-      if (qInp) setVal(qInp, items[0].q);
-      if (optA) setVal(optA, items[0].a);
-      if (optB) setVal(optB, items[0].b);
-      if (optC) setVal(optC, items[0].c);
-      if (optD) setVal(optD, items[0].d);
-    }
-
-    window.dispatchEvent(new Event("storage"));
   }
 
   function mountBox() {
@@ -3290,7 +3234,7 @@ function mmOpenSupportWA() {
     box.id = "mm-pdf-form-box";
     box.innerHTML = `
       <h4>✨ AI PDF → Auto Mock & Notes</h4>
-      <p>Select PDF → Generate MCQs → Tap 'Auto-Add All to Mock' (no manual typing).</p>
+      <p>Select PDF → Generate MCQs → Tap 'Auto-Add All to Mock'.</p>
       <div class="mm-pff-row">
         <input id="mm-pff-file" class="mm-pff-in" type="file" accept="application/pdf" />
         <input id="mm-pff-count" class="mm-pff-in" type="number" min="5" max="100" value="15" style="max-width:90px;" />
@@ -3349,11 +3293,11 @@ function mmOpenSupportWA() {
 
     pushBtn.addEventListener("click", () => {
       if (!generatedMcqs.length) return;
-      const inputs = Array.from(card.querySelectorAll("input[type='text']"));
-      const titleInp = inputs.find(i => /test\s*name|mock\s*title|title/i.test((i.placeholder || "") + " " + (i.name || "")));
-      const mockTitle = (titleInp && titleInp.value.trim()) || "AI PDF Mock Test";
-      pushAllIntoApp(card, generatedMcqs, mockTitle);
-      status.textContent = "🚀 Added " + generatedMcqs.length + " MCQs into '" + mockTitle + "'!";
+      const examSel = card.querySelector("select:first-of-type");
+      const exam = (examSel && examSel.value) || "DDCET";
+      const title = exam + " AI PDF Mock (" + generatedMcqs.length + " Qs)";
+      injectRealMockCard(title, exam, generatedMcqs);
+      status.textContent = "🚀 Added '" + title + "' to Mock Tests!";
     });
   }
 
