@@ -2344,9 +2344,33 @@ document.addEventListener("DOMContentLoaded", () => setTimeout(mmLoadToggles, 30
 </script>
 <!-- MM_T1_E -->
 
+
 <!-- MM_HUBFIX_S -->
 <script>
-function __mmSyncHubVisibility() {
+const MM_HUB_EXACT_LIST = [
+  "DDCET (GTU)",
+  "GUJCET Prep",
+  "SSC CGL & CHSL",
+  "RRB NTPC & Group D",
+  "JEE Main & Adv",
+  "GATE & Technical"
+];
+
+function __mmFindExactHubCard(titleEl) {
+  let cur = titleEl;
+  let steps = 0;
+  while (cur && cur !== document.body && steps < 6) {
+    const t = (cur.innerText || "");
+    if (/open\s*→/i.test(t) && t.length < 220 && !/all-india exam hubs/i.test(t)) {
+      return cur;
+    }
+    cur = cur.parentElement;
+    steps++;
+  }
+  return null;
+}
+
+function __mmSyncHubsExact() {
   const isOwner = typeof isOwnerUser === "function" && isOwnerUser();
   let offHubs = {};
   try {
@@ -2355,33 +2379,36 @@ function __mmSyncHubVisibility() {
   if (window.MM_DISABLED_HUBS && typeof window.MM_DISABLED_HUBS === "object") {
     offHubs = Object.assign({}, offHubs, window.MM_DISABLED_HUBS);
   }
-
-  const allHubs = ["ddcet (gtu)", "gujcet prep", "ssc cgl & chsl", "rrb ntpc & group d", "jee main & adv", "gate & technical"];
   const offSet = new Set(
     Object.entries(offHubs)
       .filter(([, v]) => v === true)
       .map(([k]) => String(k).toLowerCase().trim())
   );
 
-  document.querySelectorAll("div,section,article,li").forEach(card => {
-    if (card.closest("#mm-admin-ov")) return;
-    const txt = (card.innerText || "").toLowerCase();
-    if (txt.length > 10 && txt.length < 240 && /open\s*→/i.test(txt)) {
-      const matchedHub = allHubs.find(hb => txt.includes(hb));
-      if (matchedHub) {
-        const shouldHide = !isOwner && offSet.has(matchedHub);
-        if (shouldHide) {
-          card.style.setProperty("display", "none", "important");
-        } else if (card.style.display === "none") {
-          card.style.removeProperty("display");
-        }
-      }
+  const allTextEls = Array.from(document.querySelectorAll("div,h2,h3,h4,p,span,b,strong"));
+  for (const hubTitle of MM_HUB_EXACT_LIST) {
+    const targetLower = hubTitle.toLowerCase().trim();
+    const titleEl = allTextEls.find(el => {
+      if (el.closest("#mm-admin-ov")) return false;
+      return (el.textContent || "").trim().toLowerCase() === targetLower;
+    });
+    if (!titleEl) continue;
+    const card = __mmFindExactHubCard(titleEl);
+    if (!card) continue;
+
+    const shouldHide = !isOwner && offSet.has(targetLower);
+    if (shouldHide) {
+      card.style.setProperty("display", "none", "important");
+    } else {
+      card.style.removeProperty("display");
+      card.style.setProperty("visibility", "visible", "important");
+      card.style.setProperty("opacity", "1", "important");
     }
-  });
+  }
 }
 
-setInterval(__mmSyncHubVisibility, 350);
-document.addEventListener("DOMContentLoaded", __mmSyncHubVisibility);
+setInterval(__mmSyncHubsExact, 300);
+document.addEventListener("DOMContentLoaded", __mmSyncHubsExact);
 </script>
 <!-- MM_HUBFIX_E -->
 </body>
