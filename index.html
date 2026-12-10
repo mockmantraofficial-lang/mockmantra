@@ -399,10 +399,10 @@
       <div id="planCards" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
       <div class="upi-box" id="upiPaySection">
         <div style="font-size:11px;color:var(--muted);font-weight:700;" id="selectedPlanLabel">SELECTED: EXAM SEASON PASS — ₹399 (TILL EXAM & ACPC)</div>
-        <div style="font-size:15px;font-weight:900;margin:5px 0;color:var(--primary);" id="upiIdText">Aryan.parmar3@ibl</div>
+        <div style="font-size:15px;font-weight:900;margin:5px 0;color:var(--primary);" id="upiIdText">Mock.mantra1476@axl</div>
         <div style="display:flex;gap:8px;justify-content:center;margin-top:8px;">
           <button class="foot-btn" style="font-size:12px;padding:7px 12px;" onclick="copyUPI()">📋 Copy UPI</button>
-          <a id="upiDeepLink" href="upi://pay?pa=Aryan.parmar3@ibl&pn=MockMantra&am=399.00&cu=INR&tn=ExamSeasonPass" class="foot-btn primary" style="text-decoration:none;font-size:12px;padding:7px 14px;">⚡ Pay ₹399 Now</a>
+          <a id="upiDeepLink" href="upi://pay?pa=Mock.mantra1476@axl&pn=MockMantra&am=399.00&cu=INR&tn=ExamSeasonPass" class="foot-btn primary" style="text-decoration:none;font-size:12px;padding:7px 14px;">⚡ Pay ₹399 Now</a>
         </div>
       </div>
       <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px;margin-top:8px;">
@@ -618,7 +618,7 @@
 
         <div class="sec-head">
           <h2>${state.category === "All" ? "Available Mock Tests" : state.category + " Mock Tests"}</h2>
-          <span class="sec-sub">${filteredTests.length} Tests • First 5 Free</span>
+          <span class="sec-sub">${filteredTests.length} Tests • First 2 Free</span>
         </div>
 
         <div class="list-stack">
@@ -661,7 +661,7 @@
     function startTest(testId) {
       const allTests = getAllTests();
       const idx = allTests.findIndex(t => t.id === testId);
-      if (idx >= 5 && !state.isPro) {
+      if (idx >= 2 && !state.isPro) {
         openProModal();
         return;
       }
@@ -973,7 +973,7 @@
         document.getElementById("authLoggedInView").style.display = "block";
         document.getElementById("profNameDisp").textContent = u.name;
         document.getElementById("profMetaDisp").textContent = ` +91 ${u.mob} • Target: ${u.target}`;
-        document.getElementById("profPlanDisp").textContent = "Plan: " + (u.isPro ? "Active - " + (u.plan || "Pro") : "Free (First 5 Mocks)");
+        document.getElementById("profPlanDisp").textContent = "Plan: " + (u.isPro ? "Active - " + (u.plan || "Pro") : "Free (First 2 Mocks)");
         const scList = document.getElementById("scoreHistoryList");
         scList.innerHTML = (u.scores && u.scores.length) ? u.scores.map(x => `<div style="padding:7px 9px;border-radius:8px;background:var(--bg);border:1px solid var(--border);display:flex;justify-content:space-between;"><span>${x.title}</span><strong>${x.score}</strong></div>`).join("") : `<div style="color:var(--muted);">No tests submitted yet.</div>`;
       } else {
@@ -1033,7 +1033,7 @@
         document.getElementById("selectedPlanLabel").textContent = `SELECTED: ${selectedPlan.name.toUpperCase()} — ₹${selectedPlan.price} (${selectedPlan.validity.toUpperCase()})`;
         const link = document.getElementById("upiDeepLink");
         link.textContent = `⚡ Pay ₹${selectedPlan.price} Now`;
-        link.href = `upi://pay?pa=Aryan.parmar3@ibl&pn=MockMantra&am=${selectedPlan.price}.00&cu=INR&tn=${encodeURIComponent(selectedPlan.name)}`;
+        link.href = `upi://pay?pa=Mock.mantra1476@axl&pn=MockMantra&am=${selectedPlan.price}.00&cu=INR&tn=${encodeURIComponent(selectedPlan.name)}`;
       }
     }
 
@@ -1130,7 +1130,7 @@ async function openProProf(){
   <button onclick="document.getElementById('mm-ov').style.display='none'" style="border:none;background:#f1f5f9;width:30px;height:30px;border-radius:50%;cursor:pointer;flex-shrink:0">✕</button>
  </div>
  <div onclick="document.getElementById('mm-ov').style.display='none';Array.from(document.querySelectorAll('button')).find(x=>/Buy Pro/i.test(x.textContent))?.click()" style="display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1.5px solid #fcd34d;border-radius:15px;padding:11px 13px;margin-bottom:11px;cursor:pointer">
-  <div style="display:flex;align-items:center;gap:10px;text-align:left"><div style="width:34px;height:34px;border-radius:10px;background:#f59e0b;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px">👑</div><div><div style="font-size:14px;font-weight:800;color:#78350f">Upgrade to Pro Pass</div><div style="font-size:11px;color:#92400e">First 5 Mocks Free • Unlock All Exams</div></div></div>
+  <div style="display:flex;align-items:center;gap:10px;text-align:left"><div style="width:34px;height:34px;border-radius:10px;background:#f59e0b;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px">👑</div><div><div style="font-size:14px;font-weight:800;color:#78350f">Upgrade to Pro Pass</div><div style="font-size:11px;color:#92400e">First 2 Mocks Free • Unlock All Exams</div></div></div>
   <span style="background:#fef08a;color:#854d0e;font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px">PRO ›</span>
  </div>
  <div style="padding:13px;border-radius:15px;background:#f8fafc;border:1.5px solid #e2e8f0;margin-bottom:11px;text-align:left">
@@ -1171,5 +1171,131 @@ mmAuth.onAuthStateChanged(async u=>{if(u)await syncG(u);updBtn(u)});
 document.addEventListener("DOMContentLoaded",()=>{if(localStorage.getItem("mm_retro")==="1")document.body.classList.add("mm-retro");updBtn(mmAuth.currentUser);setInterval(()=>updBtn(mmAuth.currentUser),700);if(new URLSearchParams(location.search).get("admin")==="aryan")setTimeout(renderAdmin,800)});
 </script>
 <!-- MM_GAUTH_END -->
+<!-- MM_LB_S -->
+<style>
+#mm-lo,#mm-so{position:fixed;inset:0;z-index:99998;background:rgba(15,23,42,.7);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:12px}
+.mm-b{width:100%;max-width:440px;max-height:90vh;overflow-y:auto;background:#fff;color:#0f172a;border-radius:22px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.35);font-family:system-ui,sans-serif;text-align:left}
+.mm-pl{padding:6px 12px;border-radius:99px;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.mm-pl.act{background:#4f46e5;color:#fff;border-color:#4f46e5}
+</style>
+<div id="mm-lo" onclick="if(event.target===this)this.style.display='none'"><div class="mm-b" id="mm-lc"></div></div>
+<div id="mm-so" onclick="if(event.target===this)this.style.display='none'"><div class="mm-b" id="mm-sc"></div></div>
+<script>
+const EXS=["DDCET","GUJCET","SSC","RRB","JEE","GATE"];
+const normEx=r=>{const s=String(r||"").toUpperCase();for(const e of EXS)if(s.includes(e))return e;return"DDCET"};
+const curQ=()=>{try{if(typeof state!=="undefined"&&state.test?.questions)return{q:state.test.questions[state.idx||0],i:state.idx||0,t:state.test}}catch(e){}return null};
+const getSQ=()=>{const u=JSON.parse(localStorage.getItem("mm_google_user")||"null");return JSON.parse(localStorage.getItem(u?"mm_sq_"+u.uid:"mm_sq_g")||"[]")};
+async function setSQ(l){const u=JSON.parse(localStorage.getItem("mm_google_user")||"null");localStorage.setItem(u?"mm_sq_"+u.uid:"mm_sq_g",JSON.stringify(l));if(u&&typeof fbPut==="function")await fbPut("g_saved_q/"+u.uid,l)}
+async function togSaveQ(){
+ const c=curQ();if(!c?.q)return;const q=c.q,qt=q.q||q.question||q.text||"",id=(c.t.id||c.t.title||"T")+"_"+c.i+"_"+qt.slice(0,22);
+ let l=getSQ();const x=l.findIndex(v=>v.id===id);
+ if(x>=0)l.splice(x,1);else{const op=q.options||q.opts||[],ai=typeof q.ans==="number"?q.ans:(q.answer||0);l.unshift({id,exam:normEx(c.t.category||c.t.cat||c.t.title),title:c.t.title||"Mock",q:qt,opts:op,ai,sol:q.sol||q.solution||q.exp||("Correct: "+(op[ai]||"Opt "+(ai+1)))})}
+ await setSQ(l);injSaveBtn();
+}
+function injSaveBtn(){
+ const c=curQ(),qb=document.getElementById("qText")||document.querySelector(".q-text,#questionText");if(!c?.q||!qb)return;
+ const qt=c.q.q||c.q.question||c.q.text||"",id=(c.t.id||c.t.title||"T")+"_"+c.i+"_"+qt.slice(0,22),sv=getSQ().some(v=>v.id===id);
+ let b=document.getElementById("mm-sqb");if(!b){b=document.createElement("button");b.id="mm-sqb";b.type="button";b.style.cssText="display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:99px;font-size:12px;font-weight:700;cursor:pointer;margin-bottom:8px;border:1.5px solid #cbd5e1";b.onclick=togSaveQ;qb.parentElement.insertBefore(b,qb)}
+ b.style.background=sv?"#fef3c7":"#f8fafc";b.style.color=sv?"#b45309":"#334155";b.style.borderColor=sv?"#f59e0b":"#cbd5e1";b.innerHTML=sv?"🔖 Saved":"📑 Save Question";
+}
+async function openSQ(){
+ document.getElementById("mm-so").style.display="flex";const cd=document.getElementById("mm-sc"),u=JSON.parse(localStorage.getItem("mm_google_user")||"null");
+ if(u&&typeof fbGet==="function"){const r=await fbGet("g_saved_q/"+u.uid);if(Array.isArray(r))localStorage.setItem("mm_sq_"+u.uid,JSON.stringify(r))}
+ const l=getSQ();
+ cd.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:17px">🔖 Saved Questions (${l.length})</b><button onclick="document.getElementById('mm-so').style.display='none'" style="border:none;background:#f1f5f9;width:30px;height:30px;border-radius:50%;cursor:pointer">✕</button></div>`+(l.length?l.map((v,i)=>`<div style="padding:11px;border-radius:13px;background:#f8fafc;border:1px solid #e2e8f0;margin-bottom:9px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="background:#eef2ff;color:#4f46e5;font-size:10px;font-weight:800;padding:2px 8px;border-radius:99px">${v.exam} • ${v.title}</span><button onclick="delSQ(${i})" style="border:none;background:none;color:#dc2626;font-size:11px;font-weight:700;cursor:pointer">🗑️ Remove</button></div><div style="font-size:13px;font-weight:700;margin-bottom:5px">Q${i+1}. ${v.q}</div><div style="font-size:12px;color:#15803d;font-weight:700;background:#dcfce7;padding:4px 8px;border-radius:7px;margin-bottom:4px">✅ ${v.opts[v.ai]||"Opt "+(v.ai+1)}</div><div style="font-size:11px;color:#475569">💡 ${v.sol}</div></div>`).join(""):`<div style="padding:20px;text-align:center;color:#64748b;font-size:13px">Haju koi question save nathi karyo. Test vakhte <b>📑 Save Question</b> dabavo!</div>`);
+}
+async function delSQ(i){const l=getSQ();l.splice(i,1);await setSQ(l);openSQ()}
+async function openLB(cat){
+ document.getElementById("mm-lo").style.display="flex";const cd=document.getElementById("mm-lc"),u=JSON.parse(localStorage.getItem("mm_google_user")||"null");
+ const ap=document.querySelector(".cat-pill.active,[data-cat].active"),dc=cat||(u?.target&&u.target!=="All Exams"?normEx(u.target):(ap?normEx(ap.textContent):"DDCET"));
+ cd.innerHTML=`<div style="padding:20px;text-align:center;color:#64748b">⏳ Loading ${dc} Leaderboard...</div>`;
+ const raw=(typeof fbGet==="function")?await fbGet("leaderboard/"+dc):null,ent=raw?Object.values(raw):[];
+ ent.sort((a,b)=>(b.score-a.score)||(b.accuracy-a.accuracy));const rk=u?ent.findIndex(e=>e.uid===u.uid):-1;
+ cd.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div><b style="font-size:17px">🏆 Live Exam Leaderboard</b><div style="font-size:11px;color:#64748b">Separate All-India Ranking • ${dc}</div></div><button onclick="document.getElementById('mm-lo').style.display='none'" style="border:none;background:#f1f5f9;width:30px;height:30px;border-radius:50%;cursor:pointer">✕</button></div>
+ <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:9px">${EXS.map(e=>`<button class="mm-pl ${e===dc?'act':''}" onclick="openLB('${e}')">${e}</button>`).join("")}</div>
+ ${rk>=0?`<div style="background:#eef2ff;border:1.5px solid #818cf8;border-radius:12px;padding:9px 12px;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center"><b style="font-size:13px;color:#1e1b4b">🎯 Your ${dc} Rank</b><span style="background:#4f46e5;color:#fff;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:800">#${rk+1} / ${ent.length}</span></div>`:""}
+ `+(ent.length?ent.map((e,i)=>{const m=i===0?"🥇":i===1?"🥈":i===2?"🥉":"#"+(i+1),me=u&&e.uid===u.uid;return`<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 11px;border-radius:13px;background:${me?'#f0fdf4':'#f8fafc'};border:1.5px solid ${me?'#22c55e':'#e2e8f0'};margin-bottom:7px"><div style="display:flex;align-items:center;gap:9px;overflow:hidden"><b style="width:26px;text-align:center">${m}</b><img src="${e.photo||'https://ui-avatars.com/api/?name='+encodeURIComponent(e.name||'S')}" style="width:34px;height:34px;border-radius:50%;object-fit:cover"><div style="overflow:hidden"><div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e.name} ${me?'(You)':''}</div><div style="font-size:11px;color:#64748b">${e.testTitle||dc} • Acc: <b>${e.accuracy}%</b></div></div></div><div style="text-align:right"><b style="color:#4f46e5;font-size:14px">${e.score}</b><div style="font-size:10px;color:#64748b">/${e.totalMarks}</div></div></div>`}).join(""):`<div style="padding:20px;text-align:center;background:#f8fafc;border-radius:13px;color:#64748b;font-size:13px">Haju <b>${dc}</b> no koi test submit nathi thayo. Test aapi ne <b>Rank #1</b> bano!</div>`);
+}
+if(typeof renderQuestion==="function"){const _rq=renderQuestion;renderQuestion=function(){const r=_rq.apply(this,arguments);setTimeout(injSaveBtn,30);return r}}
+if(typeof submitTest==="function"){
+ const _st=submitTest;
+ submitTest=async function(){
+  let sp=null;
+  try{if(typeof state!=="undefined"&&state.test?.questions){
+   const qs=state.test.questions,an=state.answers||{};let rt=0,wr=0,sk=0,wl=[];
+   qs.forEach((q,i)=>{const pk=an[i],cr=typeof q.ans==="number"?q.ans:(q.answer||0),op=q.options||q.opts||[];if(pk==null||pk===-1)sk++;else if(pk===cr)rt++;else{wr++;wl.push({n:i+1,q:q.q||q.question||q.text||"",ya:op[pk]||"Opt "+(pk+1),ca:op[cr]||"Opt "+(cr+1),sol:q.sol||q.solution||q.exp||("Correct: "+(op[cr]||"Opt "+(cr+1)))})}});
+   const at=rt+wr,ac=at?Math.round(rt/at*100):0,sc=Number((rt*2-wr*.5).toFixed(2)),tm=qs.length*2,ex=normEx(state.test.category||state.test.cat||state.test.title);
+   sp={rt,wr,sk,at,tq:qs.length,ac,sc,tm,ex,tt:state.test.title||ex,wl};
+  }}catch(e){}
+  const res=_st.apply(this,arguments);
+  if(sp){
+   const u=JSON.parse(localStorage.getItem("mm_google_user")||"null");let rTx="Sign in with Google for Live Rank";
+   if(u&&typeof fbGet==="function"&&typeof fbPut==="function"){
+    const pv=await fbGet("leaderboard/"+sp.ex+"/"+u.uid);
+    if(!pv||sp.sc>=pv.score)await fbPut("leaderboard/"+sp.ex+"/"+u.uid,{uid:u.uid,name:u.name,photo:u.photo||"",exam:sp.ex,testTitle:sp.tt,score:sp.sc,totalMarks:sp.tm,accuracy:sp.ac,updatedAt:Date.now()});
+    const al=await fbGet("leaderboard/"+sp.ex);if(al){const sr=Object.values(al).sort((a,b)=>(b.score-a.score)||(b.accuracy-a.accuracy)),rk=sr.findIndex(x=>x.uid===u.uid)+1;if(rk>0)rTx=`#${rk} out of ${sr.length} in ${sp.ex}`}
+   }
+   const sk=u?"mm_scores_G_"+u.uid:"mm_scores",sa=JSON.parse(localStorage.getItem(sk)||"[]");sa.unshift({title:sp.tt,score:sp.sc,total:sp.tm,accuracy:sp.ac});localStorage.setItem(sk,JSON.stringify(sa.slice(0,30)));
+   setTimeout(()=>{
+    const sm=document.getElementById("scoreModal")||document.getElementById("scoreBig")?.closest("[style*='border-radius']")||document.getElementById("scoreBig")?.parentElement;if(!sm)return;
+    let bx=document.getElementById("mm-dres");if(!bx){bx=document.createElement("div");bx.id="mm-dres";sm.appendChild(bx)}
+    bx.innerHTML=`<div style="margin-top:12px;padding:12px;border-radius:15px;background:#f8fafc;border:1.5px solid #cbd5e1;text-align:left;color:#0f172a">
+     <div style="display:flex;justify-content:space-between;align-items:center;background:#eef2ff;padding:8px 11px;border-radius:11px;margin-bottom:9px"><b style="font-size:12px;color:#1e1b4b">🏆 ${sp.ex} Live Rank</b><span style="background:#4f46e5;color:#fff;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:800">${rTx}</span></div>
+     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;text-align:center;margin-bottom:9px">
+      <div style="background:#fff;padding:6px 3px;border-radius:9px;border:1px solid #e2e8f0"><b style="color:#4f46e5;font-size:13px">${sp.at}/${sp.tq}</b><div style="font-size:10px;color:#64748b">Attempted</div></div>
+      <div style="background:#fff;padding:6px 3px;border-radius:9px;border:1px solid #e2e8f0"><b style="color:#16a34a;font-size:13px">${sp.rt}</b><div style="font-size:10px;color:#64748b">Right</div></div>
+      <div style="background:#fff;padding:6px 3px;border-radius:9px;border:1px solid #e2e8f0"><b style="color:#dc2626;font-size:13px">${sp.wr}</b><div style="font-size:10px;color:#64748b">Wrong</div></div>
+      <div style="background:#fff;padding:6px 3px;border-radius:9px;border:1px solid #e2e8f0"><b style="color:#d97706;font-size:13px">${sp.sk}</b><div style="font-size:10px;color:#64748b">Skipped</div></div>
+     </div>
+     <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;padding:6px 9px;background:#fff;border-radius:9px;border:1px solid #e2e8f0;margin-bottom:9px"><span>🎯 Accuracy: <b style="color:#16a34a">${sp.ac}%</b></span><button type="button" onclick="openLB('${sp.ex}')" style="background:#4f46e5;color:#fff;border:none;border-radius:7px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer">🏆 ${sp.ex} Rank</button></div>
+     ${sp.wl.length?`<div style="font-size:12px;font-weight:800;color:#dc2626;margin-bottom:5px">❌ Wrong Questions & Solutions (${sp.wl.length}):</div><div style="max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:7px">${sp.wl.map(w=>`<div style="background:#fff;border:1px solid #fecaca;border-radius:10px;padding:8px;font-size:12px"><div style="font-weight:700;margin-bottom:3px">Q${w.n}. ${w.q}</div><div style="color:#dc2626;font-size:11px">✖ Your: <b>${w.ya}</b></div><div style="color:#16a34a;font-size:11px">✔ Correct: <b>${w.ca}</b></div><div style="color:#475569;font-size:11px;margin-top:3px;background:#f8fafc;padding:4px;border-radius:5px">💡 ${w.sol}</div></div>`).join("")}</div>`:`<div style="font-size:12px;font-weight:700;color:#16a34a;text-align:center">🎉 100% Accuracy! Ek pan question khoto nathi!</div>`}
+    </div>`;
+   },250);
+  }
+  return res;
+ };
+}
+const MM_UPI="Mock.mantra1476@axl",MM_PLANS=[
+ {id:"p25",name:"Trial Pack",badge:"STARTER",price:25,val:"15 Days",desc:"✓ 5 Full Mock Tests • 15 Days Validity"},
+ {id:"p99",name:"Starter Pack",badge:"POPULAR",price:99,val:"30 Days",desc:"✓ 25 Mock Tests + Live Exam Rank"},
+ {id:"p199",name:"Pro Pack",badge:"PRO",price:199,val:"30 Days",desc:"✓ 40+ Mock Tests • All Categories"},
+ {id:"p399",name:"Exam Season Pass",badge:"BEST VALUE",price:399,val:"Till Exam",desc:"✓ 50+ Mock Tests + PYQ + Short Notes"}
+];let mmSel=MM_PLANS[3];
+function copyNewUPI(){navigator.clipboard.writeText(MM_UPI).then(()=>alert("✅ Copied: "+MM_UPI)).catch(()=>prompt("Copy UPI:",MM_UPI))}
+async function actDirect(id){
+ const p=MM_PLANS.find(x=>x.id===id)||mmSel;
+ location.href=`upi://pay?pa=${encodeURIComponent(MM_UPI)}&pn=MockMantra&am=${p.price}&cu=INR&tn=${encodeURIComponent("MockMantra "+p.name)}`;
+ setTimeout(async()=>{
+  const m=localStorage.getItem("mm_active_mob"),gu=JSON.parse(localStorage.getItem("mm_google_user")||"null");
+  if(typeof getUsersDB==="function"&&m){const db=getUsersDB();if(db[m]){db[m].isPro=true;db[m].planName=p.name;saveUsersDB(db)}}
+  if(gu&&typeof fbPut==="function"){gu.freeMockClaimed=true;gu.activePlan=p.name+" (₹"+p.price+")";localStorage.setItem("mm_google_user",JSON.stringify(gu));await fbPut("g_users/"+gu.uid,gu)}
+  if(typeof updateProUI==="function")updateProUI();
+  alert(`🎉 ${p.name} (₹${p.price}) Active thai gayo chhe!`);
+  if(typeof closeModals==="function")closeModals();
+ },1500);
+}
+function drawPay(){
+ const inp=Array.from(document.querySelectorAll("input")).find(i=>/UTR|Secret Key/i.test(i.placeholder||""));
+ const box=inp?(inp.closest("[style*='border-radius']")?.parentElement||inp.parentElement.parentElement):null;
+ if(!box||document.getElementById("mm-cp"))return;
+ Array.from(box.children).forEach(ch=>{if(/Trial Pack|Monthly|Exam Season|STEP 1|STEP 2|Aryan\.parmar3|Mock\.mantra/i.test(ch.textContent))ch.style.display="none"});
+ const w=document.createElement("div");w.id="mm-cp";w.style.cssText="text-align:left;font-family:system-ui,sans-serif";box.appendChild(w);
+ window._dP=()=>{w.innerHTML=`<div style="background:#f0fdf4;border:1px solid #86efac;border-radius:11px;padding:8px 11px;margin-bottom:9px;font-size:12px;color:#166534;font-weight:700">🎁 Free Plan: First 2 Mock Tests Free</div>`+
+  MM_PLANS.map(p=>{const s=p.id===mmSel.id;return`<div onclick="mmSel=MM_PLANS.find(x=>x.id==='${p.id}');window._dP()" style="padding:11px 13px;border-radius:14px;margin-bottom:8px;cursor:pointer;background:${s?'#eef2ff':'#f8fafc'};border:${s?'2px solid #4f46e5':'1px solid #e2e8f0'}"><div style="display:flex;justify-content:space-between;align-items:center"><div><b style="font-size:14px">${p.name}</b> <span style="background:#fef3c7;color:#b45309;font-size:10px;font-weight:800;padding:2px 6px;border-radius:99px">${p.badge}</span></div><div style="text-align:right"><b style="color:#4f46e5;font-size:16px">₹${p.price}</b><div style="font-size:10px;color:#64748b">${p.val}</div></div></div><div style="font-size:12px;color:#475569;margin-top:3px">${p.desc}</div></div>`}).join("")+
+  `<div style="border:1.5px dashed #818cf8;background:#f8fafc;border-radius:14px;padding:12px;text-align:center;margin-top:8px"><div style="font-size:11px;font-weight:800;color:#475569">SELECTED: ${mmSel.name.toUpperCase()} — ₹${mmSel.price} (${mmSel.val.toUpperCase()})</div><div style="font-size:16px;font-weight:900;color:#4f46e5;margin:4px 0 9px">${MM_UPI}</div><div style="display:flex;gap:8px"><button type="button" onclick="copyNewUPI()" style="flex:1;padding:9px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:13px;font-weight:700;cursor:pointer">📋 Copy UPI</button><button type="button" onclick="actDirect('${mmSel.id}')" style="flex:1.4;padding:9px;border-radius:10px;border:none;background:#4f46e5;color:#fff;font-size:13px;font-weight:800;cursor:pointer">⚡ Pay ₹${mmSel.price} & Activate</button></div><div style="font-size:10px;color:#64748b;margin-top:6px">Instant Auto-Activation • No UTR Required</div></div>`};
+ window._dP();
+}
+document.addEventListener("DOMContentLoaded",()=>{setInterval(()=>{
+ drawPay();
+ const me=Array.from(document.querySelectorAll("button")).find(b=>/My Exam/i.test(b.textContent));
+ if(me&&!document.getElementById("mm-nlb")){const lb=me.cloneNode(true);lb.id="mm-nlb";lb.innerHTML="🏆 Leaderboard";lb.onclick=()=>openLB();me.parentElement.appendChild(lb)}
+ const sh=Array.from(document.querySelectorAll("#mm-cd .mm-r")).find(r=>/Score History/i.test(r.textContent));
+ if(sh&&!document.getElementById("mm-psq")){
+  const r1=document.createElement("div");r1.id="mm-psq";r1.className="mm-r";r1.innerHTML=`<span>🔖 Saved Questions (${getSQ().length})</span><span>›</span>`;r1.onclick=openSQ;sh.parentElement.insertBefore(r1,sh);
+  const r2=document.createElement("div");r2.className="mm-r";r2.innerHTML=`<span>🏆 Exam-Wise Live Leaderboard</span><span>›</span>`;r2.onclick=()=>openLB();sh.parentElement.insertBefore(r2,sh);
+ }
+},500)});
+</script>
+<!-- MM_LB_E -->
 </body>
 </html>
