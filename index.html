@@ -1267,8 +1267,8 @@ async function actDirect(id){
  location.href=`upi://pay?pa=${encodeURIComponent(MM_UPI)}&pn=MockMantra&am=${p.price}&cu=INR&tn=${encodeURIComponent("MockMantra "+p.name)}`;
  setTimeout(async()=>{
   const m=localStorage.getItem("mm_active_mob"),gu=JSON.parse(localStorage.getItem("mm_google_user")||"null");
-  if(typeof getUsersDB==="function"&&m){const db=getUsersDB();if(db[m]){db[m].isPro=true;db[m].planName=p.name;saveUsersDB(db)}}
-  if(gu&&typeof fbPut==="function"){gu.freeMockClaimed=true;gu.activePlan=p.name+" (₹"+p.price+")";localStorage.setItem("mm_google_user",JSON.stringify(gu));await fbPut("g_users/"+gu.uid,gu)}
+  if(typeof getUsersDB==="function"&&m){const db=getUsersDB();if(db[m]){db[m].isPro=true;db[m].planName=p.name;db[m].planId=p.id;if(p.id==="p399")db[m].isSeasonPass=true;saveUsersDB(db)}}
+  if(gu&&typeof fbPut==="function"){gu.freeMockClaimed=true;gu.activePlan=p.name+" (₹"+p.price+")";gu.planId=p.id;if(p.id==="p399")gu.isSeasonPass=true;localStorage.setItem("mm_google_user",JSON.stringify(gu));await fbPut("g_users/"+gu.uid,gu)}
   if(typeof updateProUI==="function")updateProUI();
   alert(`🎉 ${p.name} (₹${p.price}) has been activated!`);
   if(typeof closeModals==="function")closeModals();
@@ -1323,5 +1323,169 @@ document.addEventListener("DOMContentLoaded",()=>{setInterval(()=>{
 },500)});
 </script>
 <!-- MM_LB_E -->
+<!-- MM_PYQ_S -->
+<style>
+#mm-pq-ov,#mm-rd-ov{position:fixed;inset:0;z-index:99998;background:rgba(15,23,42,.72);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:12px}
+.mm-pq-b{width:100%;max-width:440px;max-height:90vh;overflow-y:auto;background:#fff;color:#0f172a;border-radius:22px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.35);font-family:system-ui,sans-serif;text-align:left}
+</style>
+<div id="mm-pq-ov" onclick="if(event.target===this)this.style.display='none'"><div class="mm-pq-b" id="mm-pq-cd"></div></div>
+<div id="mm-rd-ov" onclick="if(event.target===this)this.style.display='none'"><div class="mm-pq-b" id="mm-rd-cd"></div></div>
+
+<script>
+const MM_PYQ_DATA = {
+  DDCET: [
+    { id:"dd_p1", type:"PYQ", title:"DDCET 2025 Official Question Paper + Key", sub:"200 Marks • Physics, Chemistry, Maths & English", body:"1. Dimensional formula of Planck's constant (h): [M1 L2 T-1]\n2. Unit of Magnetic Flux: Weber (Wb)\n3. If sin θ + cos θ = √2, then θ = 45°\n4. pH of pure water at 25°C = 7.0\n5. Ohm's Law: V = I × R (at constant temperature)\n6. Derivative of log(sin x) = cot x\n7. SI unit of Luminous Intensity: Candela (cd)\n8. Full solved 100-question set included in Season Pass." },
+    { id:"dd_n1", type:"NOTES", title:"DDCET Engineering Maths & Physics Formula Sheet", sub:"Quick Revision Short Notes • All Chapters", body:"• Matrices: |A⁻¹| = 1 / |A| (when |A| ≠ 0)\n• Integration: ∫ eˣ [f(x) + f'(x)] dx = eˣ f(x) + C\n• Kinematics: v² - u² = 2as | s = ut + ½at²\n• Electrostatics: F = k·q₁q₂ / r² (k = 9×10⁹ N·m²/C²)\n• Optics: 1/f = 1/v - 1/u (Lens Formula)\n• Thermodynamics: ΔQ = ΔU + ΔW (First Law)" },
+    { id:"dd_p2", type:"PYQ", title:"DDCET 2024 Shift-1 & Shift-2 Solved Paper", sub:"GTU Diploma to Degree • Complete Answer Key", body:"• Section A: Basic Science & Engineering (50 Qs)\n• Section B: Aptitude, English & Soft Skills (50 Qs)\n• Marking Scheme: +2 for Right, -0.5 for Wrong\n• Key Repeated Topics: Vectors, Trigonometry, Semi-conductors, Corrosion & Polymers." }
+  ],
+  GUJCET: [
+    { id:"gj_p1", type:"PYQ", title:"GUJCET 2025 Physics, Chemistry & Maths Paper", sub:"GSEB Board • Complete Solutions & Key", body:"• Physics (40 Qs): Current Electricity, Ray Optics, Dual Nature, Nuclei\n• Chemistry (40 Qs): Electrochemistry, Chemical Kinetics, Aldehydes & Ketones\n• Maths (40 Qs): Determinants, Continuity, Definite Integrals, Vector Algebra" },
+    { id:"gj_n1", type:"NOTES", title:"GUJCET Organic Chemistry Named Reactions Notes", sub:"1-Page High-Yield Revision Sheet", body:"• Aldol Condensation: Dilute NaOH + α-H aldehyde/ketone\n• Cannizzaro Reaction: Conc. NaOH + aldehyde without α-H\n• Reimer-Tiemann: Phenol + CHCl₃ + NaOH → Salicylaldehyde\n• Hoffmann Bromamide: Amide + Br₂ + 4NaOH → Primary Amine (1 C less)" }
+  ],
+  SSC: [
+    { id:"ss_p1", type:"PYQ", title:"SSC CGL & CHSL Tier-1 Previous Year Compendium", sub:"Quant, Reasoning, GK & English Solved Sets", body:"• Algebra: If x + 1/x = k, then x² + 1/x² = k² - 2 & x³ + 1/x³ = k³ - 3k\n• Trigonometry: sin²θ + cos²θ = 1 | sec²θ - tan²θ = 1\n• Polity Articles: Art 14 (Equality), Art 21 (Life), Art 32 (Constitutional Remedies)" },
+    { id:"ss_n1", type:"NOTES", title:"SSC Quantitative Aptitude Short Tricks Notes", sub:"Percentage, Profit-Loss, SI/CI & Time-Work", body:"• Successive % Change = a + b + (ab/100)\n• Difference between CI & SI for 2 yrs = P(R/100)²\n• Boats & Streams: Downstream = u + v, Upstream = u - v" }
+  ],
+  RRB: [
+    { id:"rb_p1", type:"PYQ", title:"RRB NTPC & Group D CBT-1 Solved Papers", sub:"General Science, Maths & Static GK", body:"• Vitamin C Chemical Name: Ascorbic Acid\n• Powerhouse of Cell: Mitochondria\n• Newton's 2nd Law: F = m × a\n• SI Unit of Frequency: Hertz (Hz)" },
+    { id:"rb_n1", type:"NOTES", title:"Railway General Science (NCERT Class 9-10) Notes", sub:"Physics, Chemistry & Biology One-Liners", body:"• Concave mirror is used in vehicle headlights & dental mirrors.\n• Convex mirror is used as rear-view mirror in vehicles.\n• Bleaching Powder formula: CaOCl₂ | Baking Soda: NaHCO₃" }
+  ],
+  JEE: [
+    { id:"je_p1", type:"PYQ", title:"JEE Main Chapter-Wise PYQ Question Bank", sub:"High-Weightage Shift Questions with Solutions", body:"• Electrostatics & Current Electricity (12% weightage)\n• Calculus: Limits, Definite Integration & Differential Equations\n• Coordination Compounds & Chemical Bonding" },
+    { id:"je_n1", type:"NOTES", title:"JEE Main Physics & Calculus Flash Notes", sub:"Last-Minute Formula Handbook", body:"• Escape Velocity: vₑ = √(2GM/R) = √(2gR)\n• Work-Energy Theorem: W_total = ΔK\n• L'Hôpital's Rule applies to 0/0 and ∞/∞ indeterminate forms." }
+  ],
+  GATE: [
+    { id:"gt_p1", type:"PYQ", title:"GATE Engineering Mathematics & Aptitude PYQs", sub:"15 Marks General Aptitude + 13 Marks Engg Maths", body:"• Eigenvalues: Sum of eigenvalues = Trace(A); Product = Det(A)\n• Laplace Transform: L{1} = 1/s, L{eᵃᵗ} = 1/(s-a)\n• Probability: Bayes' Theorem & Normal Distribution" },
+    { id:"gt_n1", type:"NOTES", title:"GATE Signals, Control & Network Short Notes", sub:"Quick Formula Revision", body:"• Routh-Hurwitz Criterion for system stability\n• Fourier Transform pairs & Sampling Theorem (f_s ≥ 2f_m)\n• Maximum Power Transfer: R_L = R_th" }
+  ]
+};
+
+function hasSeasonPass399() {
+  const gu = JSON.parse(localStorage.getItem("mm_google_user") || "null");
+  if (gu && (gu.isSeasonPass === true || gu.planId === "p399" || /399|Season Pass/i.test(gu.activePlan || ""))) return true;
+  const mob = localStorage.getItem("mm_active_mob");
+  if (typeof getUsersDB === "function" && mob) {
+    const u = getUsersDB()[mob];
+    if (u && (u.isSeasonPass === true || u.planId === "p399" || /399|Season Pass/i.test(u.planName || ""))) return true;
+  }
+  return false;
+}
+
+function openPyqItem(cat, itemId) {
+  if (!hasSeasonPass399()) {
+    const rd = document.getElementById("mm-rd-cd");
+    document.getElementById("mm-rd-ov").style.display = "flex";
+    rd.innerHTML = `
+      <div style="text-align:center;padding:10px 4px;">
+        <div style="width:54px;height:54px;border-radius:50%;background:#fef3c7;color:#d97706;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 10px;">🔒</div>
+        <div style="font-size:18px;font-weight:900;color:#0f172a;margin-bottom:5px;">₹399 Exam Season Pass Only</div>
+        <div style="font-size:13px;color:#475569;line-height:1.45;margin-bottom:14px;">
+          Previous Year Question Papers (PYQs) & Short Notes are exclusively unlocked for <b>Exam Season Pass (₹399)</b> members.
+        </div>
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;font-size:12px;color:#334155;margin-bottom:14px;text-align:left;">
+          ✓ 50+ Full Mock Tests<br>
+          ✓ All Exam PYQ Papers + Solutions<br>
+          ✓ High-Yield Short Notes & Formula Sheets
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" onclick="document.getElementById('mm-rd-ov').style.display='none'" style="flex:1;padding:10px;border-radius:11px;border:1px solid #cbd5e1;background:#fff;font-weight:700;cursor:pointer;">Close</button>
+          <button type="button" onclick="document.getElementById('mm-rd-ov').style.display='none';document.getElementById('mm-pq-ov').style.display='none';mmSel=MM_PLANS.find(x=>x.id==='p399')||MM_PLANS[3];openCleanPayModal();" style="flex:1.6;padding:10px;border-radius:11px;border:none;background:#4f46e5;color:#fff;font-weight:800;cursor:pointer;">👑 Upgrade to ₹399 Pass</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const item = (MM_PYQ_DATA[cat] || []).find(x => x.id === itemId);
+  if (!item) return;
+  const rd = document.getElementById("mm-rd-cd");
+  document.getElementById("mm-rd-ov").style.display = "flex";
+  rd.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <span style="background:${item.type==='PYQ'?'#eef2ff':'#fef3c7'};color:${item.type==='PYQ'?'#4f46e5':'#b45309'};font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;">${cat} • ${item.type}</span>
+      <button type="button" onclick="document.getElementById('mm-rd-ov').style.display='none'" style="border:none;background:#f1f5f9;width:30px;height:30px;border-radius:50%;cursor:pointer;">✕</button>
+    </div>
+    <div style="font-size:16px;font-weight:800;color:#0f172a;margin-bottom:4px;">${item.title}</div>
+    <div style="font-size:12px;color:#64748b;margin-bottom:12px;">${item.sub}</div>
+    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:13px;font-size:13px;color:#1e293b;line-height:1.65;white-space:pre-line;">${item.body}</div>
+  `;
+}
+
+function openPyqHub(cat) {
+  const ov = document.getElementById("mm-pq-ov");
+  const cd = document.getElementById("mm-pq-cd");
+  ov.style.display = "flex";
+
+  const u = JSON.parse(localStorage.getItem("mm_google_user") || "null");
+  const dc = cat || (u?.target && u.target !== "All Exams" ? normEx(u.target) : "DDCET");
+  const unlocked = hasSeasonPass399();
+  const items = MM_PYQ_DATA[dc] || MM_PYQ_DATA.DDCET;
+
+  cd.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div>
+        <div style="font-size:17px;font-weight:800;color:#0f172a;">📚 PYQs & Short Notes</div>
+        <div style="font-size:11px;color:${unlocked?'#16a34a':'#d97706'};font-weight:700;">
+          ${unlocked ? '✅ Unlocked • Exam Season Pass (₹399) Active' : '👑 Exclusive for Exam Season Pass (₹399) Members'}
+        </div>
+      </div>
+      <button type="button" onclick="document.getElementById('mm-pq-ov').style.display='none'" style="border:none;background:#f1f5f9;width:30px;height:30px;border-radius:50%;cursor:pointer;">✕</button>
+    </div>
+
+    <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px;">
+      ${EXS.map(e => `<button type="button" class="mm-pl ${e===dc?'act':''}" onclick="openPyqHub('${e}')">${e}</button>`).join("")}
+    </div>
+
+    ${!unlocked ? `
+      <div onclick="document.getElementById('mm-pq-ov').style.display='none';mmSel=MM_PLANS.find(x=>x.id==='p399')||MM_PLANS[3];openCleanPayModal();" style="background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1.5px solid #f59e0b;border-radius:14px;padding:11px 13px;margin-bottom:11px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+        <div>
+          <div style="font-size:13px;font-weight:800;color:#78350f;">🔒 Unlock All PYQs & Short Notes</div>
+          <div style="font-size:11px;color:#92400e;">Available exclusively with ₹399 Season Pass</div>
+        </div>
+        <span style="background:#4f46e5;color:#fff;font-size:11px;font-weight:800;padding:5px 10px;border-radius:99px;">₹399 ›</span>
+      </div>
+    ` : ""}
+
+    ${items.map(it => `
+      <div onclick="openPyqItem('${dc}','${it.id}')" style="padding:12px 13px;border-radius:14px;background:#f8fafc;border:1px solid #e2e8f0;margin-bottom:9px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+            <span style="background:${it.type==='PYQ'?'#eef2ff':'#fef3c7'};color:${it.type==='PYQ'?'#4f46e5':'#b45309'};font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;">${it.type}</span>
+            <span style="background:${unlocked?'#dcfce7':'#fee2e2'};color:${unlocked?'#15803d':'#dc2626'};font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;">${unlocked?'🔓 UNLOCKED':'🔒 ₹399 ONLY'}</span>
+          </div>
+          <div style="font-size:13px;font-weight:800;color:#0f172a;">${it.title}</div>
+          <div style="font-size:11px;color:#64748b;margin-top:2px;">${it.sub}</div>
+        </div>
+        <span style="font-size:16px;color:#64748b;">${unlocked?'›':'🔒'}</span>
+      </div>
+    `).join("")}
+  `;
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  setInterval(() => {
+    // 1) Add PYQ & Notes tab in bottom nav
+    const lbBtn = document.getElementById("mm-nlb");
+    if (lbBtn && !document.getElementById("mm-npyq")) {
+      const pqBtn = lbBtn.cloneNode(true);
+      pqBtn.id = "mm-npyq";
+      pqBtn.innerHTML = "📚 PYQ & Notes";
+      pqBtn.onclick = () => openPyqHub();
+      lbBtn.parentElement.appendChild(pqBtn);
+    }
+    // 2) Add PYQ & Notes row inside Profile drawer
+    const sqRow = document.getElementById("mm-psq");
+    if (sqRow && !document.getElementById("mm-ppyq")) {
+      const r = document.createElement("div");
+      r.id = "mm-ppyq";
+      r.className = "mm-r";
+      r.innerHTML = `<span>📚 PYQs & Short Notes <b style="background:#fef3c7;color:#b45309;font-size:10px;padding:2px 6px;border-radius:99px;margin-left:4px;">₹399 ONLY</b></span><span>›</span>`;
+      r.onclick = () => openPyqHub();
+      sqRow.parentElement.insertBefore(r, sqRow);
+    }
+  }, 500);
+});
+</script>
+<!-- MM_PYQ_E -->
 </body>
 </html>
