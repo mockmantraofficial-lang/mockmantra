@@ -889,7 +889,7 @@
     }
 
     function computeUtrKey(utr, planId) {
-      const raw = `${utr.trim()%|${planId}|MM@ARYAN26`;
+      const raw = utr.trim() + "|" + planId + "|MM@ARYAN26";
       let h1 = 0x811c9dc5, h2 = 0x1b873593;
       for (let i = 0; i < raw.length; i++) {
         const c = raw.charCodeAt(i);
@@ -966,7 +966,7 @@
       state.isPro = false; state.userName = "Student Guest"; updateProUI(); closeModals(); renderHome();
     }
     openLoginModal = function() {
-      const mob = localStorage.getItem("mm_active_mob"); const const intentDb = getUsersDB();
+      const mob = localStorage.getItem("mm_active_mob"); const intentDb = getUsersDB();
       if (mob && intentDb[mob]) {
         const u = intentDb[mob];
         document.getElementById("authLoggedOutView").style.display = "none";
@@ -986,7 +986,7 @@
     const _origSubmitTest = submitTest;
     submitTest = function() {
       _origSubmitTest();
-      const mob = localStorage.getItem("mm_active_mob"); const const intentDb = getUsersDB();
+      const mob = localStorage.getItem("mm_active_mob"); const intentDb = getUsersDB();
       if (mob && intentDb[mob]) { const big = document.getElementById("scoreBig").textContent; intentDb[mob].scores = intentDb[mob].scores || []; intentDb[mob].scores.unshift({ title: state.activeTest.title, score: big }); saveUsersDB(intentDb); }
     };
     if (new URLSearchParams(window.location.search).get("admin") === "aryan") {
