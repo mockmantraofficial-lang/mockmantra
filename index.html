@@ -2119,40 +2119,6 @@ setInterval(compactTopHeader, 400);
 document.addEventListener("DOMContentLoaded", compactTopHeader);
 </script>
 <!-- MM_TOPFIX_E -->
-<!-- MM_C3_S -->
-<script>
-function injectPerTestCardToggles() {
-  if (typeof isOwnerUser !== "function" || !isOwnerUser()) return;
-  const known = ["DDCET 2025 Mock Test","DDCET 2026 Mock Test","DDCET 2024 Mock Test","GUJCET Full Syllabus Mock Test 1","SSC CGL Tier-1 Mock Test","RRB NTPC CBT-1 Mock Test","JEE Main 2026 Full Pattern Test","GATE Core Engineering Mock"];
-  document.querySelectorAll("div,li,article").forEach(card => {
-    if (card.closest("#mm-admin-ov")) return;
-    if (card.children.length >= 2 && card.children.length <= 6 && !card.querySelector(".mm-card-tog")) {
-      const txt = (card.innerText || "").trim();
-      if (txt.length > 10 && txt.length < 220 && /Start\s*→|Mins|Qs|Marks/i.test(txt)) {
-        const matched = known.find(k => txt.toLowerCase().includes(k.toLowerCase()));
-        const key = matched || txt.split("\n")[0].trim().slice(0, 60);
-        const isOff = !!(window.MM_DISABLED_MOCKS && window.MM_DISABLED_MOCKS[key]);
-        const bar = document.createElement("div");
-        bar.className = "mm-card-tog";
-        bar.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:4px 8px;margin-bottom:6px;border-radius:8px;background:" + (isOff ? "#fef2f2" : "#f0fdf4") + ";border:1px solid " + (isOff ? "#fecaca" : "#bbf7d0") + ";font-size:11px;font-weight:800;";
-        bar.innerHTML = `<span style="color:${isOff?'#dc2626':'#15803d'}">${isOff?'⏸️ TEST OFF (Hidden from students)':'✅ TEST ON (Live)'}</span><label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;color:#0f172a;"><input type="checkbox" ${!isOff?'checked':''} style="width:15px;height:15px;accent-color:#4f46e5;"><span>${!isOff?'ON':'OFF'}</span></label>`;
-        const cb = bar.querySelector("input");
-        cb.addEventListener("click", ev => ev.stopPropagation());
-        cb.addEventListener("change", async ev => {
-          ev.stopPropagation();
-          window.MM_DISABLED_MOCKS = window.MM_DISABLED_MOCKS || {};
-          window.MM_DISABLED_MOCKS[key] = !ev.target.checked;
-          if (typeof fbPut === "function") await fbPut("disabled_mocks_db", window.MM_DISABLED_MOCKS);
-          document.querySelectorAll(".mm-card-tog").forEach(x => x.remove());
-          injectPerTestCardToggles();
-        });
-        card.insertBefore(bar, card.firstChild);
-      }
-    }
-  });
-}
-setInterval(injectPerTestCardToggles, 900);
-</script>
-<!-- MM_C3_E -->
+
 </body>
 </html>
