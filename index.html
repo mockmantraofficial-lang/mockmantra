@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MockMantra — All-India CBT Mock Tests & Topic Drills</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --nav-bg: #1e1b4b;
+      --gold: #f59e0b;
+      --green: #16a34a;
+      --red: #dc2626;
+      --purple: #7c3aed;
+    }
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --nav-bg: #090d16;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 90px; transition: background 0.2s, color 0.2s; }
+    button { cursor: pointer; border: none; outline: none; font-family: inherit; }
+
+    /* Top Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--nav-bg); color: #fff;
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -0.3px; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(135deg, #6366f1, #a855f7);
+      display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 900;
+    }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .btn-pro {
+      background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fbbf24; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .btn-pro.active { background: #16a34a; border-color: #22c55e; color: #fff; }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: rgba(255,255,255,0.12); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700;
+    }
+
+    /* Hero Gradient Banner */
+    .hero {
+      background: linear-gradient(180deg, var(--nav-bg) 0%, #312e81 55%, var(--bg) 100%);
+      padding: 18px 16px 24px; color: #fff;
+    }
+    .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .hero-title { font-size: 22px; font-weight: 800; }
+    .mode-switch {
+      background: rgba(255,255,255,0.18); backdrop-filter: blur(8px);
+      padding: 4px; border-radius: 999px; display: flex; gap: 4px;
+    }
+    .mode-btn {
+      padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: transparent; color: #e0e7ff; transition: 0.2s;
+    }
+    .mode-btn.active { background: #ffffff; color: #1e1b4b; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+
+    /* Category Pills */
+    .pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; scrollbar-width: none; }
+    .pills::-webkit-scrollbar { display: none; }
+    .pill {
+      white-space: nowrap; padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.15);
+    }
+    .pill.active { background: var(--primary); border-color: #818cf8; }
+
+    /* Search Box */
+    .search-wrap { position: relative; }
+    .search-input {
+      width: 100%; padding: 12px 16px 12px 40px; border-radius: 14px; border: none;
+      background: var(--card); color: var(--text); font-size: 14px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+    .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 15px; }
+
+    /* Container & Section Headers */
+    .container { padding: 0 16px; max-width: 720px; margin: 0 auto; }
+    .sec-head { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 10px; }
+    .sec-head h2 { font-size: 16px; font-weight: 800; }
+    .sec-sub { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+    /* All-India Exam Hubs Grid */
+    .hub-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 18px; }
+    .hub-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 12px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .hub-top { display: flex; align-items: center; justify-content: space-between; }
+    .hub-badge { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: rgba(79,70,229,0.1); color: var(--primary); }
+    .hub-title { font-size: 14px; font-weight: 800; margin-top: 4px; }
+    .hub-desc { font-size: 11px; color: var(--muted); line-height: 1.3; }
+    .hub-foot { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--primary); padding-top: 6px; border-top: 1px dashed var(--border); }
+
+    /* Mock Test & Topic List Cards */
+    .list-stack { display: flex; flex-direction: column; gap: 10px; }
+    .test-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .test-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+    .topic-ico {
+      width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
+      background: rgba(79,70,229,0.1); color: var(--primary);
+      display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800;
+    }
+    .test-info { min-width: 0; flex: 1; }
+    .test-title-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .test-title { font-size: 15px; font-weight: 800; }
+    .tag-free { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgba(22,163,74,0.12); color: var(--green); }
+    .tag-pro { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgba(245,158,11,0.16); color: #d97706; }
+    .test-meta { font-size: 12px; color: var(--muted); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .btn-start {
+      padding: 9px 14px; border-radius: 12px; font-size: 12px; font-weight: 800; flex-shrink: 0;
+      background: var(--primary); color: #fff;
+    }
+    .btn-locked {
+      padding: 9px 14px; border-radius: 12px; font-size: 12px; font-weight: 800; flex-shrink: 0;
+      background: #fef3c7; color: #b45309; border: 1px solid #fcd34d;
+    }
+
+    /* Floating Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 40;
+      background: var(--card); border: 1px solid var(--border);
+      padding: 6px; border-radius: 999px; display: flex; gap: 6px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+    .bnav-btn { white-space: nowrap;
+      padding: 9px 20px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      background: transparent; color: var(--muted); display: flex; align-items: center; gap: 6px;
+    }
+    .bnav-btn.active { background: var(--primary); color: #fff; }
+
+    /* SEO All-India Footer */
+    .footer { margin-top: 28px; padding: 20px 16px; text-align: center; font-size: 11px; color: var(--muted); border-top: 1px solid var(--border); line-height: 1.7; }
+    .footer strong { color: var(--text); }
+    /* CBT Exam Screen */
+    .cbt-screen { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 50; flex-direction: column; }
+    .cbt-screen.active { display: flex; }
+    .cbt-bar {
+      background: var(--nav-bg); color: #fff; padding: 10px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .cbt-left { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; }
+    .cbt-controls { display: flex; align-items: center; gap: 6px; }
+    .lang-sel {
+      background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.25);
+      padding: 6px 8px; border-radius: 10px; font-size: 12px; font-weight: 700;
+    }
+    .lang-sel option { color: #111; }
+    .btn-submit {
+      background: #16a34a; color: #fff; padding: 7px 12px; border-radius: 10px;
+      font-size: 12px; font-weight: 800; display: flex; align-items: center; gap: 4px;
+    }
+    .sec-tabs {
+      display: flex; gap: 6px; overflow-x: auto; padding: 10px 14px;
+      background: var(--card); border-bottom: 1px solid var(--border); scrollbar-width: none;
+    }
+    .sec-tabs::-webkit-scrollbar { display: none; }
+    .sec-tab {
+      white-space: nowrap; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      background: transparent; color: var(--muted); border-bottom: 2px solid transparent;
+    }
+    .sec-tab.active { color: var(--primary); border-bottom-color: var(--primary); background: rgba(79,70,229,0.06); }
+    .q-meta-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 16px; border-bottom: 1px solid var(--border); background: var(--card);
+    }
+    .marks-pill { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: rgba(79,70,229,0.1); color: var(--primary); margin-left: 6px; }
+    .timer-box {
+      display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800;
+      padding: 5px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg);
+    }
+    .q-body { flex: 1; overflow-y: auto; padding: 16px; max-width: 720px; width: 100%; margin: 0 auto; }
+    .q-text { font-size: 16px; font-weight: 700; line-height: 1.55; margin-bottom: 16px; }
+    .opt-list { display: flex; flex-direction: column; gap: 10px; }
+    .opt-card {
+      background: var(--card); border: 1.5px solid var(--border); border-radius: 14px;
+      padding: 13px 14px; display: flex; align-items: center; gap: 12px; text-align: left;
+      font-size: 14px; font-weight: 600; color: var(--text); transition: 0.15s;
+    }
+    .opt-card.selected { border-color: var(--primary); background: rgba(79,70,229,0.08); }
+    .opt-card.correct { border-color: var(--green); background: rgba(22,163,74,0.12); }
+    .opt-card.wrong { border-color: var(--red); background: rgba(220,38,38,0.12); }
+    .opt-badge {
+      width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--border);
+      display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex-shrink: 0;
+    }
+    .opt-card.selected .opt-badge { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .cbt-foot {
+      background: var(--card); border-top: 1px solid var(--border); padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .foot-btn { padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+    .foot-btn.primary { background: var(--primary); color: #fff; border: none; }
+
+    /* Slide-Out Question Palette Drawer */
+    .drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 60; justify-content: flex-end; }
+    .drawer-overlay.active { display: flex; }
+    .drawer {
+      width: 86%; max-width: 340px; height: 100%; background: var(--card); color: var(--text);
+      display: flex; flex-direction: column; padding: 16px; overflow-y: auto;
+    }
+    .profile-row { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 12px 0; font-size: 12px; font-weight: 700; }
+    .stat-item { display: flex; align-items: center; gap: 6px; }
+    .dot { width: 20px; height: 20px; border-radius: 6px; color: #fff; font-size: 10px; display: flex; align-items: center; justify-content: center; font-weight: 800; }
+    .p-filters { display: flex; gap: 6px; margin-bottom: 12px; }
+    .p-filt { flex: 1; padding: 6px; border-radius: 8px; font-size: 11px; font-weight: 700; background: var(--bg); color: var(--muted); }
+    .p-filt.active { background: var(--primary); color: #fff; }
+    .q-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; flex: 1; align-content: start; margin-bottom: 14px; }
+    .q-num {
+      height: 38px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--bg);
+      color: var(--text); font-size: 13px; font-weight: 800;
+    }
+    .q-num.ans { background: var(--green); color: #fff; border-color: var(--green); }
+    .q-num.notans { background: var(--red); color: #fff; border-color: var(--red); }
+    .q-num.marked { background: var(--purple); color: #fff; border-color: var(--purple); }
+    .q-num.curr { outline: 2.5px solid var(--primary); outline-offset: 1px; }
+
+    /* Modals (Pro Upgrade, Login, Scorecard) */
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 70; align-items: center; justify-content: center; padding: 16px; }
+    .modal-bg.active { display: flex; }
+    .modal-box {
+      background: var(--card); color: var(--text); border-radius: 20px; padding: 20px;
+      width: 100%; max-width: 400px; box-shadow: 0 20px 40px rgba(0,0,0,0.25); max-height: 90vh; overflow-y: auto;
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .upi-box {
+      background: var(--bg); border: 1.5px dashed var(--primary); border-radius: 14px;
+      padding: 12px; text-align: center; margin: 12px 0;
+    }
+    .inp { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">🎯</div>
+      <span>MockMantra</span>
+    </div>
+    <div class="header-actions">
+      <button id="proHeaderBtn" class="btn-pro" onclick="openProModal()">👑 Buy Pro</button>
+      <button id="userBtn" class="icon-btn" onclick="openLoginModal()" title="Student Profile">👤</button>
+      <button class="icon-btn" onclick="toggleTheme()" title="Toggle Theme">☀️</button>
+    </div>
+  </header>
+
+  <!-- HERO BANNER -->
+  <section class="hero">
+    <div class="hero-top">
+      <div class="hero-title" id="heroHeading">Explore exams</div>
+      <div class="mode-switch">
+        <button id="btnModeExams" class="mode-btn active" onclick="switchMode('exams')">Exams</button>
+        <button id="btnModeTopics" class="mode-btn" onclick="switchMode('topics')">📑 Topics</button>
+      </div>
+    </div>
+
+    <div class="pills" id="catPills"></div>
+
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" class="search-input" placeholder="Search DDCET, SSC, Railways, Physics, Maths..." oninput="renderHome()" />
+    </div>
+  </section>
+
+  <!-- MAIN CONTENT -->
+  <main class="container" id="mainContainer"></main>
+
+  <!-- SEO ALL-INDIA FOOTER -->
+  <footer class="footer">
+    <div><strong>All Exams • Verified Mocks • Free PDFs • Grand Tests • Live CBT</strong></div>
+    <div style="margin-top:4px;"><strong>Support & Queries:</strong> <a href="mailto:mockmantra.official@gmail.com" style="color:var(--primary);text-decoration:none;">mockmantra.official@gmail.com</a></div>
+    <div style="margin-top:6px;">
+      <strong>Exam Hubs:</strong> DDCET & Engineering • GUJCET • SSC Exams • Banking & RBI • Railway RRB • UPSC & Defence • GATE & JEE • Medical & NEET • State PSC
+    </div>
+    <div style="margin-top:4px;">
+      <strong>Popular Mocks:</strong> DDCET 2026 • DDCET 2025 • DDCET 2024 • SSC CGL • SSC CHSL • RRB NTPC • RRB Group D • JEE Main • NEET UG
+    </div>
+  </footer>
+
+  <!-- FLOATING BOTTOM PILL NAV -->
+  <nav class="bottom-nav">
+    <button id="navHome" class="bnav-btn active" onclick="setBottomTab('home')">🏠 Home</button>
+    <button id="navMyExam" class="bnav-btn" onclick="setBottomTab('myexam')">🎯 My Exam</button>
+  </nav>
+
+  <!-- CBT EXAM SCREEN -->
+  <div id="cbtScreen" class="cbt-screen">
+    <div class="cbt-bar">
+      <div class="cbt-left">
+        <span>🎯 MM</span>
+      </div>
+      <div class="cbt-controls">
+        <select id="langSelect" class="lang-sel" onchange="renderQuestion()">
+          <option value="all">English + ગુજરાતી</option>
+          <option value="en">English</option>
+          <option value="gu">ગુજરાતી</option>
+        </select>
+        <button class="icon-btn" onclick="pauseTest()" title="Pause">⏸</button>
+        <button class="btn-submit" onclick="submitTest()">✔ SUBMIT</button>
+        <button class="icon-btn" onclick="toggleTheme()">☀️</button>
+        <button class="icon-btn" onclick="toggleDrawer(true)">☰</button>
+      </div>
+    </div>
+
+    <div class="sec-tabs" id="secTabs"></div>
+
+    <div class="q-meta-bar">
+      <div>
+        <strong id="qCounter">Question 1 of 100</strong>
+        <span class="marks-pill">+2 / -0.5</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button id="markBtn" class="icon-btn" style="background:var(--bg);color:var(--text);border:1px solid var(--border);width:32px;height:32px;" onclick="toggleMark()">🔖</button>
+        <div class="timer-box">🕒 <span id="timerText">02:30:00</span></div>
+      </div>
+    </div>
+
+    <div class="q-body">
+      <div id="reviewBanner" style="display:none;background:rgba(79,70,229,0.1);color:var(--primary);padding:8px 12px;border-radius:10px;font-size:12px;font-weight:700;margin-bottom:12px;">
+        📝 Solution Review Mode — Green = Correct Answer
+      </div>
+      <div class="q-text" id="qText"></div>
+      <div class="opt-list" id="optList"></div>
+      <div style="margin-top:16px;text-align:right;">
+        <button class="foot-btn" style="font-size:11px;padding:6px 10px;" onclick="alert('Question flagged for review. Thank you!')">⚠️ Report</button>
+      </div>
+    </div>
+
+    <div class="cbt-foot">
+      <button class="foot-btn" onclick="prevQ()">← Prev</button>
+      <button class="foot-btn" onclick="clearResponse()">Clear</button>
+      <button class="foot-btn primary" onclick="nextQ()">Save & Next →</button>
+    </div>
+  </div>
+
+  <!-- QUESTION PALETTE DRAWER -->
+  <div id="drawerOverlay" class="drawer-overlay" onclick="if(event.target===this)toggleDrawer(false)">
+    <div class="drawer">
+      <div class="profile-row">
+        <div>
+          <div style="font-weight:800;font-size:14px;" id="drawerUserName">Student Guest</div>
+          <div style="font-size:11px;color:var(--green);font-weight:700;">● Synced to profile</div>
+        </div>
+        <button class="foot-btn" style="padding:5px 10px;" onclick="toggleDrawer(false)">✕</button>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-item"><span class="dot" style="background:var(--green);" id="cntAns">0</span> Answered</div>
+        <div class="stat-item"><span class="dot" style="background:var(--red);" id="cntNotAns">0</span> Not Answered</div>
+        <div class="stat-item"><span class="dot" style="background:var(--bg);color:var(--text);border:1px solid var(--border);" id="cntUnseen">0</span> Not Visited</div>
+        <div class="stat-item"><span class="dot" style="background:var(--purple);" id="cntMarked">0</span> Marked</div>
+      </div>
+
+      <div class="p-filters">
+        <button class="p-filt active" onclick="setPaletteFilter('all', this)">All</button>
+        <button class="p-filt" onclick="setPaletteFilter('ans', this)">Ans</button>
+        <button class="p-filt" onclick="setPaletteFilter('marked', this)">Marked</button>
+        <button class="p-filt" onclick="setPaletteFilter('unseen', this)">Unseen</button>
+      </div>
+
+      <div class="q-grid" id="qGrid"></div>
+
+      <button class="foot-btn" style="width:100%;background:#fef3c7;color:#b45309;border-color:#fcd34d;" onclick="pauseTest()">⏸ PAUSE & RESUME LATER</button>
+    </div>
+  </div>
+
+  <!-- PRO UPGRADE & 5-PLAN UPI MODAL -->
+  <div id="proModal" class="modal-bg" onclick="if(event.target===this)closeModals()">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-head">
+        <h3>👑 Choose Your MockMantra Plan</h3>
+        <button class="foot-btn" style="padding:4px 9px;" onclick="closeModals()">✕</button>
+      </div>
+      <div id="planCards" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
+      <div class="upi-box" id="upiPaySection">
+        <div style="font-size:11px;color:var(--muted);font-weight:700;" id="selectedPlanLabel">SELECTED: EXAM SEASON PASS — ₹399 (TILL EXAM & ACPC)</div>
+        <div style="font-size:15px;font-weight:900;margin:5px 0;color:var(--primary);" id="upiIdText">Aryan.parmar3@ibl</div>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:8px;">
+          <button class="foot-btn" style="font-size:12px;padding:7px 12px;" onclick="copyUPI()">📋 Copy UPI</button>
+          <a id="upiDeepLink" href="upi://pay?pa=Aryan.parmar3@ibl&pn=MockMantra&am=399.00&cu=INR&tn=ExamSeasonPass" class="foot-btn primary" style="text-decoration:none;font-size:12px;padding:7px 14px;">⚡ Pay ₹399 Now</a>
+        </div>
+      </div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px;margin-top:8px;">
+        <div style="font-size:11px;font-weight:800;color:var(--primary);">STEP 1: SEND PAYMENT UTR ON WHATSAPP</div>
+        <input type="text" id="utrInput" class="inp" placeholder="Enter 12-Digit UPI UTR / Ref No." maxlength="12" />
+        <button class="foot-btn" style="width:100%;margin-top:8px;background:#16a34a;color:#fff;border:none;" onclick="sendUtrWhatsApp()">📲 Send UTR on WhatsApp for Key</button>
+      </div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px;margin-top:8px;">
+        <div style="font-size:11px;font-weight:800;color:var(--primary);">STEP 2: ENTER ACTIVATION KEY</div>
+        <input type="text" id="keyInput" class="inp" placeholder="Enter Secret Key received on WhatsApp" />
+        <button class="foot-btn primary" style="width:100%;margin-top:8px;" onclick="verifyProPayment()">🔓 Activate Pro Plan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGIN / PROFILE MODAL -->
+  <div id="loginModal" class="modal-bg" onclick="if(event.target===this)closeModals()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>👤 Student Profile</h3>
+        <button class="foot-btn" style="padding:4px 9px;" onclick="closeModals()">✕</button>
+      </div>
+      <p style="font-size:12px;color:var(--muted);">Save your exam progress, target exam & Pro status on this device.</p>
+      <input type="text" id="stuNameInp" class="inp" placeholder="Enter your full name (e.g. Parmar Aryan)" />
+      <select id="stuTargetInp" class="inp">
+        <option value="All">Target Exam: All India Exams</option>
+        <option value="DDCET">Target Exam: DDCET (D2D)</option>
+        <option value="GUJCET">Target Exam: GUJCET</option>
+        <option value="SSC">Target Exam: SSC CGL / CHSL</option>
+        <option value="RRB">Target Exam: RRB Railways</option>
+        <option value="JEE">Target Exam: JEE / GATE</option>
+      </select>
+      <button class="foot-btn primary" style="width:100%;margin-top:12px;" onclick="saveProfile()">Save Profile</button>
+    </div>
+  </div>
+
+  <!-- SCORECARD MODAL -->
+  <div id="scoreModal" class="modal-bg">
+    <div class="modal-box" style="text-align:center;">
+      <div style="font-size:36px;">🏆</div>
+      <h2 style="margin:6px 0;">Test Submitted!</h2>
+      <p style="font-size:12px;color:var(--muted);" id="scoreTestTitle"></p>
+      <div style="background:var(--bg);border-radius:16px;padding:14px;margin:14px 0;">
+        <div style="font-size:28px;font-weight:900;color:var(--primary);" id="scoreBig">0 / 200</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px;" id="scoreStats"></div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="foot-btn" style="flex:1;" onclick="closeScoreToHome()">🏠 Home</button>
+        <button class="foot-btn primary" style="flex:1;" onclick="reviewSolutions()">📖 View Solutions</button>
+      </div>
+    </div>
+  </div>
+  <script src="papers.js"></script>
+  <script>
+    const ALL_CATEGORIES = ["All", "DDCET", "GUJCET", "SSC", "RRB", "JEE", "NEET", "GATE"];
+    const EXAM_HUBS = [
+      { id: "DDCET", icon: "⚙️", badge: "Engineering D2D", title: "DDCET (GTU)", desc: "BE-01 Science & Engg, BE-02 Maths & Soft Skills", count: "3 Full Mocks" },
+      { id: "GUJCET", icon: "🔬", badge: "State Entrance", title: "GUJCET Prep", desc: "Physics, Chemistry, Maths & Biology Sets", count: "24 Mocks" },
+      { id: "SSC", icon: "🏛️", badge: "Central Govt", title: "SSC CGL & CHSL", desc: "Quant, Reasoning, English & General Awareness", count: "274 Mocks" },
+      { id: "RRB", icon: "🚆", badge: "Railways", title: "RRB NTPC & Group D", desc: "CBT 1 & CBT 2 Full-Length Mock Series", count: "327 Mocks" },
+      { id: "JEE", icon: "📐", badge: "National Engg", title: "JEE Main & Adv", desc: "NTA Pattern PCM Computer Based Tests", count: "71 Mocks" },
+      { id: "GATE", icon: "🎓", badge: "PSU & M.Tech", title: "GATE & Technical", desc: "Electrical, Mechanical, Civil & CS Mocks", count: "145 Mocks" }
+    ];
+
+    // Extra All-India demo mocks after your 3 real DDCET papers so 5 Free + 6th Pro Lock is testable immediately
+    const EXTRA_MOCKS = [
+      { id: "gujcet-mock-1", category: "GUJCET", title: "GUJCET Full Syllabus Mock 1", subtitle: "Physics, Chemistry & Mathematics • CBT Mode", duration: 120, questions: [] },
+      { id: "ssc-cgl-1", category: "SSC", title: "SSC CGL Tier-1 All-India Live Mock", subtitle: "Quant, Reasoning, English & GS • 100 Qs", duration: 60, questions: [] },
+      { id: "rrb-ntpc-1", category: "RRB", title: "RRB NTPC CBT-1 Grand Mock Test", subtitle: "Mathematics, Reasoning & General Awareness", duration: 90, questions: [] },
+      { id: "jee-main-1", category: "JEE", title: "JEE Main 2026 Full Pattern Test", subtitle: "NTA Official CBT Interface • +4 / -1", duration: 180, questions: [] }
+    ];
+
+    let state = {
+      mode: "exams",
+      category: "All",
+      bottomTab: "home",
+      isPro: localStorage.getItem("mm_pro") === "true",
+      userName: localStorage.getItem("mm_name") || "Student Guest",
+      targetExam: localStorage.getItem("mm_target") || "All",
+      activeTest: null,
+      qIndex: 0,
+      answers: {},
+      visited: {},
+      marked: {},
+      timerSec: 0,
+      timerInt: null,
+      paletteFilter: "all",
+      reviewMode: false
+    };
+
+    function getAllTests() {
+      const base = (typeof MOCK_TESTS !== "undefined" && Array.isArray(MOCK_TESTS)) ? MOCK_TESTS : [];
+      const jeeDemo = EXTRA_MOCKS.filter(m => m.id === "jee-main-1").map(m => ({
+        ...m,
+        questions: base.length ? base[0].questions.slice(0, 20) : []
+      }));
+      return [...base, ...jeeDemo];
+    }
+
+    function init() {
+      if (localStorage.getItem("mm_dark") === "true") document.body.classList.add("dark");
+      updateProUI();
+      renderPills();
+      renderHome();
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+      localStorage.setItem("mm_dark", document.body.classList.contains("dark"));
+    }
+
+    function updateProUI() {
+      const btn = document.getElementById("proHeaderBtn");
+      if (state.isPro) {
+        btn.classList.add("active");
+        btn.innerHTML = "✅ Pro Active";
+      } else {
+        btn.classList.remove("active");
+        btn.innerHTML = "👑 Buy Pro";
+      }
+      document.getElementById("drawerUserName").textContent = state.userName;
+    }
+
+    function switchMode(m) {
+      state.mode = m;
+      document.getElementById("btnModeExams").classList.toggle("active", m === "exams");
+      document.getElementById("btnModeTopics").classList.toggle("active", m === "topics");
+      document.getElementById("heroHeading").textContent = m === "exams" ? "Explore exams" : "Explore topics";
+      renderHome();
+    }
+
+    function setBottomTab(tab) {
+      state.bottomTab = tab;
+      document.getElementById("navHome").classList.toggle("active", tab === "home");
+      document.getElementById("navMyExam").classList.toggle("active", tab === "myexam");
+      if (tab === "myexam" && state.targetExam !== "All") {
+        state.category = state.targetExam;
+      } else if (tab === "home") {
+        state.category = "All";
+      }
+      renderPills();
+      renderHome();
+    }
+
+    function renderPills() {
+      const el = document.getElementById("catPills");
+      el.innerHTML = ALL_CATEGORIES.map(c =>
+        `<button class="pill ${state.category === c ? "active" : ""}" onclick="selectCategory('${c}')">${c === "All" ? "All Exams" : c}</button>`
+      ).join("");
+    }
+
+    function selectCategory(c) {
+      state.category = c;
+      renderPills();
+      renderHome();
+    }
+
+    function renderHome() {
+      const box = document.getElementById("mainContainer");
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const allTests = getAllTests();
+
+      if (state.mode === "topics") {
+        // Build Topic Drills dynamically from all questions in papers.js
+        const allQs = allTests.slice(0, 3).flatMap(t => t.questions);
+        const topicMap = {};
+        allQs.forEach(item => {
+          const cleanSec = item.section.replace(/Section \d+ \(|\)/g, "").trim();
+          if (!topicMap[cleanSec]) topicMap[cleanSec] = [];
+          topicMap[cleanSec].push(item);
+        });
+        const icons = { Physics: "⚛️", Chemistry: "🧪", Maths: "📐", Computer: "💻", Env: "🌱", English: "📖", "Soft Skills": "🗣️" };
+        const entries = Object.entries(topicMap).filter(([name]) => !q || name.toLowerCase().includes(q));
+
+        box.innerHTML = `
+          <div class="sec-head">
+            <h2>Topic-Wise Practice Drills</h2>
+            <span class="sec-sub">Set 1 Free • Instant Solutions</span>
+          </div>
+          <div class="list-stack">
+            ${entries.map(([name, qs], idx) => `
+              <div class="test-card">
+                <div class="test-left">
+                  <div class="topic-ico">${icons[name] || "📘"}</div>
+                  <div class="test-info">
+                    <div class="test-title-row">
+                      <span class="test-title">${name}</span>
+                      <span class="tag-free">${qs.length} Qs</span>
+                    </div>
+                    <div class="test-meta">10Q / 20Q Drill • Official Exam Questions • Set 1 Free</div>
+                  </div>
+                </div>
+                <button class="btn-start" onclick="startTopicDrill('${name}')">Drill →</button>
+              </div>
+            `).join("")}
+          </div>`;
+        return;
+      }
+
+      // EXAMS VIEW
+      const filteredTests = allTests.filter(t => {
+        const matchCat = state.category === "All" || t.category === state.category;
+        const matchQ = !q || t.title.toLowerCase().includes(q) || t.subtitle.toLowerCase().includes(q) || t.category.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      const showHubs = state.category === "All" && !q && state.bottomTab === "home";
+
+      box.innerHTML = `
+        ${showHubs ? `
+          <div class="sec-head">
+            <h2>All-India Exam Hubs</h2>
+            <span class="sec-sub">${EXAM_HUBS.length} Categories</span>
+          </div>
+          <div class="hub-grid">
+            ${EXAM_HUBS.map(h => `
+              <div class="hub-card" onclick="selectCategory('${h.id}')">
+                <div>
+                  <div class="hub-top">
+                    <span style="font-size:20px;">${h.icon}</span>
+                    <span class="hub-badge">${h.badge}</span>
+                  </div>
+                  <div class="hub-title">${h.title}</div>
+                  <div class="hub-desc">${h.desc}</div>
+                </div>
+                <div class="hub-foot"><span>${h.count}</span><span>Open →</span></div>
+              </div>
+            `).join("")}
+          </div>
+        ` : ""}
+
+        <div class="sec-head">
+          <h2>${state.category === "All" ? "Available Mock Tests" : state.category + " Mock Tests"}</h2>
+          <span class="sec-sub">${filteredTests.length} Tests • First 5 Free</span>
+        </div>
+
+        <div class="list-stack">
+          ${filteredTests.map((t) => {
+            const globalIdx = allTests.findIndex(x => x.id === t.id);
+            const isFree = globalIdx < 5;
+            const unlocked = isFree || state.isPro;
+            return `
+              <div class="test-card">
+                <div class="test-left">
+                  <div class="topic-ico">📝</div>
+                  <div class="test-info">
+                    <div class="test-title-row">
+                      <span class="test-title">${t.title}</span>
+                      ${isFree ? `<span class="tag-free">FREE</span>` : `<span class="tag-pro">👑 PRO</span>`}
+                    </div>
+                    <div class="test-meta">${t.duration} Mins • ${t.questions.length} Qs • ${t.questions.length * 2} Marks</div>
+                  </div>
+                </div>
+                ${unlocked
+                  ? `<button class="btn-start" onclick="startTest('${t.id}')">Start →</button>`
+                  : `<button class="btn-locked" onclick="openProModal()">🔒 Unlock</button>`
+                }
+              </div>`;
+          }).join("")}
+        </div>`;
+    }
+
+    function startTopicDrill(topicName) {
+      const allQs = getAllTests().slice(0, 3).flatMap(t => t.questions)
+        .filter(item => item.section.replace(/Section \d+ \(|\)/g, "").trim() === topicName);
+      launchCBT({
+        id: "drill-" + topicName,
+        title: topicName + " Practice Drill",
+        duration: Math.max(15, allQs.length),
+        questions: allQs
+      });
+    }
+
+    function startTest(testId) {
+      const allTests = getAllTests();
+      const idx = allTests.findIndex(t => t.id === testId);
+      if (idx >= 5 && !state.isPro) {
+        openProModal();
+        return;
+      }
+      launchCBT(allTests[idx]);
+    }
+
+    function launchCBT(testObj) {
+      state.activeTest = testObj;
+      state.qIndex = 0;
+      state.answers = {};
+      state.visited = { 0: true };
+      state.marked = {};
+      state.reviewMode = false;
+      state.timerSec = testObj.duration * 60;
+
+      document.getElementById("reviewBanner").style.display = "none";
+      document.getElementById("cbtScreen").classList.add("active");
+      renderSectionTabs();
+      renderQuestion();
+
+      clearInterval(state.timerInt);
+      state.timerInt = setInterval(() => {
+        if (state.reviewMode) return;
+        state.timerSec--;
+        if (state.timerSec <= 0) {
+          submitTest();
+          return;
+        }
+        const h = String(Math.floor(state.timerSec / 3600)).padStart(2, "0");
+        const m = String(Math.floor((state.timerSec % 3600) / 60)).padStart(2, "0");
+        const s = String(state.timerSec % 60).padStart(2, "0");
+        document.getElementById("timerText").textContent = `${h}:${m}:${s}`;
+      }, 1000);
+    }
+
+    function renderSectionTabs() {
+      const secs = [...new Set(state.activeTest.questions.map(q => q.section))];
+      const currSec = state.activeTest.questions[state.qIndex].section;
+      document.getElementById("secTabs").innerHTML = secs.map(sec => `
+        <button class="sec-tab ${sec === currSec ? "active" : ""}" onclick="jumpToSection('${sec.replace(/'/g, "\\'")}')">${sec}</button>
+      `).join("");
+    }
+
+    function jumpToSection(sec) {
+      const idx = state.activeTest.questions.findIndex(q => q.section === sec);
+      if (idx !== -1) goToQ(idx);
+    }
+
+    function formatBilingual(str) {
+      const mode = document.getElementById("langSelect").value;
+      const match = str.match(/^(.*?)\s*\(([\u0A80-\u0AFF].*?)\)\s*$/);
+      if (!match) return str;
+      if (mode === "en") return match[1];
+      if (mode === "gu") return match[2];
+      return str;
+    }
+
+    function renderQuestion() {
+      const qs = state.activeTest.questions;
+      const item = qs[state.qIndex];
+      state.visited[state.qIndex] = true;
+
+      document.getElementById("qCounter").textContent = `Question ${state.qIndex + 1} of ${qs.length}`;
+      document.getElementById("markBtn").style.background = state.marked[state.qIndex] ? "#ede9fe" : "var(--bg)";
+      document.getElementById("qText").textContent = formatBilingual(item.q);
+
+      const letters = ["A", "B", "C", "D"];
+      document.getElementById("optList").innerHTML = item.options.map((opt, i) => {
+        let cls = "opt-card";
+        if (state.reviewMode) {
+          if (i === item.ans) cls += " correct";
+          else if (state.answers[state.qIndex] === i) cls += " wrong";
+        } else if (state.answers[state.qIndex] === i) {
+          cls += " selected";
+        }
+        return `
+          <button class="${cls}" onclick="selectOption(${i})">
+            <span class="opt-badge">${letters[i]}</span>
+            <span>${formatBilingual(opt)}</span>
+          </button>`;
+      }).join("");
+
+      renderSectionTabs();
+    }
+
+    function selectOption(i) {
+      if (state.reviewMode) return;
+      state.answers[state.qIndex] = i;
+      renderQuestion();
+    }
+
+    function clearResponse() {
+      if (state.reviewMode) return;
+      delete state.answers[state.qIndex];
+      renderQuestion();
+    }
+
+    function toggleMark() {
+      state.marked[state.qIndex] = !state.marked[state.qIndex];
+      renderQuestion();
+    }
+
+    function goToQ(idx) {
+      state.qIndex = idx;
+      toggleDrawer(false);
+      renderQuestion();
+    }
+
+    function prevQ() {
+      if (state.qIndex > 0) goToQ(state.qIndex - 1);
+    }
+
+    function nextQ() {
+      if (state.qIndex < state.activeTest.questions.length - 1) goToQ(state.qIndex + 1);
+    }
+
+    function toggleDrawer(open) {
+      const ov = document.getElementById("drawerOverlay");
+      if (!open) { ov.classList.remove("active"); return; }
+      ov.classList.add("active");
+      updatePalette();
+    }
+
+    function setPaletteFilter(f, btn) {
+      state.paletteFilter = f;
+      document.querySelectorAll(".p-filt").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      updatePalette();
+    }
+
+    function updatePalette() {
+      const qs = state.activeTest.questions;
+      let ans = 0, notAns = 0, unseen = 0, marked = 0;
+      const btns = [];
+
+      qs.forEach((_, i) => {
+        const hasAns = state.answers[i] !== undefined;
+        const isVis = !!state.visited[i];
+        const isMrk = !!state.marked[i];
+
+        if (hasAns) ans++;
+        else if (isVis) notAns++;
+        else unseen++;
+        if (isMrk) marked++;
+
+        if (state.paletteFilter === "ans" && !hasAns) return;
+        if (state.paletteFilter === "marked" && !isMrk) return;
+        if (state.paletteFilter === "unseen" && isVis) return;
+
+        let cls = "q-num";
+        if (isMrk) cls += " marked";
+        else if (hasAns) cls += " ans";
+        else if (isVis) cls += " notans";
+        if (i === state.qIndex) cls += " curr";
+
+        btns.push(`<button class="${cls}" onclick="goToQ(${i})">${i + 1}</button>`);
+      });
+
+      document.getElementById("cntAns").textContent = ans;
+      document.getElementById("cntNotAns").textContent = notAns;
+      document.getElementById("cntUnseen").textContent = unseen;
+      document.getElementById("cntMarked").textContent = marked;
+      document.getElementById("qGrid").innerHTML = btns.join("");
+    }
+
+    function pauseTest() {
+      clearInterval(state.timerInt);
+      toggleDrawer(false);
+      document.getElementById("cbtScreen").classList.remove("active");
+    }
+
+    function submitTest() {
+      clearInterval(state.timerInt);
+      toggleDrawer(false);
+      const qs = state.activeTest.questions;
+      let right = 0, wrong = 0, skip = 0;
+      qs.forEach((q, i) => {
+        if (state.answers[i] === undefined) skip++;
+        else if (state.answers[i] === q.ans) right++;
+        else wrong++;
+      });
+      const score = (right * 2) - (wrong * 0.5);
+      document.getElementById("scoreTestTitle").textContent = state.activeTest.title;
+      document.getElementById("scoreBig").textContent = `${score} / ${qs.length * 2}`;
+      document.getElementById("scoreStats").textContent = `✅ Correct: ${right}  |  ❌ Wrong: ${wrong}  |  ⏭ Skipped: ${skip}`;
+      document.getElementById("scoreModal").classList.add("active");
+    }
+
+    function closeScoreToHome() {
+      document.getElementById("scoreModal").classList.remove("active");
+      document.getElementById("cbtScreen").classList.remove("active");
+    }
+
+    function reviewSolutions() {
+      document.getElementById("scoreModal").classList.remove("active");
+      state.reviewMode = true;
+      state.qIndex = 0;
+      document.getElementById("reviewBanner").style.display = "block";
+      renderQuestion();
+    }
+
+    function openProModal() { document.getElementById("proModal").classList.add("active"); }
+    function openLoginModal() {
+      document.getElementById("stuNameInp").value = state.userName === "Student Guest" ? "" : state.userName;
+      document.getElementById("stuTargetInp").value = state.targetExam;
+      document.getElementById("loginModal").classList.add("active");
+    }
+    function closeModals() {
+      document.querySelectorAll(".modal-bg").forEach(m => m.classList.remove("active"));
+    }
+
+    function copyUPI() {
+      navigator.clipboard.writeText(document.getElementById("upiIdText").textContent);
+      alert("UPI ID copied! Pay ₹99 and enter UTR below.");
+    }
+
+    function sendUtrWhatsApp() {
+      const utr = document.getElementById("utrInput").value.trim();
+      if (!/^\d{12}$/.test(utr)) {
+        alert("Please enter a valid 12-digit UPI UTR number first.");
+        return;
+      }
+      const msg = `Hello MockMantra!%0A*Name:* ${encodeURIComponent(state.userName)}%0A*Plan:* ${encodeURIComponent(selectedPlan.name)} (₹${selectedPlan.price})%0A*UPI UTR:* ${utr}%0APlease verify my payment and send Activation Key.`;
+      window.open(`https://wa.me/916352746147?text=${msg}`, "_blank");
+    }
+
+    const VALID_KEYS = {
+      "MM25TRIAL": "Trial Pack (15 Days)",
+      "MM199MON": "Monthly Plan (30 Days)",
+      "MM299PRO": "Monthly Pro (30 Days)",
+      "MM399PASS": "Exam Season Pass (Till Exam & ACPC)"
+    };
+
+    function verifyProPayment() {
+      const key = document.getElementById("keyInput").value.trim().toUpperCase();
+      if (VALID_KEYS[key]) {
+        state.isPro = true;
+        localStorage.setItem("mm_pro", "true");
+        localStorage.setItem("mm_plan", VALID_KEYS[key]);
+        updateProUI();
+        closeModals();
+        renderHome();
+        alert("🎉 Activated: " + VALID_KEYS[key] + "! All Pro Mock Tests are now unlocked.");
+      } else {
+        alert("Invalid Activation Key! Please pay via UPI and tap \"Send UTR on WhatsApp for Key\" to get your key.");
+      }
+    }
+
+    function saveProfile() {
+      const n = document.getElementById("stuNameInp").value.trim();
+      const t = document.getElementById("stuTargetInp").value;
+      if (n) { state.userName = n; localStorage.setItem("mm_name", n); }
+      state.targetExam = t; localStorage.setItem("mm_target", t);
+      updateProUI();
+      closeModals();
+      renderHome();
+    }
+
+    
+    const PLANS = [
+      { id: "free", name: "Free", price: 0, oldPrice: null, validity: "Lifetime", perks: "5 Free Mock Tests", badge: "ACTIVE" },
+      { id: "trial", name: "Trial Pack", price: 25, oldPrice: null, validity: "15 Days", perks: "5 Full Mock Tests", badge: "STARTER" },
+      { id: "monthly", name: "Monthly", price: 199, oldPrice: null, validity: "30 Days", perks: "25 Mock Tests + Gujarat Rank", badge: "POPULAR" },
+      { id: "monthly_pro", name: "Monthly Pro", price: 299, oldPrice: null, validity: "30 Days", perks: "50+ Mocks + Old Papers + Notes PDF", badge: "PRO" },
+      { id: "season", name: "Exam Season Pass", price: 399, oldPrice: 499, validity: "Till Exam & ACPC", perks: "Unlimited Mocks (DDCET + GUJCET) + All Notes + Rank & College Predictor", badge: "🔥 LAUNCH OFFER" }
+    ];
+    let selectedPlan = PLANS[4];
+
+    function renderPlans() {
+      const box = document.getElementById("planCards");
+      if (!box) return;
+      box.innerHTML = PLANS.map(p => {
+        const isSel = selectedPlan.id === p.id;
+        return `
+          <div onclick="selectPlan('${p.id}')" style="border:1.5px solid ${isSel ? "var(--primary)" : "var(--border)"};background:${isSel ? "rgba(79,70,229,0.08)" : "var(--bg)"};border-radius:12px;padding:10px 12px;cursor:pointer;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <div>
+                <strong style="font-size:14px;">${p.name}</strong>
+                <span style="font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;background:rgba(245,158,11,0.18);color:#d97706;margin-left:4px;">${p.badge}</span>
+              </div>
+              <div style="text-align:right;">
+                ${p.oldPrice ? `<span style="text-decoration:line-through;font-size:11px;color:var(--muted);margin-right:4px;">₹${p.oldPrice}</span>` : ""}
+                <strong style="font-size:15px;color:var(--primary);">₹${p.price}</strong>
+                <div style="font-size:10px;color:var(--muted);font-weight:700;">${p.validity}</div>
+              </div>
+            </div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px;">✓ ${p.perks}</div>
+          </div>`;
+      }).join("");
+
+      const sec = document.getElementById("upiPaySection");
+      if (selectedPlan.price === 0) {
+        sec.style.display = "none";
+      } else {
+        sec.style.display = "block";
+        document.getElementById("selectedPlanLabel").textContent = `SELECTED: ${selectedPlan.name.toUpperCase()} — ₹${selectedPlan.price} (${selectedPlan.validity.toUpperCase()})`;
+        const link = document.getElementById("upiDeepLink");
+        link.textContent = `⚡ Pay ₹${selectedPlan.price} Now`;
+        link.href = `upi://pay?pa=Aryan.parmar3@ibl&pn=MockMantra&am=${selectedPlan.price}.00&cu=INR&tn=${encodeURIComponent(selectedPlan.name)}`;
+      }
+    }
+
+    function selectPlan(id) {
+      selectedPlan = PLANS.find(p => p.id === id) || PLANS[4];
+      renderPlans();
+    }
+
+    const _origOpenPro = openProModal;
+    openProModal = function() {
+      renderPlans();
+      _origOpenPro();
+    };
+
+    init();
+  </script>
+</body>
+</html>
