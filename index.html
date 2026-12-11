@@ -3216,6 +3216,10 @@ function mmOpenSupportWA() {
     box.innerHTML = `
       <h4>AI Mock Test Creator</h4>
       <div class="mm-acm-grid">
+      <div id="mm-acm-key-row" class="mm-acm-full" style="display:flex;gap:6px;align-items:center;">
+        <input id="mm-acm-key-inp" class="mm-acm-in" type="password" placeholder="Paste Gemini API Key here" style="flex:1;" />
+        <button id="mm-acm-key-save" type="button" style="padding:8px 12px;border-radius:9px;border:none;background:#334155;color:#fff;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;">Save Key</button>
+      </div>
         <div>
           <label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px;">Category</label>
           <select id="mm-acm-cat" class="mm-acm-in">
@@ -3248,6 +3252,22 @@ function mmOpenSupportWA() {
     `;
 
     host.prepend(box);
+
+    
+    const keyInp = box.querySelector("#mm-acm-key-inp");
+    const keySaveBtn = box.querySelector("#mm-acm-key-save");
+    const badgeEl = box.querySelector(".mm-acm-badge");
+    if (keyInp) {
+      keyInp.value = mmGetEffectiveGeminiKey();
+    }
+    if (keySaveBtn && keyInp) {
+      keySaveBtn.addEventListener("click", () => {
+        const val = (keyInp.value || "").trim();
+        localStorage.setItem("mm_gemini_api_key", val);
+        if (badgeEl) badgeEl.textContent = val ? "AI Connected" : "PDF AI Ready";
+        status.textContent = val ? "API Key saved in browser storage." : "API Key cleared.";
+      });
+    }
 
     const catSel = box.querySelector("#mm-acm-cat");
     const examInp = box.querySelector("#mm-acm-exam");
