@@ -3321,5 +3321,19 @@ function mmOpenSupportWA() {
 })();
 </script>
 <!-- MM_CAT_MOCK_E -->
+<!-- MM_PASS_GUARD_S -->
+<script id="mm-pass-activation-guard">
+(function mmPassActivationGuard() {
+  const origAlert = window.alert ? window.alert.bind(window) : null;
+  window.alert = function(msg) {
+    const s = String(msg || "");
+    if (/(pass|trial\s*pack|pro).*activated/i.test(s) && localStorage.getItem("mm_payment_verified") !== "true") {
+      return;
+    }
+    if (origAlert) origAlert(s);
+  };
+})();
+</script>
+<!-- MM_PASS_GUARD_E -->
 </body>
 </html>
