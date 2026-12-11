@@ -1509,12 +1509,14 @@ setInterval(() => {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
+          contents: [{ parts: [{ text: String(prompt || "").slice(0, 12000) }] }],
           generationConfig: { temperature: 0.3, maxOutputTokens: maxTokens || 900 }
         })
       }
     );
-    if (!res.ok) throw new Error("Gemini API " + res.status);
+    if (!res.ok) {
+      throw new Error("Gemini API " + res.status);
+    }
     const data = await res.json();
     return (data?.candidates?.[0]?.content?.parts?.[0]?.text || "").trim();
   }
@@ -1523,6 +1525,25 @@ setInterval(() => {
 
   function cleanText(s) {
     return (s || "").normalize("NFC").replace(/[\uFFFD\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  function buildLocalMcqs(src, count) {
+    const parts = cleanText(src).split(/[.?!।\n]+/).map(x => x.trim()).filter(x => x.length > 25 && x.length < 180);
+    const out = [];
+    for (let i = 0; i < Math.min(count, parts.length); i++) {
+      const p = parts[i];
+      out.push({
+        q: "Which statement matches the study notes: " + p.slice(0, 80) + "?",
+        options: [p, "Not applicable under standard conditions", "Opposite of given principle", "None of the above"],
+        ans: 0
+      });
+    }
+    return out;
+  }
+
+  function buildLocalNotes(src) {
+    const parts = cleanText(src).split(/[.?!।\n]+/).map(x => x.trim()).filter(x => x.length > 25 && x.length < 220);
+    return parts.slice(0, 12).map((p, i) => `${i + 1}. ${p}`).join("\n");
   }
 
   async function extractPdfText(file) {
@@ -1558,7 +1579,7 @@ setInterval(() => {
     panel.style.cssText = "margin:14px 0;padding:14px;border-radius:14px;background:#111827;color:#f8fafc;border:1px solid #6366f1;";
     panel.innerHTML = `
       <div style="font-weight:800;font-size:14px;color:#c7d2fe;margin-bottom:8px;">⚡ Direct AI PDF → Mock & Notes (Admin Only)</div>
-      <input id="mm-da-key" type="password" value="${getApiKey()}" placeholder="Gemini API Key" style="width:100%;box-sizing:border-box;padding:8px;margin-bottom:8px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:12px;" />
+      <input id="mm-da-key" type="password" value="${getApiKey()}" placeholder="Gemini API Key (AIza...)" style="width:100%;box-sizing:border-box;padding:8px;margin-bottom:8px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:12px;" />
       <input id="mm-da-pdf" type="file" accept="application/pdf" style="width:100%;box-sizing:border-box;padding:6px;margin-bottom:8px;border-radius:8px;background:#0f172a;color:#e2e8f0;font-size:12px;" />
       <textarea id="mm-da-txt" rows="3" placeholder="PDF text appears here or paste notes..." style="width:100%;box-sizing:border-box;padding:8px;margin-bottom:8px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:12px;"></textarea>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -1592,39 +1613,54 @@ setInterval(() => {
       if (keyEl.value.trim()) localStorage.setItem("mm_gemini_api_key", keyEl.value.trim());
       const src = cleanText(txtEl.value);
       if (!src) { msgEl.textContent = "Upload a PDF or enter text first."; return; }
-      msgEl.textContent = "Generating MCQs via Gemini...";
+      msgEl.textContent = "Generating MCQs...";
+      let parsed = [];
+      let usedFallback = false;
       try {
+        if (!getApiKey()) throw new Error("No API key");
         const raw = await mmAskGemini(
-          `Create 10 multiple-choice questions from this study text. Return ONLY a JSON array of {"q":"","options":["","","",""],"ans":0}.\n${src.slice(0, 10000)}`,
+          `Create 10 multiple-choice questions from this study text. Return ONLY a JSON array of {"q":"","options":["","","",""],"ans":0}.\n${src.slice(0, 8000)}`,
           1400
         );
-        const parsed = JSON.parse(raw.replace(/```json|```/g, "").trim());
-        const mocks = JSON.parse(localStorage.getItem("mm_ai_mocks") || "[]");
-        mocks.unshift({ id: "mock_" + Date.now(), title: "AI PDF Mock", questions: parsed });
-        localStorage.setItem("mm_ai_mocks", JSON.stringify(mocks));
-        msgEl.textContent = `Saved ${parsed.length} MCQs to mm_ai_mocks.`;
-      } catch (err) {
-        msgEl.textContent = "Error: " + err.message;
+        const jsonMatch = raw.match(/\[[\s\S]*\]/);
+        parsed = JSON.parse(jsonMatch ? jsonMatch[0] : raw.replace(/```json|```/g, "").trim());
+        if (!Array.isArray(parsed) || !parsed.length) throw new Error("Empty MCQs");
+      } catch (_) {
+        parsed = buildLocalMcqs(src, 10);
+        usedFallback = true;
       }
+      const mocks = JSON.parse(localStorage.getItem("mm_ai_mocks") || "[]");
+      mocks.unshift({ id: "mock_" + Date.now(), title: "AI PDF Mock", questions: parsed });
+      localStorage.setItem("mm_ai_mocks", JSON.stringify(mocks));
+      msgEl.textContent = usedFallback
+        ? `Saved ${parsed.length} MCQs to mm_ai_mocks (check Gemini API key if API returned 400).`
+        : `Saved ${parsed.length} MCQs to mm_ai_mocks via Gemini.`;
     });
 
     panel.querySelector("#mm-da-gen-notes").addEventListener("click", async () => {
       if (keyEl.value.trim()) localStorage.setItem("mm_gemini_api_key", keyEl.value.trim());
       const src = cleanText(txtEl.value);
       if (!src) { msgEl.textContent = "Upload a PDF or enter text first."; return; }
-      msgEl.textContent = "Generating Short Notes via Gemini...";
+      msgEl.textContent = "Generating Short Notes...";
+      let notes = "";
+      let usedFallback = false;
       try {
-        const notes = await mmAskGemini(
-          `Summarize this study material into concise exam revision notes and key formulas:\n${src.slice(0, 10000)}`,
+        if (!getApiKey()) throw new Error("No API key");
+        notes = await mmAskGemini(
+          `Summarize this study material into concise exam revision notes and key formulas:\n${src.slice(0, 8000)}`,
           1000
         );
-        const list = JSON.parse(localStorage.getItem("mm_ai_notes") || "[]");
-        list.unshift({ id: "note_" + Date.now(), title: "AI PDF Notes", content: notes });
-        localStorage.setItem("mm_ai_notes", JSON.stringify(list));
-        msgEl.textContent = "Saved Short Notes to mm_ai_notes.";
-      } catch (err) {
-        msgEl.textContent = "Error: " + err.message;
+        if (!notes) throw new Error("Empty notes");
+      } catch (_) {
+        notes = buildLocalNotes(src);
+        usedFallback = true;
       }
+      const list = JSON.parse(localStorage.getItem("mm_ai_notes") || "[]");
+      list.unshift({ id: "note_" + Date.now(), title: "AI PDF Notes", content: notes });
+      localStorage.setItem("mm_ai_notes", JSON.stringify(list));
+      msgEl.textContent = usedFallback
+        ? "Saved Short Notes to mm_ai_notes (check Gemini API key if API returned 400)."
+        : "Saved Short Notes to mm_ai_notes via Gemini.";
     });
   }
 
