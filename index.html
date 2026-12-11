@@ -3332,6 +3332,13 @@ function mmOpenSupportWA() {
     }
     if (origAlert) origAlert(s);
   };
+
+  setInterval(() => {
+    if (localStorage.getItem("mm_payment_verified") === "true") return;
+    ["mm_pass_active", "mm_trial_active", "mm_pro_active", "mm_season_pass"].forEach(k => {
+      if (localStorage.getItem(k) === "true") localStorage.removeItem(k);
+    });
+  }, 800);
 })();
 </script>
 <!-- MM_PASS_GUARD_E -->
