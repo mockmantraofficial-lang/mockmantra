@@ -3126,6 +3126,12 @@ function mmOpenSupportWA() {
 </style>
 <script id="mm-ai-cat-mock-js">
 (function mmAiCategoryMockCreator() {
+  
+  function mmGetEffectiveGeminiKey() {
+    const k = mmGetEffectiveGeminiKey();
+    return k || MM_DEFAULT_GEMINI_KEY;
+  }
+
   const CATS = [
     { cat: "DDCET", exam: "DDCET (GTU)" },
     { cat: "GUJCET", exam: "GUJCET Prep" },
@@ -3150,7 +3156,7 @@ function mmOpenSupportWA() {
   }
 
   async function generateAiQuestions(category, examName, title, count, topicOrText) {
-    const key = (localStorage.getItem("mm_gemini_api_key") || "").trim();
+    const key = mmGetEffectiveGeminiKey();
     if (key) {
       const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(key);
       const prompt = [
