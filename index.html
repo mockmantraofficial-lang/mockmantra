@@ -3070,5 +3070,226 @@ function mmOpenSupportWA() {
 })();
 </script>
 <!-- MM_ROLE_SAFE_AI_E -->
+<!-- MM_CAT_MOCK_S -->
+<style id="mm-ai-cat-mock-css">
+  #mm-ai-cat-mock-box {
+    margin: 14px 0;
+    padding: 14px;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #111827, #1e1b4b);
+    border: 1px solid rgba(129, 140, 248, 0.5);
+    color: #f8fafc;
+  }
+  #mm-ai-cat-mock-box h4 {
+    margin: 0 0 10px;
+    font-size: 14px;
+    font-weight: 800;
+    color: #c7d2fe;
+  }
+  .mm-acm-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .mm-acm-in {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: #0f172a;
+    color: #ffffff;
+    font-size: 12px;
+  }
+  .mm-acm-full {
+    grid-column: 1 / -1;
+  }
+  #mm-acm-ai-btn {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 9px;
+    border: none;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+  #mm-acm-status {
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #a5b4fc;
+  }
+</style>
+<script id="mm-ai-cat-mock-js">
+(function mmAiCategoryMockCreator() {
+  const CATS = [
+    { cat: "DDCET", exam: "DDCET (GTU)" },
+    { cat: "GUJCET", exam: "GUJCET Prep" },
+    { cat: "SSC", exam: "SSC CGL & CHSL" },
+    { cat: "RRB", exam: "RRB NTPC / Group D" },
+    { cat: "JEE", exam: "JEE Main & Adv" },
+    { cat: "GATE", exam: "GATE & Technical" }
+  ];
+
+  function findFormHost() {
+    const headings = Array.from(document.querySelectorAll("div, h2, h3, h4, p, label")).filter(el => {
+      const t = (el.textContent || "").trim();
+      return t.includes("Add Question to Mock Test") && t.length < 140;
+    });
+    if (!headings.length) return null;
+    let cur = headings[0];
+    for (let i = 0; i < 4 && cur && cur.parentElement; i++) {
+      cur = cur.parentElement;
+      if (cur.querySelectorAll("input, textarea, select").length >= 4) return cur;
+    }
+    return headings[0].parentElement;
+  }
+
+  async function generateAiQuestions(category, examName, title, count, topicOrText) {
+    const key = (localStorage.getItem("mm_gemini_api_key") || "").trim();
+    if (key) {
+      const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(key);
+      const prompt = [
+        `Generate ${count} MCQs for category "${category}", exam "${examName}", test title "${title}".`,
+        topicOrText ? `Base content/topic:\n${topicOrText.slice(0, 7000)}` : `Create standard exam-level questions for ${examName}.`,
+        `Return ONLY a JSON array of objects: [{"q":"question","options":["optA","optB","optC","optD"],"ans":0}]`
+      ].join("\n");
+
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.3, maxOutputTokens: 1600 }
+        })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const raw = (data?.candidates?.[0]?.content?.parts?.[0]?.text || "").trim();
+        const match = raw.match(/\[[\s\S]*\]/);
+        const parsed = JSON.parse(match ? match[0] : raw.replace(/```json|```/g, "").trim());
+        if (Array.isArray(parsed) && parsed.length) return parsed.slice(0, count);
+      }
+    }
+
+    const list = [];
+    for (let i = 1; i <= count; i++) {
+      list.push({
+        q: `${title} (${category}) - Question ${i}: Key concept in ${examName}?`,
+        options: ["Primary exam principle", "Incorrect statement", "Zero-value boundary case", "None of the above"],
+        ans: 0
+      });
+    }
+    return list;
+  }
+
+  function saveAiMockByCategory(mockRecord) {
+    const byCatKey = "mm_ai_mocks_by_category_v1";
+    const catMap = JSON.parse(localStorage.getItem(byCatKey) || "{}");
+    if (!Array.isArray(catMap[mockRecord.category])) catMap[mockRecord.category] = [];
+    catMap[mockRecord.category].unshift(mockRecord);
+    localStorage.setItem(byCatKey, JSON.stringify(catMap));
+
+    const allKey = "mm_ai_generated_mocks_v1";
+    const allList = JSON.parse(localStorage.getItem(allKey) || "[]");
+    allList.unshift(mockRecord);
+    localStorage.setItem(allKey, JSON.stringify(allList));
+  }
+
+  function mountAiCatBox() {
+    if (document.getElementById("mm-ai-cat-mock-box")) return;
+    const host = findFormHost();
+    if (!host) return;
+
+    const box = document.createElement("div");
+    box.id = "mm-ai-cat-mock-box";
+    box.innerHTML = `
+      <h4>AI Mock Test Creator</h4>
+      <div class="mm-acm-grid">
+        <div>
+          <label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px;">Category</label>
+          <select id="mm-acm-cat" class="mm-acm-in">
+            ${CATS.map(c => `<option value="${c.cat}">${c.cat}</option>`).join("")}
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px;">Exam Name</label>
+          <input id="mm-acm-exam" class="mm-acm-in" type="text" value="DDCET (GTU)" />
+        </div>
+        <div class="mm-acm-full">
+          <label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px;">Exam Test Title</label>
+          <input id="mm-acm-title" class="mm-acm-in" type="text" placeholder="e.g. DDCET Full Mock 3 or RRB NTPC Mock 1" />
+        </div>
+        <div>
+          <label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px;">Time (Minutes)</label>
+          <input id="mm-acm-time" class="mm-acm-in" type="number" min="5" max="300" value="60" />
+        </div>
+        <div>
+          <label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px;">Ketla Questions</label>
+          <input id="mm-acm-qcount" class="mm-acm-in" type="number" min="1" max="100" value="15" />
+        </div>
+        <div class="mm-acm-full">
+          <label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px;">Topic / Notes (Optional)</label>
+          <input id="mm-acm-topic" class="mm-acm-in" type="text" placeholder="e.g. Basic Electrical, Reasoning, General Science..." />
+        </div>
+      </div>
+      <button id="mm-acm-ai-btn" type="button">Generate AI Mock Test</button>
+      <div id="mm-acm-status"></div>
+    `;
+
+    host.prepend(box);
+
+    const catSel = box.querySelector("#mm-acm-cat");
+    const examInp = box.querySelector("#mm-acm-exam");
+    const titleInp = box.querySelector("#mm-acm-title");
+    const timeInp = box.querySelector("#mm-acm-time");
+    const qInp = box.querySelector("#mm-acm-qcount");
+    const topicInp = box.querySelector("#mm-acm-topic");
+    const btn = box.querySelector("#mm-acm-ai-btn");
+    const status = box.querySelector("#mm-acm-status");
+
+    catSel.addEventListener("change", () => {
+      const found = CATS.find(x => x.cat === catSel.value);
+      if (found) examInp.value = found.exam;
+    });
+
+    btn.addEventListener("click", async () => {
+      const category = catSel.value;
+      const examName = (examInp.value || category).trim();
+      const title = (titleInp.value || `${category} AI Mock Test`).trim();
+      const durationMins = Math.max(5, parseInt(timeInp.value || "60", 10));
+      const count = Math.max(1, Math.min(100, parseInt(qInp.value || "15", 10)));
+      const topic = (topicInp.value || "").trim();
+
+      btn.disabled = true;
+      status.textContent = `Creating ${count} AI MCQs for ${category}...`;
+
+      const questions = await generateAiQuestions(category, examName, title, count, topic);
+      const record = {
+        id: "ai_mock_" + category.toLowerCase() + "_" + Date.now(),
+        category,
+        exam: examName,
+        title,
+        durationMins,
+        totalQuestions: questions.length,
+        questions,
+        createdAt: new Date().toISOString()
+      };
+
+      saveAiMockByCategory(record);
+      btn.disabled = false;
+      status.textContent = `Saved "${title}" (${questions.length} Qs • ${durationMins} mins) in ${category}.`;
+    });
+  }
+
+  mountAiCatBox();
+  setInterval(mountAiCatBox, 1000);
+})();
+</script>
+<!-- MM_CAT_MOCK_E -->
 </body>
 </html>
