@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -3071,253 +3071,69 @@ function mmOpenSupportWA() {
 </script>
 <!-- MM_ROLE_SAFE_AI_E -->
 <!-- MM_CAT_MOCK_S -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style id="mm-ai-cat-mock-css">
-  #mm-ai-cat-mock-box {
-    margin: 14px 0;
-    padding: 14px;
-    border-radius: 14px;
-    background: linear-gradient(145deg, #111827, #1e1b4b);
-    border: 1px solid rgba(129, 140, 248, 0.5);
-    color: #f8fafc;
-  }
-  #mm-ai-cat-mock-box h4 {
-    margin: 0 0 10px;
-    font-size: 14px;
-    font-weight: 800;
-    color: #c7d2fe;
-  }
-  .mm-acm-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-bottom: 8px;
-  }
-  .mm-acm-in {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 8px 10px;
-    border-radius: 9px;
-    border: 1px solid rgba(148, 163, 184, 0.35);
-    background: #0f172a;
-    color: #ffffff;
-    font-size: 12px;
-  }
-  .mm-acm-full {
-    grid-column: 1 / -1;
-  }
-  #mm-acm-ai-btn {
-    width: 100%;
-    padding: 10px 12px;
-    border-radius: 9px;
-    border: none;
-    background: linear-gradient(135deg, #6366f1, #8b5cf6);
-    color: #ffffff;
-    font-size: 12.5px;
-    font-weight: 800;
-    cursor: pointer;
-    margin-top: 4px;
-  }
-  #mm-acm-status {
-    margin-top: 8px;
-    font-size: 12px;
-    font-weight: 700;
-    color: #a5b4fc;
-  }
+  #mm-ai-cat-mock-box { margin:14px 0; padding:14px; border-radius:14px; background:linear-gradient(145deg,#111827,#1e1b4b); border:1px solid rgba(129,140,248,0.5); color:#f8fafc; }
+  #mm-ai-cat-mock-box h4 { margin:0 0 10px; font-size:14px; font-weight:800; color:#c7d2fe; }
+  .mm-acm-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
+  .mm-acm-in { width:100%; box-sizing:border-box; padding:8px 10px; border-radius:9px; border:1px solid rgba(148,163,184,0.35); background:#0f172a; color:#fff; font-size:12px; }
+  .mm-acm-full { grid-column:1 / -1; }
+  .mm-acm-btns { display:flex; gap:8px; margin-top:4px; }
+  .mm-acm-btn { flex:1; padding:10px 12px; border-radius:9px; border:none; color:#fff; font-size:12px; font-weight:800; cursor:pointer; }
+  #mm-acm-ai-btn { background:linear-gradient(135deg,#6366f1,#8b5cf6); }
+  #mm-acm-notes-btn { background:linear-gradient(135deg,#059669,#10b981); }
+  #mm-acm-status { margin-top:8px; font-size:12px; font-weight:700; color:#a5b4fc; }
+  #mm-acm-preview { margin-top:8px; padding:8px 10px; border-radius:9px; background:rgba(15,23,42,0.92); border:1px solid rgba(129,140,248,0.25); font-size:11.5px; line-height:1.45; max-height:170px; overflow-y:auto; white-space:pre-wrap; display:none; }
 </style>
 <script id="mm-ai-cat-mock-js">
 (function mmAiCategoryMockCreator() {
-  
-  function mmGetEffectiveGeminiKey() {
-    const k = mmGetEffectiveGeminiKey();
-    return k || MM_DEFAULT_GEMINI_KEY;
+  if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  function mmGetEffectiveGeminiKey() { return (localStorage.getItem("mm_gemini_api_key") || localStorage.getItem("mm_gemini_key") || "").trim(); }
+  const CATS = [{cat:"DDCET",exam:"DDCET (GTU)"},{cat:"GUJCET",exam:"GUJCET Prep"},{cat:"SSC",exam:"SSC CGL & CHSL"},{cat:"RRB",exam:"RRB NTPC / Group D"},{cat:"JEE",exam:"JEE Main & Adv"},{cat:"GATE",exam:"GATE & Technical"}];
+  let pdfExtractedText = "";
+  async function extractPdfText(file) {
+    const buf = await file.arrayBuffer();
+    if (!window.pdfjsLib) throw new Error("PDF reader loading, try again");
+    const pdf = await pdfjsLib.getDocument({data:buf}).promise;
+    let out = "";
+    for (let p = 1; p <= Math.min(pdf.numPages, 25); p++) { const pg = await pdf.getPage(p); const tc = await pg.getTextContent(); out += tc.items.map(i => i.str).join(" ") + "\n"; }
+    return out.replace(/\s+/g, " ").trim();
   }
-
-  const CATS = [
-    { cat: "DDCET", exam: "DDCET (GTU)" },
-    { cat: "GUJCET", exam: "GUJCET Prep" },
-    { cat: "SSC", exam: "SSC CGL & CHSL" },
-    { cat: "RRB", exam: "RRB NTPC / Group D" },
-    { cat: "JEE", exam: "JEE Main & Adv" },
-    { cat: "GATE", exam: "GATE & Technical" }
-  ];
-
   function findFormHost() {
-    const headings = Array.from(document.querySelectorAll("div, h2, h3, h4, p, label")).filter(el => {
-      const t = (el.textContent || "").trim();
-      return t.includes("Add Question to Mock Test") && t.length < 140;
-    });
-    if (!headings.length) return null;
-    let cur = headings[0];
-    for (let i = 0; i < 4 && cur && cur.parentElement; i++) {
-      cur = cur.parentElement;
-      if (cur.querySelectorAll("input, textarea, select").length >= 4) return cur;
-    }
-    return headings[0].parentElement;
+    const hds = Array.from(document.querySelectorAll("div,h2,h3,h4,p,label")).filter(el => (el.textContent||"").includes("Add Question to Mock Test") && (el.textContent||"").length < 140);
+    if (!hds.length) return null;
+    let cur = hds[0];
+    for (let i = 0; i < 4 && cur && cur.parentElement; i++) { cur = cur.parentElement; if (cur.querySelectorAll("input,textarea,select").length >= 4) return cur; }
+    return hds[0].parentElement;
   }
-
-  async function generateAiQuestions(category, examName, title, count, topicOrText) {
-    const key = mmGetEffectiveGeminiKey();
-    if (key) {
-      const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(key);
-      const prompt = [
-        `Generate ${count} MCQs for category "${category}", exam "${examName}", test title "${title}".`,
-        topicOrText ? `Base content/topic:\n${topicOrText.slice(0, 7000)}` : `Create standard exam-level questions for ${examName}.`,
-        `Return ONLY a JSON array of objects: [{"q":"question","options":["optA","optB","optC","optD"],"ans":0}]`
-      ].join("\n");
-
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.3, maxOutputTokens: 1600 }
-        })
-      });
-      if (res.ok) {
-        const data = await res.json();
-        const raw = (data?.candidates?.[0]?.content?.parts?.[0]?.text || "").trim();
-        const match = raw.match(/\[[\s\S]*\]/);
-        const parsed = JSON.parse(match ? match[0] : raw.replace(/```json|```/g, "").trim());
-        if (Array.isArray(parsed) && parsed.length) return parsed.slice(0, count);
-      }
-    }
-
-    const list = [];
-    for (let i = 1; i <= count; i++) {
-      list.push({
-        q: `${title} (${category}) - Question ${i}: Key concept in ${examName}?`,
-        options: ["Primary exam principle", "Incorrect statement", "Zero-value boundary case", "None of the above"],
-        ans: 0
-      });
-    }
-    return list;
+  async function generateAiQuestions(category, examName, title, count, src) {
+    const key = mmGetEffectiveGeminiKey(); if (!key) throw new Error("Paste & Save your Gemini API Key first!");
+    const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(key), { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({contents:[{parts:[{text:`Generate ${count} MCQs for ${category} (${examName}) - "${title}".\n${src ? src.slice(0,8000) : ""}\nReturn ONLY JSON array: [{"q":"...","options":["A","B","C","D"],"ans":0}]`}]}], generationConfig:{temperature:0.3, maxOutputTokens:1800}}) });
+    if (!res.ok) throw new Error("Gemini API Error (" + res.status + ")");
+    const data = await res.json(); const raw = (data?.candidates?.[0]?.content?.parts?.[0]?.text || "").trim();
+    const m = raw.match(/\[[\s\S]*\]/); const arr = JSON.parse(m ? m[0] : raw.replace(/```json|```/g,"").trim());
+    if (!Array.isArray(arr) || !arr.length) throw new Error("No MCQs returned"); return arr.slice(0, count);
   }
-
-  function saveAiMockByCategory(mockRecord) {
-    const byCatKey = "mm_ai_mocks_by_category_v1";
-    const catMap = JSON.parse(localStorage.getItem(byCatKey) || "{}");
-    if (!Array.isArray(catMap[mockRecord.category])) catMap[mockRecord.category] = [];
-    catMap[mockRecord.category].unshift(mockRecord);
-    localStorage.setItem(byCatKey, JSON.stringify(catMap));
-
-    const allKey = "mm_ai_generated_mocks_v1";
-    const allList = JSON.parse(localStorage.getItem(allKey) || "[]");
-    allList.unshift(mockRecord);
-    localStorage.setItem(allKey, JSON.stringify(allList));
+  async function generateAiNotes(category, examName, title, src) {
+    const key = mmGetEffectiveGeminiKey(); if (!key) throw new Error("Paste & Save your Gemini API Key first!");
+    const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(key), { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({contents:[{parts:[{text:`Create concise exam revision Short Notes for ${category} (${examName}) - "${title}" from:\n${src.slice(0,8000)}`}]}], generationConfig:{temperature:0.3, maxOutputTokens:1200}}) });
+    if (!res.ok) throw new Error("Gemini API Error (" + res.status + ")");
+    const data = await res.json(); return (data?.candidates?.[0]?.content?.parts?.[0]?.text || "").trim();
   }
-
   function mountAiCatBox() {
-    if (document.getElementById("mm-ai-cat-mock-box")) return;
-    const host = findFormHost();
-    if (!host) return;
-
-    const box = document.createElement("div");
-    box.id = "mm-ai-cat-mock-box";
-    box.innerHTML = `
-      <h4>AI Mock Test Creator</h4>
-      <div class="mm-acm-grid">
-      <div id="mm-acm-key-row" class="mm-acm-full" style="display:flex;gap:6px;align-items:center;">
-        <input id="mm-acm-key-inp" class="mm-acm-in" type="password" placeholder="Paste Gemini API Key here" style="flex:1;" />
-        <button id="mm-acm-key-save" type="button" style="padding:8px 12px;border-radius:9px;border:none;background:#334155;color:#fff;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;">Save Key</button>
-      </div>
-        <div>
-          <label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px;">Category</label>
-          <select id="mm-acm-cat" class="mm-acm-in">
-            ${CATS.map(c => `<option value="${c.cat}">${c.cat}</option>`).join("")}
-          </select>
-        </div>
-        <div>
-          <label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px;">Exam Name</label>
-          <input id="mm-acm-exam" class="mm-acm-in" type="text" value="DDCET (GTU)" />
-        </div>
-        <div class="mm-acm-full">
-          <label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px;">Exam Test Title</label>
-          <input id="mm-acm-title" class="mm-acm-in" type="text" placeholder="e.g. DDCET Full Mock 3 or RRB NTPC Mock 1" />
-        </div>
-        <div>
-          <label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px;">Time (Minutes)</label>
-          <input id="mm-acm-time" class="mm-acm-in" type="number" min="5" max="300" value="60" />
-        </div>
-        <div>
-          <label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px;">Ketla Questions</label>
-          <input id="mm-acm-qcount" class="mm-acm-in" type="number" min="1" max="100" value="15" />
-        </div>
-        <div id="mm-acm-pdf-wrap" class="mm-acm-full">
-          <label for="mm-acm-pdf" style="display:block;font-size:11px;color:#cbd5e1;font-weight:700;margin-bottom:4px;">Upload PDF (Mock &amp; Notes)</label>
-          <input id="mm-acm-pdf" class="mm-acm-in" type="file" accept=".pdf,application/pdf" style="display:block;opacity:1;visibility:visible;padding:7px;" />
-        </div>
-        <div class="mm-acm-full">
-          <label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px;">Topic / Notes (Optional)</label>
-          <input id="mm-acm-topic" class="mm-acm-in" type="text" placeholder="e.g. Basic Electrical, Reasoning, General Science..." />
-        </div>
-      </div>
-      <button id="mm-acm-ai-btn" type="button">Generate AI Mock Test</button>
-      <div id="mm-acm-status"></div>
-    `;
-
+    if (document.getElementById("mm-ai-cat-mock-box")) return; const host = findFormHost(); if (!host) return;
+    const box = document.createElement("div"); box.id = "mm-ai-cat-mock-box";
+    box.innerHTML = `<h4>AI Mock Test & Notes Creator (PDF)</h4><div class="mm-acm-grid"><div class="mm-acm-full" style="display:flex;gap:6px;"><input id="mm-acm-key-inp" class="mm-acm-in" type="password" placeholder="Paste Gemini API Key here" style="flex:1;" /><button id="mm-acm-key-save" type="button" style="padding:8px 12px;border-radius:9px;border:none;background:#334155;color:#fff;font-size:11.5px;font-weight:800;cursor:pointer;">Save Key</button></div><div><label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px;">Category</label><select id="mm-acm-cat" class="mm-acm-in">${CATS.map(c=>`<option value="${c.cat}">${c.cat}</option>`).join("")}</select></div><div><label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px;">Exam Name</label><input id="mm-acm-exam" class="mm-acm-in" type="text" value="DDCET (GTU)" /></div><div class="mm-acm-full"><label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px;">Exam Test Title</label><input id="mm-acm-title" class="mm-acm-in" type="text" placeholder="e.g. DDCET Full Mock 3" /></div><div><label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px;">Time (Mins)</label><input id="mm-acm-time" class="mm-acm-in" type="number" min="5" max="300" value="60" /></div><div><label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px;">Ketla Questions</label><input id="mm-acm-qcount" class="mm-acm-in" type="number" min="1" max="100" value="15" /></div><div class="mm-acm-full"><label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px;">Upload PDF (Mock &amp; Notes)</label><input id="mm-acm-pdf" class="mm-acm-in" type="file" accept=".pdf,application/pdf" style="padding:7px;" /></div><div class="mm-acm-full"><label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px;">PDF Text / Topic</label><textarea id="mm-acm-topic" class="mm-acm-in" rows="2" placeholder="Upload PDF above or enter topic/notes..."></textarea></div></div><div class="mm-acm-btns"><button id="mm-acm-ai-btn" class="mm-acm-btn" type="button">Generate AI Mock Test</button><button id="mm-acm-notes-btn" class="mm-acm-btn" type="button">Generate AI Notes</button></div><div id="mm-acm-status"></div><div id="mm-acm-preview"></div>`;
     host.prepend(box);
-
-    
-    const keyInp = box.querySelector("#mm-acm-key-inp");
-    const keySaveBtn = box.querySelector("#mm-acm-key-save");
-    const badgeEl = box.querySelector(".mm-acm-badge");
-    if (keyInp) {
-      keyInp.value = mmGetEffectiveGeminiKey();
-    }
-    if (keySaveBtn && keyInp) {
-      keySaveBtn.addEventListener("click", () => {
-        const val = (keyInp.value || "").trim();
-        localStorage.setItem("mm_gemini_api_key", val);
-        if (badgeEl) badgeEl.textContent = val ? "AI Connected" : "PDF AI Ready";
-        status.textContent = val ? "API Key saved in browser storage." : "API Key cleared.";
-      });
-    }
-
-    const catSel = box.querySelector("#mm-acm-cat");
-    const examInp = box.querySelector("#mm-acm-exam");
-    const titleInp = box.querySelector("#mm-acm-title");
-    const timeInp = box.querySelector("#mm-acm-time");
-    const qInp = box.querySelector("#mm-acm-qcount");
-    const topicInp = box.querySelector("#mm-acm-topic");
-    const btn = box.querySelector("#mm-acm-ai-btn");
-    const status = box.querySelector("#mm-acm-status");
-
-    catSel.addEventListener("change", () => {
-      const found = CATS.find(x => x.cat === catSel.value);
-      if (found) examInp.value = found.exam;
-    });
-
-    btn.addEventListener("click", async () => {
-      const category = catSel.value;
-      const examName = (examInp.value || category).trim();
-      const title = (titleInp.value || `${category} AI Mock Test`).trim();
-      const durationMins = Math.max(5, parseInt(timeInp.value || "60", 10));
-      const count = Math.max(1, Math.min(100, parseInt(qInp.value || "15", 10)));
-      const topic = (topicInp.value || "").trim();
-
-      btn.disabled = true;
-      status.textContent = `Creating ${count} AI MCQs for ${category}...`;
-
-      const questions = await generateAiQuestions(category, examName, title, count, topic);
-      const record = {
-        id: "ai_mock_" + category.toLowerCase() + "_" + Date.now(),
-        category,
-        exam: examName,
-        title,
-        durationMins,
-        totalQuestions: questions.length,
-        questions,
-        createdAt: new Date().toISOString()
-      };
-
-      saveAiMockByCategory(record);
-      btn.disabled = false;
-      status.textContent = `Saved "${title}" (${questions.length} Qs • ${durationMins} mins) in ${category}.`;
-    });
+    const keyInp = box.querySelector("#mm-acm-key-inp"), keySave = box.querySelector("#mm-acm-key-save"), catSel = box.querySelector("#mm-acm-cat"), examInp = box.querySelector("#mm-acm-exam"), titleInp = box.querySelector("#mm-acm-title"), timeInp = box.querySelector("#mm-acm-time"), qInp = box.querySelector("#mm-acm-qcount"), pdfInp = box.querySelector("#mm-acm-pdf"), topicInp = box.querySelector("#mm-acm-topic"), mockBtn = box.querySelector("#mm-acm-ai-btn"), notesBtn = box.querySelector("#mm-acm-notes-btn"), status = box.querySelector("#mm-acm-status"), preview = box.querySelector("#mm-acm-preview");
+    const savedK = mmGetEffectiveGeminiKey(); if (savedK) keyInp.value = savedK;
+    keySave.addEventListener("click", () => { const v = (keyInp.value||"").trim(); localStorage.setItem("mm_gemini_api_key", v); localStorage.setItem("mm_gemini_key", v); status.textContent = v ? "✅ API Key saved!" : "API Key cleared."; });
+    catSel.addEventListener("change", () => { const f = CATS.find(x => x.cat === catSel.value); if (f) examInp.value = f.exam; });
+    pdfInp.addEventListener("change", async (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; if (!titleInp.value.trim()) titleInp.value = f.name.replace(/\.pdf$/i,"").replace(/[_-]+/g," "); status.textContent = "⏳ Reading PDF..."; try { pdfExtractedText = await extractPdfText(f); topicInp.value = pdfExtractedText.slice(0,10000); status.textContent = `✅ PDF loaded (${pdfExtractedText.length} chars).`; } catch (err) { status.textContent = "❌ " + err.message; } });
+    mockBtn.addEventListener("click", async () => { const cat = catSel.value, exm = (examInp.value||cat).trim(), ttl = (titleInp.value||`${cat} AI Mock Test`).trim(), dur = Math.max(5, parseInt(timeInp.value||"60",10)), cnt = Math.max(1, Math.min(100, parseInt(qInp.value||"15",10))), src = (topicInp.value||pdfExtractedText||"").trim(); if (!src) { status.textContent = "Upload a PDF or enter topic first."; return; } mockBtn.disabled = true; status.textContent = `⏳ Generating ${cnt} MCQs...`; try { const questions = await generateAiQuestions(cat, exm, ttl, cnt, src); const rec = { id:"ai_mock_"+cat.toLowerCase()+"_"+Date.now(), category:cat, exam:exm, title:ttl, durationMins:dur, totalQuestions:questions.length, questions, createdAt:new Date().toISOString() }; const m = JSON.parse(localStorage.getItem("mm_ai_mocks_by_category_v1")||"{}"); m[cat] = [rec, ...(m[cat]||[])]; localStorage.setItem("mm_ai_mocks_by_category_v1", JSON.stringify(m)); if (typeof fbGet==="function" && typeof fbPut==="function") { const exL = (await fbGet("custom_mocks_db"))||[]; const arr = Array.isArray(exL)?exL:Object.values(exL); arr.unshift({id:rec.id, cat, title:ttl, questions}); await fbPut("custom_mocks_db", arr); } preview.style.display="block"; preview.textContent = questions.slice(0,3).map((q,i)=>`Q${i+1}: ${q.q}`).join("\n\n"); status.textContent = `✅ Saved "${ttl}" (${questions.length} Qs) in ${cat}!`; } catch (err) { status.textContent = "❌ " + err.message; } finally { mockBtn.disabled = false; } });
+    notesBtn.addEventListener("click", async () => { const cat = catSel.value, exm = (examInp.value||cat).trim(), ttl = (titleInp.value||`${cat} AI Notes`).trim(), src = (topicInp.value||pdfExtractedText||"").trim(); if (!src) { status.textContent = "Upload a PDF or enter topic first."; return; } notesBtn.disabled = true; status.textContent = "⏳ Generating AI Notes..."; try { const body = await generateAiNotes(cat, exm, ttl, src); if (typeof fbGet==="function" && typeof fbPut==="function") { const exL = (await fbGet("pyq_notes_db/"+cat))||[]; const arr = Array.isArray(exL)?exL:Object.values(exL); arr.unshift({id:"ai_note_"+Date.now(), type:"NOTES", title:ttl, sub:exm+" • AI Short Notes", pdfUrl:"", body}); await fbPut("pyq_notes_db/"+cat, arr); if (typeof loadRemotePyq==="function") await loadRemotePyq(); } preview.style.display="block"; preview.textContent = body; status.textContent = `✅ Published Short Notes "${ttl}" in ${cat}!`; } catch (err) { status.textContent = "❌ " + err.message; } finally { notesBtn.disabled = false; } });
   }
-
-  mountAiCatBox();
-  setInterval(mountAiCatBox, 1000);
+  mountAiCatBox(); setInterval(mountAiCatBox, 1000);
 })();
 </script>
 <!-- MM_CAT_MOCK_E -->
@@ -3344,3 +3160,4 @@ function mmOpenSupportWA() {
 <!-- MM_PASS_GUARD_E -->
 </body>
 </html>
+
