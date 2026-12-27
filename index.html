@@ -3132,9 +3132,7 @@ function mmOpenSupportWA() {
     return k || MM_DEFAULT_GEMINI_KEY;
   }
 
-  const CATS = [
-    { cat: "DDCET", exam: "DDCET (GTU)" },
-  ];
+  const CATS = [{cat:"DDCET",exam:"DDCET (GTU)"}];
 
   function findFormHost() {
     const headings = Array.from(document.querySelectorAll("div, h2, h3, h4, p, label")).filter(el => {
