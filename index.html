@@ -369,6 +369,11 @@
     .mm-feature-grid { grid-template-columns: 1fr; }
   }
 </style>
+<style id="mm-bar-fix">
+  #mmViewContainer { position: relative; z-index: 1; clear: both; margin-top: 12px; }
+  header, nav, .topbar, .top-bar, [class*="nav"] { position: relative; z-index: 20; }
+  .mm-hide-cat { display: none !important; }
+</style>
 </head>
 <body>
 
@@ -3502,6 +3507,23 @@ function mmOpenSupportWA() {
     document.getElementById('mmDashStartBtn')?.addEventListener('click', jumpToTests);
     window.addEventListener('storage', syncViews);
   });
+})();
+</script>
+<script id="mm-pill-clean">
+(function () {
+  const blocked = /^(GUJCET|SSC|RRB|JEE|NEET|GATE)$/i;
+  function cleanPills() {
+    document.querySelectorAll('button, a, span, div, li').forEach(el => {
+      if (el.children.length === 0) {
+        const t = (el.textContent || '').trim();
+        if (blocked.test(t) && !el.closest('#mmViewContainer, #scoreModal, #adminModal')) {
+          el.classList.add('mm-hide-cat');
+        }
+      }
+    });
+  }
+  document.addEventListener('DOMContentLoaded', cleanPills);
+  setTimeout(cleanPills, 400);
 })();
 </script>
 </body>
