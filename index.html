@@ -3685,5 +3685,88 @@ function mmOpenSupportWA() {
   setTimeout(wireCards, 300);
 })();
 </script>
+<div id="mmPerfDrawer" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(9,26,54,.55);align-items:center;justify-content:center;padding:14px;">
+  <div style="width:100%;max-width:520px;background:#fff;border-radius:18px;padding:20px;border:1px solid #dbeafe;color:#0f172a;box-shadow:0 20px 44px rgba(9,26,54,.25);">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+      <div>
+        <div style="font-size:11px;font-weight:800;color:#1d4ed8;text-transform:uppercase;">DDCET Performance</div>
+        <h3 style="margin:2px 0 0;font-size:1.15rem;color:#0b1f3a;">Your Attempt Summary</h3>
+      </div>
+      <button type="button" id="mmClosePerfBtn" style="border:1px solid #cbd5e1;background:#f8fafc;border-radius:10px;padding:6px 12px;font-weight:700;cursor:pointer;">Close</button>
+    </div>
+    <div id="mmPerfBody" style="margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;"></div>
+    <div id="mmPerfNote" style="margin-top:12px;font-size:12px;color:#475569;"></div>
+  </div>
+</div>
+<script id="mm-perf-wire">
+(function () {
+  function readAttempts() {
+    try {
+      for (const k of Object.keys(localStorage || {})) {
+        if (/attempt|score|history|result/i.test(k)) {
+          const raw = localStorage.getItem(k);
+          if (!raw) continue;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        }
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  function openPerf() {
+    const drawer = document.getElementById("mmPerfDrawer");
+    const body = document.getElementById("mmPerfBody");
+    const note = document.getElementById("mmPerfNote");
+    if (!drawer || !body || !note) return;
+
+    const attempts = readAttempts();
+    if (!attempts.length) {
+      const scoreBig = (document.getElementById("scoreBig")?.textContent || "").trim();
+      body.innerHTML =
+        '<div style="grid-column:1/-1;background:#eff6ff;border:1px solid #dbeafe;border-radius:12px;padding:14px;">' +
+        '<strong>No saved test history yet</strong>' +
+        '<div style="font-size:13px;color:#475569;margin-top:4px;">Complete a DDCET mock test to record real accuracy and score trends.</div>' +
+        (scoreBig ? '<div style="margin-top:8px;font-size:12px;color:#0b1f3a;">Latest modal reading: ' + scoreBig + '</div>' : '') +
+        '</div>';
+      note.textContent = "Showing real stored attempts only — no dummy stats.";
+    } else {
+      const scores = attempts.map(a => Number(a.score ?? a.marks ?? 0)).filter(n => !Number.isNaN(n));
+      const avg = scores.length ? (scores.reduce((x, y) => x + y, 0) / scores.length).toFixed(1) : "—";
+      const best = scores.length ? Math.max(...scores) : "—";
+      body.innerHTML =
+        '<div style="background:#eff6ff;border-radius:12px;padding:12px;"><div style="font-size:11px;color:#475569;">Attempts</div><div style="font-size:20px;font-weight:800;color:#0b1f3a;">' + attempts.length + '</div></div>' +
+        '<div style="background:#eff6ff;border-radius:12px;padding:12px;"><div style="font-size:11px;color:#475569;">Average</div><div style="font-size:20px;font-weight:800;color:#0b1f3a;">' + avg + '</div></div>' +
+        '<div style="background:#eff6ff;border-radius:12px;padding:12px;"><div style="font-size:11px;color:#475569;">Best Score</div><div style="font-size:20px;font-weight:800;color:#0b1f3a;">' + best + '</div></div>' +
+        '<div style="background:#eff6ff;border-radius:12px;padding:12px;"><div style="font-size:11px;color:#475569;">Target Exam</div><div style="font-size:20px;font-weight:800;color:#0b1f3a;">DDCET</div></div>';
+      note.textContent = "Synced from local attempt history.";
+    }
+    drawer.style.display = "flex";
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const drawer = document.getElementById("mmPerfDrawer");
+    document.getElementById("mmClosePerfBtn")?.addEventListener("click", () => {
+      if (drawer) drawer.style.display = "none";
+    });
+    drawer?.addEventListener("click", (e) => {
+      if (e.target === drawer) drawer.style.display = "none";
+    });
+
+    const cards = document.querySelectorAll("#mmLandingView .mm-grid-v3 .mm-card-v3");
+    const third = cards[2];
+    if (third && !third.dataset.mmPerfBound) {
+      third.dataset.mmPerfBound = "1";
+      third.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        openPerf();
+      }, true);
+      const link = third.querySelector(".mm-card-link");
+      if (link) link.textContent = "Open Attempt Summary →";
+    }
+  });
+})();
+</script>
 </body>
 </html>
