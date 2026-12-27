@@ -422,6 +422,26 @@
     #mmViewContainer { margin: 12px auto 20px; padding: 0 12px; }
   }
 </style>
+<style id="mm-step-cards-css">
+  .mm-card-action {
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    text-align: left;
+  }
+  .mm-card-action:hover, .mm-card-action:focus-visible {
+    transform: translateY(-2px);
+    border-color: var(--mm-royal);
+    box-shadow: 0 10px 22px rgba(29, 78, 216, 0.12);
+    outline: none;
+  }
+  .mm-card-link {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--mm-royal);
+  }
+</style>
 </head>
 <body>
 
@@ -3580,6 +3600,89 @@ function mmOpenSupportWA() {
     window.addEventListener("storage", syncViews);
     setTimeout(hideNonDdcetPills, 400);
   });
+})();
+</script>
+<script id="mm-step-cards">
+(function () {
+  function clickFirst(selectors) {
+    for (const sel of selectors) {
+      const el = document.querySelector(sel);
+      if (el) {
+        el.click();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function scrollFirst(selectors) {
+    for (const sel of selectors) {
+      const el = document.querySelector(sel);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function wireCards() {
+    const cards = Array.from(document.querySelectorAll("#mmLandingView .mm-grid-v3 .mm-card-v3"));
+    if (!cards.length) return;
+
+    const actions = [
+      function openAuth() {
+        const triggered = clickFirst([
+          "[data-auth-open]", "#openAuthBtn", "#loginBtn", "#googleSignInBtn",
+          "button[onclick*='auth' i]", "button[onclick*='login' i]", "button[onclick*='sign' i]"
+        ]);
+        if (!triggered) scrollFirst(["header", ".topbar", ".top-bar"]);
+      },
+      function openMocks() {
+        const jumped = scrollFirst([
+          '[data-cat="DDCET"]', "#mmExplorerSection", "[id*='examHub']", "[id*='mockList']", "main"
+        ]);
+        if (!jumped) clickFirst(["[data-tab='exams']", "#navExams"]);
+      },
+      function openPerformance() {
+        const scoreModal = document.getElementById("scoreModal");
+        if (scoreModal && document.getElementById("scoreBig")?.textContent?.trim()) {
+          scoreModal.classList.add("active");
+          scoreModal.style.display = "flex";
+          return;
+        }
+        const jumped = scrollFirst(["#scoreModal", "[id*='rank' i]", "[id*='result' i]", "[id*='perf' i]"]);
+        if (!jumped) clickFirst(["[data-tab='ranks']", "#navRanks"]);
+      }
+    ];
+
+    cards.forEach((card, idx) => {
+      const fn = actions[idx];
+      if (!fn) return;
+      card.classList.add("mm-card-action");
+      card.setAttribute("role", "button");
+      card.setAttribute("tabindex", "0");
+      if (!card.querySelector(".mm-card-link")) {
+        const hint = document.createElement("span");
+        hint.className = "mm-card-link";
+        hint.textContent = idx === 0 ? "Open Sign In →" : idx === 1 ? "Browse DDCET Tests →" : "View Score Modal →";
+        card.appendChild(hint);
+      }
+      if (!card.dataset.mmWired) {
+        card.dataset.mmWired = "1";
+        card.addEventListener("click", fn);
+        card.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            fn();
+          }
+        });
+      }
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", wireCards);
+  setTimeout(wireCards, 300);
 })();
 </script>
 </body>
