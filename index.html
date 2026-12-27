@@ -275,8 +275,66 @@
     display: block !important;
   }
 </style>
+
+<style id="mm-edtech-theme">
+  :root {
+    --mm-navy: #0f294a;
+    --mm-blue: #1d4ed8;
+    --mm-blue-soft: #eff6ff;
+    --mm-surface: #ffffff;
+    --mm-border: #dbeafe;
+    --mm-text: #1e293b;
+  }
+  .mm-hero-edtech {
+    background: linear-gradient(180deg, var(--mm-blue-soft) 0%, var(--mm-surface) 100%);
+    border: 1px solid var(--mm-border);
+    border-radius: 16px;
+    padding: 24px 20px;
+    margin: 14px 0;
+  }
+  .mm-hero-edtech h1 { color: var(--mm-navy); margin: 0 0 8px; font-size: clamp(1.5rem, 4vw, 2.2rem); }
+  .mm-grid-edtech { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 14px 0; }
+  .mm-card-edtech { background: var(--mm-surface); border: 1px solid var(--mm-border); border-radius: 12px; padding: 14px; }
+  .mm-btn-primary { background: var(--mm-blue); color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; cursor: pointer; }
+  .mm-btn-secondary { background: #fff; color: var(--mm-navy); border: 1px solid var(--mm-blue); border-radius: 10px; padding: 10px 16px; font-weight: 600; cursor: pointer; }
+</style>
+
 </head>
 <body>
+
+<section id="mmEdtechShell" class="mm-hero-edtech" aria-label="MockMantra DDCET Hub">
+  <div id="mmLandingSection">
+    <p style="margin:0 0 6px;font-size:12px;font-weight:700;color:var(--mm-blue);">MOCKMANTRA • DDCET</p>
+    <h1>Prepare Smarter. Practice Better. Crack DDCET.</h1>
+    <p style="margin:0 0 14px;color:var(--mm-text);">Your preparation partner for DDCET. Practice mock tests, improve your performance, and prepare with confidence.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+      <button type="button" class="mm-btn-primary" onclick="document.getElementById('mmDashboardSection')?.scrollIntoView({behavior:'smooth'})">Start Practicing</button>
+      <button type="button" class="mm-btn-secondary" onclick="document.getElementById('mmAvailableTests')?.scrollIntoView({behavior:'smooth'})">Explore Mock Tests</button>
+    </div>
+    <div class="mm-grid-edtech">
+      <div class="mm-card-edtech"><strong>DDCET Mock Tests</strong><p style="margin:6px 0 0;font-size:13px;">Timed CBT sets focused on DDCET.</p></div>
+      <div class="mm-card-edtech"><strong>Previous Year Papers</strong><p style="margin:6px 0 0;font-size:13px;">Real past paper practice.</p></div>
+      <div class="mm-card-edtech"><strong>Performance Analysis</strong><p style="margin:6px 0 0;font-size:13px;">Accuracy &amp; attempt tracking.</p></div>
+    </div>
+    <div class="mm-grid-edtech" style="margin-top:8px;">
+      <div class="mm-card-edtech"><strong>1. Create Your Account</strong><p style="margin:4px 0 0;font-size:13px;">Sign in to sync progress.</p></div>
+      <div class="mm-card-edtech"><strong>2. Choose Your Mock Test</strong><p style="margin:4px 0 0;font-size:13px;">Pick DDCET mocks from your library.</p></div>
+      <div class="mm-card-edtech"><strong>3. Analyse Your Performance</strong><p style="margin:4px 0 0;font-size:13px;">Review scores &amp; weak areas.</p></div>
+    </div>
+  </div>
+  <div id="mmDashboardSection" style="margin-top:18px;">
+    <h2 id="mmWelcomeHeading" style="margin:0 0 10px;color:var(--mm-navy);font-size:1.15rem;">Welcome back, Student</h2>
+    <div class="mm-grid-edtech">
+      <div class="mm-card-edtech"><div style="font-size:12px;color:#475569;">Available Mock Tests</div><div id="mmStatAvailable" style="font-size:20px;font-weight:700;color:var(--mm-navy);">0</div></div>
+      <div class="mm-card-edtech"><div style="font-size:12px;color:#475569;">Tests Attempted</div><div id="mmStatAttempted" style="font-size:20px;font-weight:700;color:var(--mm-navy);">0</div></div>
+      <div class="mm-card-edtech"><div style="font-size:12px;color:#475569;">Average Score</div><div id="mmStatAvg" style="font-size:20px;font-weight:700;color:var(--mm-navy);">—</div></div>
+      <div class="mm-card-edtech"><div style="font-size:12px;color:#475569;">Best Score</div><div id="mmStatBest" style="font-size:20px;font-weight:700;color:var(--mm-navy);">—</div></div>
+    </div>
+    <div id="mmAvailableTests" class="mm-grid-edtech"></div>
+    <div id="mmRecentActivity" class="mm-card-edtech" style="margin-top:10px;font-size:13px;">No recorded attempts yet.</div>
+  </div>
+</section>
+
 
   <!-- TOP HEADER -->
   <header class="topbar">
