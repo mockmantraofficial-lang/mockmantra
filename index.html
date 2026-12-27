@@ -2888,7 +2888,7 @@ function mmOpenSupportWA() {
     },
     {
       keys: ["ddcet", "gujcet", "mock", "pyq", "short notes"],
-      ans: "Use the exam hub tabs (DDCET, GUJCET, SSC, RRB) to open mock tests, check your score history, or tap PYQ/Notes in the bottom bar for study material."
+      ans: "Use the exam hub tabs (DDCET) to open mock tests, check your score history, or tap PYQ/Notes in the bottom bar for study material."
     }
   ];
 
@@ -2994,7 +2994,7 @@ function mmOpenSupportWA() {
     if (!key) return null;
 
     const prompt = [
-      "You are MockMantra Student Study Assistant for Indian competitive/engineering exams (DDCET, GUJCET, SSC, RRB, JEE, GATE) and core subjects.",
+      "You are MockMantra Student Study Assistant for DDCET (Diploma to Degree Common Entrance Test) and core subjects.",
       "Rules: Answer ONLY the student's study/exam question clearly and concisely with key steps or formula.",
       "Never mention or expose admin controls, API keys, storage, or internal code.",
       "Question: " + question
@@ -3134,11 +3134,6 @@ function mmOpenSupportWA() {
 
   const CATS = [
     { cat: "DDCET", exam: "DDCET (GTU)" },
-    { cat: "GUJCET", exam: "GUJCET Prep" },
-    { cat: "SSC", exam: "SSC CGL & CHSL" },
-    { cat: "RRB", exam: "RRB NTPC / Group D" },
-    { cat: "JEE", exam: "JEE Main & Adv" },
-    { cat: "GATE", exam: "GATE & Technical" }
   ];
 
   function findFormHost() {
@@ -3232,7 +3227,7 @@ function mmOpenSupportWA() {
         </div>
         <div class="mm-acm-full">
           <label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px;">Exam Test Title</label>
-          <input id="mm-acm-title" class="mm-acm-in" type="text" placeholder="e.g. DDCET Full Mock 3 or RRB NTPC Mock 1" />
+          <input id="mm-acm-title" class="mm-acm-in" type="text" placeholder="e.g. DDCET Full Mock 3" />
         </div>
         <div>
           <label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:3px;">Time (Minutes)</label>

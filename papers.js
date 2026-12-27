@@ -326,64 +326,67 @@ const MOCK_TESTS = [
       { section: "Section 2 (Soft Skills)", q: "Paralanguage refers to ______.", options: ["Written words", "Tone, pitch and speed of voice", "Hand gestures", "Facial expressions"], ans: 1 }
     ]
   }
-  ,{
-    id: "gujcet-2026-mock-1",
-    category: "GUJCET",
-    title: "GUJCET Full Syllabus Mock Test 1",
-    subtitle: "Physics, Chemistry & Mathematics • GSEB Pattern",
-    duration: 120,
-    questions: [
-      { section: "Physics", q: "The dimensional formula of permittivity of free space (ε₀) is ______.", options: ["[M⁻¹ L⁻³ T⁴ A²]", "[M¹ L³ T⁻⁴ A⁻²]", "[M⁻¹ L⁻³ T² A²]", "[M¹ L² T⁻³ A⁻¹]"], ans: 0 },
-      { section: "Physics", q: "Two point charges +4 μC and -1 μC are separated by 30 cm in air. At what distance from -1 μC on the line joining them is the electric potential zero?", options: ["6 cm", "10 cm", "15 cm", "20 cm"], ans: 0 },
-      { section: "Physics", q: "In a moving coil galvanometer, the deflection θ is related to current I as ______.", options: ["I ∝ tan θ", "I ∝ θ", "I ∝ sin θ", "I ∝ θ²"], ans: 1 },
-      { section: "Physics", q: "Lenz's law is a direct consequence of the law of conservation of ______.", options: ["Charge", "Linear momentum", "Energy", "Angular momentum"], ans: 2 },
-      { section: "Physics", q: "Power factor of a pure inductive AC circuit is ______.", options: ["1", "0", "0.5", "∞"], ans: 1 },
-      { section: "Chemistry", q: "Which of the following defects decreases the density of an ionic crystal?", options: ["Frenkel defect", "Schottky defect", "Interstitial defect", "Metal excess defect"], ans: 1 },
-      { section: "Chemistry", q: "The unit of rate constant for a first-order reaction is ______.", options: ["mol L⁻¹ s⁻¹", "s⁻¹", "L mol⁻¹ s⁻¹", "L² mol⁻² s⁻¹"], ans: 1 },
-      { section: "Chemistry", q: "Which reagent distinguishes between primary, secondary, and tertiary alcohols?", options: ["Tollens reagent", "Fehling solution", "Lucas reagent", "Schiff reagent"], ans: 2 },
-      { section: "Chemistry", q: "IUPAC name of K₃[Fe(CN)₆] is ______.", options: ["Potassium hexacyanoferrate(II)", "Potassium hexacyanoferrate(III)", "Tripotassium ferricyanide", "Potassium cyanoferrate(III)"], ans: 1 },
-      { section: "Chemistry", q: "Which vitamin is also known as Ascorbic acid?", options: ["Vitamin A", "Vitamin B12", "Vitamin C", "Vitamin D"], ans: 2 },
-      { section: "Mathematics", q: "If A is a square matrix of order 3 and |A| = 5, then |adj A| = ______.", options: ["5", "15", "25", "125"], ans: 2 },
-      { section: "Mathematics", q: "Principal value of sin⁻¹(-1/2) is ______.", options: ["π/6", "-π/6", "π/3", "-π/3"], ans: 1 },
-      { section: "Mathematics", q: "The integrating factor of differential equation dy/dx + y tan x = sec x is ______.", options: ["cos x", "sec x", "tan x", "sin x"], ans: 1 },
-      { section: "Mathematics", q: "If P(A) = 0.4, P(B) = 0.5 and P(A ∩ B) = 0.2, then P(A|B) = ______.", options: ["0.4", "0.5", "0.8", "0.2"], ans: 0 },
-      { section: "Mathematics", q: "Direction cosines of the x-axis are ______.", options: ["(0, 1, 0)", "(0, 0, 1)", "(1, 0, 0)", "(1, 1, 1)"], ans: 2 }
-    ]
-  }
-  ,{
-    id: "ssc-cgl-2026-mock-1",
-    category: "SSC",
-    title: "SSC CGL Tier-1 All-India Live Mock",
-    subtitle: "Quant, Reasoning, English & General Awareness",
-    duration: 60,
-    questions: [
-      { section: "Quantitative Aptitude", q: "If x + 1/x = 5, then the value of x² + 1/x² is ______.", options: ["25", "23", "27", "21"], ans: 1 },
-      { section: "Quantitative Aptitude", q: "A shopkeeper sells an article at a profit of 20%. If he had bought it at 10% less and sold it for ₹18 less, he would have gained 30%. Cost price = ?", options: ["₹600", "₹500", "₹450", "₹750"], ans: 0 },
-      { section: "Quantitative Aptitude", q: "The ratio of two numbers is 3 : 4 and their HCF is 4. Their LCM is ______.", options: ["12", "16", "24", "48"], ans: 3 },
-      { section: "Reasoning Ability", q: "Find the missing term in the series: 2, 6, 12, 20, 30, ?", options: ["40", "42", "44", "36"], ans: 1 },
-      { section: "Reasoning Ability", q: "If 'CLOCK' is coded as 'KCOLC', how is 'STEPS' coded?", options: ["SPETS", "SEPTS", "STPSE", "PSTES"], ans: 0 },
-      { section: "Reasoning Ability", q: "Pointing to a photograph, Ravi said, 'She is the daughter of my grandfather's only son.' How is the girl related to Ravi?", options: ["Mother", "Sister", "Aunt", "Cousin"], ans: 1 },
-      { section: "General Awareness", q: "Which Article of the Indian Constitution abolishes Untouchability?", options: ["Article 14", "Article 15", "Article 17", "Article 21"], ans: 2 },
-      { section: "General Awareness", q: "Who was the first Governor-General of independent India?", options: ["C. Rajagopalachari", "Lord Mountbatten", "Dr. Rajendra Prasad", "Jawaharlal Nehru"], ans: 1 },
-      { section: "General Awareness", q: "Which planet is known as the 'Morning Star' or 'Evening Star'?", options: ["Mars", "Venus", "Jupiter", "Mercury"], ans: 1 },
-      { section: "English Comprehension", q: "Select the synonym of 'ABUNDANT'.", options: ["Scarce", "Plentiful", "Rare", "Meagre"], ans: 1 }
-    ]
-  }
-  ,{
-    id: "rrb-ntpc-2026-mock-1",
-    category: "RRB",
-    title: "RRB NTPC CBT-1 Grand Mock Test",
-    subtitle: "Mathematics, General Intelligence & General Science",
-    duration: 90,
-    questions: [
-      { section: "Mathematics", q: "A train 150 m long passes a pole in 15 seconds. What is the speed of the train in km/hr?", options: ["36 km/hr", "45 km/hr", "54 km/hr", "60 km/hr"], ans: 0 },
-      { section: "Mathematics", q: "Simple interest on ₹5,000 at 8% per annum for 3 years is ______.", options: ["₹1,000", "₹1,200", "₹1,500", "₹800"], ans: 1 },
-      { section: "Mathematics", q: "If 15 workers can build a wall in 48 hours, how many workers will be required to do the same work in 30 hours?", options: ["20", "24", "25", "18"], ans: 1 },
-      { section: "General Intelligence", q: "Complete the analogy: Doctor : Hospital :: Teacher : ?", options: ["Office", "School", "Court", "Factory"], ans: 1 },
-      { section: "General Intelligence", q: "Odd one out: Apple, Mango, Potato, Orange", options: ["Apple", "Mango", "Potato", "Orange"], ans: 2 },
-      { section: "General Science", q: "Which gas is filled in electric bulbs to prevent oxidation of the tungsten filament?", options: ["Oxygen", "Argon", "Carbon dioxide", "Hydrogen"], ans: 1 },
-      { section: "General Science", q: "What is the SI unit of frequency?", options: ["Decibel", "Hertz", "Watt", "Pascal"], ans: 1 },
-      { section: "General Awareness", q: "Where is the headquarters of Indian Railways located?", options: ["Mumbai", "Kolkata", "New Delhi", "Chennai"], ans: 2 }
-    ]
-  }
+/* DDCET-ONLY:   ,{
+       category: "GUJCET",
+       id: "gujcet-2026-mock-1",
+       title: "GUJCET Full Syllabus Mock Test 1",
+       subtitle: "Physics, Chemistry & Mathematics • GSEB Pattern",
+       duration: 120,
+       questions: [
+         { section: "Physics", q: "The dimensional formula of permittivity of free space (ε₀) is ______.", options: ["[M⁻¹ L⁻³ T⁴ A²]", "[M¹ L³ T⁻⁴ A⁻²]", "[M⁻¹ L⁻³ T² A²]", "[M¹ L² T⁻³ A⁻¹]"], ans: 0 },
+         { section: "Physics", q: "Two point charges +4 μC and -1 μC are separated by 30 cm in air. At what distance from -1 μC on the line joining them is the electric potential zero?", options: ["6 cm", "10 cm", "15 cm", "20 cm"], ans: 0 },
+         { section: "Physics", q: "In a moving coil galvanometer, the deflection θ is related to current I as ______.", options: ["I ∝ tan θ", "I ∝ θ", "I ∝ sin θ", "I ∝ θ²"], ans: 1 },
+         { section: "Physics", q: "Lenz's law is a direct consequence of the law of conservation of ______.", options: ["Charge", "Linear momentum", "Energy", "Angular momentum"], ans: 2 },
+         { section: "Physics", q: "Power factor of a pure inductive AC circuit is ______.", options: ["1", "0", "0.5", "∞"], ans: 1 },
+         { section: "Chemistry", q: "Which of the following defects decreases the density of an ionic crystal?", options: ["Frenkel defect", "Schottky defect", "Interstitial defect", "Metal excess defect"], ans: 1 },
+         { section: "Chemistry", q: "The unit of rate constant for a first-order reaction is ______.", options: ["mol L⁻¹ s⁻¹", "s⁻¹", "L mol⁻¹ s⁻¹", "L² mol⁻² s⁻¹"], ans: 1 },
+         { section: "Chemistry", q: "Which reagent distinguishes between primary, secondary, and tertiary alcohols?", options: ["Tollens reagent", "Fehling solution", "Lucas reagent", "Schiff reagent"], ans: 2 },
+         { section: "Chemistry", q: "IUPAC name of K₃[Fe(CN)₆] is ______.", options: ["Potassium hexacyanoferrate(II)", "Potassium hexacyanoferrate(III)", "Tripotassium ferricyanide", "Potassium cyanoferrate(III)"], ans: 1 },
+         { section: "Chemistry", q: "Which vitamin is also known as Ascorbic acid?", options: ["Vitamin A", "Vitamin B12", "Vitamin C", "Vitamin D"], ans: 2 },
+         { section: "Mathematics", q: "If A is a square matrix of order 3 and |A| = 5, then |adj A| = ______.", options: ["5", "15", "25", "125"], ans: 2 },
+         { section: "Mathematics", q: "Principal value of sin⁻¹(-1/2) is ______.", options: ["π/6", "-π/6", "π/3", "-π/3"], ans: 1 },
+         { section: "Mathematics", q: "The integrating factor of differential equation dy/dx + y tan x = sec x is ______.", options: ["cos x", "sec x", "tan x", "sin x"], ans: 1 },
+         { section: "Mathematics", q: "If P(A) = 0.4, P(B) = 0.5 and P(A ∩ B) = 0.2, then P(A|B) = ______.", options: ["0.4", "0.5", "0.8", "0.2"], ans: 0 },
+         { section: "Mathematics", q: "Direction cosines of the x-axis are ______.", options: ["(0, 1, 0)", "(0, 0, 1)", "(1, 0, 0)", "(1, 1, 1)"], ans: 2 }
+       ]
+     }
+*/
+/* DDCET-ONLY:   ,{
+       category: "SSC",
+       id: "ssc-cgl-2026-mock-1",
+       title: "SSC CGL Tier-1 All-India Live Mock",
+       subtitle: "Quant, Reasoning, English & General Awareness",
+       duration: 60,
+       questions: [
+         { section: "Quantitative Aptitude", q: "If x + 1/x = 5, then the value of x² + 1/x² is ______.", options: ["25", "23", "27", "21"], ans: 1 },
+         { section: "Quantitative Aptitude", q: "A shopkeeper sells an article at a profit of 20%. If he had bought it at 10% less and sold it for ₹18 less, he would have gained 30%. Cost price = ?", options: ["₹600", "₹500", "₹450", "₹750"], ans: 0 },
+         { section: "Quantitative Aptitude", q: "The ratio of two numbers is 3 : 4 and their HCF is 4. Their LCM is ______.", options: ["12", "16", "24", "48"], ans: 3 },
+         { section: "Reasoning Ability", q: "Find the missing term in the series: 2, 6, 12, 20, 30, ?", options: ["40", "42", "44", "36"], ans: 1 },
+         { section: "Reasoning Ability", q: "If 'CLOCK' is coded as 'KCOLC', how is 'STEPS' coded?", options: ["SPETS", "SEPTS", "STPSE", "PSTES"], ans: 0 },
+         { section: "Reasoning Ability", q: "Pointing to a photograph, Ravi said, 'She is the daughter of my grandfather's only son.' How is the girl related to Ravi?", options: ["Mother", "Sister", "Aunt", "Cousin"], ans: 1 },
+         { section: "General Awareness", q: "Which Article of the Indian Constitution abolishes Untouchability?", options: ["Article 14", "Article 15", "Article 17", "Article 21"], ans: 2 },
+         { section: "General Awareness", q: "Who was the first Governor-General of independent India?", options: ["C. Rajagopalachari", "Lord Mountbatten", "Dr. Rajendra Prasad", "Jawaharlal Nehru"], ans: 1 },
+         { section: "General Awareness", q: "Which planet is known as the 'Morning Star' or 'Evening Star'?", options: ["Mars", "Venus", "Jupiter", "Mercury"], ans: 1 },
+         { section: "English Comprehension", q: "Select the synonym of 'ABUNDANT'.", options: ["Scarce", "Plentiful", "Rare", "Meagre"], ans: 1 }
+       ]
+     }
+*/
+/* DDCET-ONLY:   ,{
+       category: "RRB",
+       id: "rrb-ntpc-2026-mock-1",
+       title: "RRB NTPC CBT-1 Grand Mock Test",
+       subtitle: "Mathematics, General Intelligence & General Science",
+       duration: 90,
+       questions: [
+         { section: "Mathematics", q: "A train 150 m long passes a pole in 15 seconds. What is the speed of the train in km/hr?", options: ["36 km/hr", "45 km/hr", "54 km/hr", "60 km/hr"], ans: 0 },
+         { section: "Mathematics", q: "Simple interest on ₹5,000 at 8% per annum for 3 years is ______.", options: ["₹1,000", "₹1,200", "₹1,500", "₹800"], ans: 1 },
+         { section: "Mathematics", q: "If 15 workers can build a wall in 48 hours, how many workers will be required to do the same work in 30 hours?", options: ["20", "24", "25", "18"], ans: 1 },
+         { section: "General Intelligence", q: "Complete the analogy: Doctor : Hospital :: Teacher : ?", options: ["Office", "School", "Court", "Factory"], ans: 1 },
+         { section: "General Intelligence", q: "Odd one out: Apple, Mango, Potato, Orange", options: ["Apple", "Mango", "Potato", "Orange"], ans: 2 },
+         { section: "General Science", q: "Which gas is filled in electric bulbs to prevent oxidation of the tungsten filament?", options: ["Oxygen", "Argon", "Carbon dioxide", "Hydrogen"], ans: 1 },
+         { section: "General Science", q: "What is the SI unit of frequency?", options: ["Decibel", "Hertz", "Watt", "Pascal"], ans: 1 },
+         { section: "General Awareness", q: "Where is the headquarters of Indian Railways located?", options: ["Mumbai", "Kolkata", "New Delhi", "Chennai"], ans: 2 }
+       ]
+     }
+*/
 ];
