@@ -276,200 +276,166 @@
   }
 </style>
 
-<style id="mm-v3-theme">
+<style id="mm-landing-v4">
   :root {
-    --mm-navy: #0b1f3a;
-    --mm-royal: #1d4ed8;
-    --mm-ice: #eff6ff;
-    --mm-surface: #ffffff;
-    --mm-border: #dbeafe;
-    --mm-ink: #0f172a;
-    --mm-muted: #475569;
+    --mm-purple: #2D1B69;
+    --mm-purple-2: #432B96;
+    --mm-gold: #D4AF37;
+    --mm-bg: #F8F7FC;
+    --mm-card: #FFFFFF;
+    --mm-text: #161324;
+    --mm-muted: #56506B;
+    --mm-line: #E3DFF2;
   }
-
-  /* Single top bar above hero & views */
-  header, .topbar, .top-bar, .navbar, .nav-bar {
-    position: relative;
-    z-index: 30;
+  body.dark, [data-theme="dark"] {
+    --mm-bg: #0F0B1D;
+    --mm-card: #19132E;
+    --mm-text: #F4F2FA;
+    --mm-muted: #B6B0CC;
+    --mm-line: #2E254E;
   }
-  header ~ header, .topbar ~ .topbar, .navbar ~ .navbar {
-    display: none !important;
+  #mmLandingView {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 16px;
+    color: var(--mm-text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
-
-  /* Main layout shell */
-  #mmViewContainer {
-    max-width: 1180px;
-    margin: 18px auto 24px;
-    padding: 0 16px;
-    box-sizing: border-box;
-    clear: both;
+  .mm-top-sticky {
+    position: sticky; top: 0; z-index: 40;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 14px; margin-bottom: 16px;
+    background: var(--mm-card); border: 1px solid var(--mm-line); border-radius: 14px;
   }
-
-  .mm-hero-v3 {
-    display: grid;
-    grid-template-columns: 1.35fr 1fr;
-    gap: 24px;
-    align-items: center;
-    padding: 30px 28px;
-    border-radius: 20px;
-    background: radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.24), transparent 42%),
-                linear-gradient(135deg, #071327 0%, #0f2952 58%, #1d4ed8 100%);
-    color: #ffffff;
-    box-shadow: 0 16px 34px rgba(11, 31, 58, 0.16);
+  .mm-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--mm-purple); }
+  body.dark .mm-brand, [data-theme="dark"] .mm-brand { color: var(--mm-gold); }
+  .mm-brand img { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; border: 1px solid var(--mm-gold); }
+  .mm-nav-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mm-btn {
+    min-height: 44px; padding: 0 14px; border-radius: 10px; font-weight: 700; cursor: pointer;
+    border: 1px solid var(--mm-line); background: var(--mm-card); color: var(--mm-text);
   }
-  .mm-kicker-v3 {
-    display: inline-block;
-    padding: 5px 12px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    background: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(255, 255, 255, 0.24);
+  .mm-btn-primary { background: var(--mm-purple); color: #FFF; border-color: var(--mm-purple); }
+  .mm-btn-gold { background: var(--mm-gold); color: #161324; border-color: var(--mm-gold); }
+  .mm-sec { margin-top: 28px; }
+  .mm-hero {
+    padding: 24px 20px; border-radius: 18px;
+    background: linear-gradient(135deg, var(--mm-purple), var(--mm-purple-2)); color: #FFF;
   }
-  .mm-hero-v3 h1 {
-    margin: 14px 0 10px;
-    font-size: clamp(1.6rem, 3.2vw, 2.35rem);
-    line-height: 1.14;
-    font-weight: 800;
-    letter-spacing: -0.02em;
+  .mm-hero h1 { margin: 0 0 10px; font-size: clamp(1.65rem, 5vw, 2.4rem); line-height: 1.15; }
+  .mm-hero p { margin: 0 0 16px; color: #EFEAFF; }
+  .mm-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .mm-grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .mm-box { background: var(--mm-card); border: 1px solid var(--mm-line); border-radius: 14px; padding: 16px; }
+  .mm-box-action { width: 100%; text-align: left; cursor: pointer; min-height: 44px; }
+  .mm-featured { border: 2px solid var(--mm-gold); }
+  .mm-badge {
+    display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    background: var(--mm-gold); color: #161324; margin-bottom: 8px;
   }
-  .mm-hero-v3 p {
-    margin: 0 0 20px;
-    color: #dbeafe;
-    font-size: 0.98rem;
-    line-height: 1.6;
+  .mm-preview-shell {
+    display: grid; grid-template-columns: 1fr 120px; gap: 12px;
+    background: var(--mm-card); border: 1px solid var(--mm-line); border-radius: 14px; padding: 14px;
   }
-  .mm-actions-v3 { display: flex; flex-wrap: wrap; gap: 12px; }
-  .mm-btn-light {
-    border: 0; border-radius: 12px; padding: 12px 20px;
-    background: #ffffff; color: var(--mm-navy); font-weight: 800; cursor: pointer;
+  .mm-palette { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .mm-palette span {
+    display: grid; place-items: center; height: 28px; border-radius: 6px;
+    font-size: 12px; background: var(--mm-bg); border: 1px solid var(--mm-line);
   }
-  .mm-btn-outline {
-    border: 1px solid rgba(255, 255, 255, 0.38); border-radius: 12px; padding: 12px 18px;
-    background: rgba(255, 255, 255, 0.08); color: #ffffff; font-weight: 700; cursor: pointer;
+  .mm-palette .done { background: var(--mm-purple); color: #FFF; }
+  details.mm-faq {
+    background: var(--mm-card); border: 1px solid var(--mm-line); border-radius: 12px;
+    padding: 12px 14px; margin-bottom: 8px;
   }
-  .mm-preview-v3 {
-    background: var(--mm-surface);
-    color: var(--mm-ink);
-    border-radius: 16px;
-    padding: 18px;
-    border: 1px solid var(--mm-border);
-  }
-  .mm-preview-item {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 10px 12px; border-radius: 10px; background: var(--mm-ice);
-    margin-top: 10px; font-size: 0.86rem; font-weight: 600; color: var(--mm-navy);
-  }
-
-  .mm-grid-v3 {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-    margin-top: 20px;
-  }
-  .mm-card-v3 {
-    background: var(--mm-surface);
-    border: 1px solid var(--mm-border);
-    border-radius: 16px;
-    padding: 18px;
-    box-shadow: 0 6px 18px rgba(11, 31, 58, 0.04);
-  }
-  .mm-card-v3 strong {
-    display: block; color: var(--mm-navy); font-size: 0.98rem; margin-bottom: 6px;
-  }
-  .mm-card-v3 span {
-    display: block; color: var(--mm-muted); font-size: 0.86rem; line-height: 1.5;
-  }
-
-  /* Dashboard header & exam explorer styling */
-  .mm-dash-banner {
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-    gap: 14px; padding: 20px 22px; border-radius: 18px;
-    background: linear-gradient(135deg, var(--mm-navy) 0%, var(--mm-royal) 100%);
-    color: #ffffff;
-  }
-  .mm-dash-banner h2 { margin: 4px 0 0; font-size: 1.3rem; font-weight: 800; }
-
-  .mm-explorer-sync #mmExplorerSection,
-  .mm-explorer-sync [id*="examHub"],
-  .mm-explorer-sync [id*="mockList"],
-  .mm-explorer-sync .exam-grid,
-  .mm-explorer-sync .papers-grid {
-    max-width: 1180px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-  .mm-explorer-sync .card,
-  .mm-explorer-sync .test-card,
-  .mm-explorer-sync .paper-card {
-    background: var(--mm-surface);
-    border: 1px solid var(--mm-border);
-    border-radius: 14px;
-  }
-
+  details.mm-faq summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+  .mm-foot { margin-top: 28px; padding: 18px 16px; border-top: 1px solid var(--mm-line); color: var(--mm-muted); font-size: 14px; }
   .mm-hidden-view { display: none !important; }
-  .mm-hide-cat,
-  [data-cat="GUJCET"], [data-cat="SSC"], [data-cat="RRB"],
-  [data-cat="JEE"], [data-cat="NEET"], [data-cat="GATE"] {
-    display: none !important;
-  }
-
-  @media (max-width: 860px) {
-    .mm-hero-v3 { grid-template-columns: 1fr; padding: 22px 18px; gap: 18px; }
-    .mm-grid-v3 { grid-template-columns: 1fr; gap: 12px; }
-    #mmViewContainer { margin: 12px auto 20px; padding: 0 12px; }
-  }
-</style>
-<style id="mm-step-cards-css">
-  .mm-card-action {
-    cursor: pointer;
-    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-    text-align: left;
-  }
-  .mm-card-action:hover, .mm-card-action:focus-visible {
-    transform: translateY(-2px);
-    border-color: var(--mm-royal);
-    box-shadow: 0 10px 22px rgba(29, 78, 216, 0.12);
-    outline: none;
-  }
-  .mm-card-link {
-    display: inline-block;
-    margin-top: 10px;
-    font-size: 0.82rem;
-    font-weight: 700;
-    color: var(--mm-royal);
-  }
+  @media (max-width: 600px) { .mm-preview-shell { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
 
 <div class="mm-shell-wrap" id="mmViewContainer">
   <section id="mmLandingView" aria-label="MockMantra DDCET Landing">
-    <div class="mm-hero-v3">
+  <div class="mm-top-sticky" role="navigation" aria-label="Landing quick bar">
+    <div class="mm-brand">
+      <img src="logo.jpg" alt="MockMantra logo" width="36" height="36">
+      <span>MockMantra</span>
+    </div>
+    <div class="mm-nav-actions">
+      <button type="button" class="mm-btn" data-mm-auth>Login / Sign up</button>
+      <button type="button" class="mm-btn mm-btn-gold" data-mm-pro="season-399">Buy Pro</button>
+      <button type="button" class="mm-btn" data-mm-theme aria-label="Toggle theme">Theme</button>
+    </div>
+  </div>
+  <div class="mm-hero">
+    <h1>Prepare Smarter. Practice Better. Crack DDCET.</h1>
+    <p>CBT mock practice for GTU Diploma to Degree students with clear timing and review.</p>
+    <div class="mm-nav-actions">
+      <button type="button" class="mm-btn mm-btn-gold" id="mmStartPracticeBtn">Start Practicing</button>
+      <button type="button" class="mm-btn" id="mmExploreMocksBtn">Explore Mock Tests</button>
+    </div>
+    <div style="margin-top:12px;font-size:14px;">English + ગુજરાતી</div>
+  </div>
+  <div class="mm-sec">
+    <h2>What you get</h2>
+    <div class="mm-grid-3">
+      <div class="mm-box"><strong>Full-length CBT mock tests</strong><p>100 questions, 2:30 hr format, +2 / -0.5 marking.</p></div>
+      <div class="mm-box"><strong>Previous year papers</strong><p>Practice past DDCET question sets in CBT mode.</p></div>
+      <div class="mm-box"><strong>Topic-wise drills</strong><p>Focused practice sets by subject and topic.</p></div>
+      <div class="mm-box"><strong>Accuracy and time analysis</strong><p>Review attempted, skipped, and time spent after tests.</p></div>
+      <div class="mm-box"><strong>Solution review</strong><p>Check answers and explanations after submission.</p></div>
+      <div class="mm-box"><strong>English + Gujarati</strong><p>Switchable medium support during practice.</p></div>
+    </div>
+  </div>
+  <div class="mm-sec">
+    <h2>How it works</h2>
+    <div class="mm-grid-3">
+      <button type="button" class="mm-box mm-box-action" data-mm-auth><strong>1. Create account</strong><p>Sign in to keep your session linked.</p></button>
+      <button type="button" class="mm-box mm-box-action" data-mm-mocks><strong>2. Choose a mock</strong><p>Open DDCET tests and start CBT practice.</p></button>
+      <button type="button" class="mm-box mm-box-action" data-mm-perf><strong>3. Analyse performance</strong><p>Open your saved attempt summary or result modal.</p></button>
+    </div>
+  </div>
+  <div class="mm-sec">
+    <h2>Test preview <span class="mm-badge">Preview</span></h2>
+    <div class="mm-preview-shell" aria-hidden="true">
       <div>
-        <span class="mm-kicker-v3">GTU Diploma to Degree • DDCET</span>
-        <h1>Prepare Smarter. Practice Better. Crack DDCET.</h1>
-        <p>Your preparation partner for DDCET. Practice mock tests, improve your performance, and prepare with confidence.</p>
-        <div class="mm-actions-v3">
-          <button type="button" class="mm-btn-light" id="mmStartPracticeBtn">Start Practicing</button>
-          <button type="button" class="mm-btn-outline" id="mmExploreMocksBtn">Explore Mock Tests</button>
+        <strong>Q14. Which law relates voltage, current, and resistance?</strong>
+        <p style="color:var(--mm-muted);margin:6px 0 0;">Sample non-interactive CBT layout preview.</p>
+      </div>
+      <div>
+        <div style="font-size:13px;font-weight:700;margin-bottom:6px;">02:14:20</div>
+        <div class="mm-palette">
+          <span class="done">1</span><span class="done">2</span><span>3</span><span>4</span><span>5</span>
+          <span class="done">6</span><span>7</span><span>8</span><span>9</span><span>10</span>
         </div>
       </div>
-      <div class="mm-preview-v3">
-        <div style="font-size:12px;font-weight:800;color:var(--mm-royal);text-transform:uppercase;">DDCET Focus Preview</div>
-        <div class="mm-preview-item"><span>Full-Length Mock Tests</span><span>CBT Mode</span></div>
-        <div class="mm-preview-item"><span>Previous Year Papers</span><span>GTU Pattern</span></div>
-        <div class="mm-preview-item"><span>Accuracy &amp; Time Audit</span><span>Post-Test</span></div>
-      </div>
     </div>
-    <div class="mm-grid-v3">
-      <div class="mm-card-v3"><strong>1. Create Your Account</strong><span>Sign in to keep your DDCET session linked.</span></div>
-      <div class="mm-card-v3"><strong>2. Choose Your Mock Test</strong><span>Start focused DDCET CBT sets without clutter.</span></div>
-      <div class="mm-card-v3"><strong>3. Analyse Your Performance</strong><span>Review scores in the result modal after each test.</span></div>
+  </div>
+  <div class="mm-sec">
+    <h2>Pricing</h2>
+    <div class="mm-grid-4">
+      <div class="mm-box"><h3>Trial</h3><strong>₹25</strong><div>15 days</div><button type="button" class="mm-btn mm-btn-primary" style="margin-top:12px;width:100%;" data-mm-pro="trial-25">Select Trial</button></div>
+      <div class="mm-box"><h3>Monthly</h3><strong>₹199</strong><div>30 days</div><button type="button" class="mm-btn mm-btn-primary" style="margin-top:12px;width:100%;" data-mm-pro="monthly-199">Select Monthly</button></div>
+      <div class="mm-box"><h3>Monthly Pro</h3><strong>₹299</strong><div>30 days</div><button type="button" class="mm-btn mm-btn-primary" style="margin-top:12px;width:100%;" data-mm-pro="pro-299">Select Pro</button></div>
+      <div class="mm-box mm-featured"><span class="mm-badge">Recommended</span><h3>Exam Season Pass</h3><strong>₹399</strong><div>Till exam &amp; ACPC</div><button type="button" class="mm-btn mm-btn-gold" style="margin-top:12px;width:100%;" data-mm-pro="season-399">Get Season Pass</button></div>
     </div>
-  </section>
+  </div>
+  <div class="mm-sec">
+    <h2>FAQ</h2>
+    <details class="mm-faq"><summary>How do I pay?</summary><p>Open any plan button to use the existing payment modal and manual UPI details.</p></details>
+    <details class="mm-faq"><summary>How does activation work?</summary><p>Share your UTR on WhatsApp support; activation is verified before unlocking Pro.</p></details>
+    <details class="mm-faq"><summary>Is Gujarati available?</summary><p>Yes, English + Gujarati support is available for DDCET practice.</p></details>
+    <details class="mm-faq"><summary>Which exams are covered?</summary><p>Primary focus is DDCET (GTU Diploma to Degree).</p></details>
+    <details class="mm-faq"><summary>What about refunds and support?</summary><p>Contact mockmantra.official@gmail.com or WhatsApp support for billing and UTR help.</p></details>
+  </div>
+  <footer class="mm-foot">
+    <div>Support: <a href="mailto:mockmantra.official@gmail.com">mockmantra.official@gmail.com</a></div>
+    <div style="margin-top:6px;"><a id="mmWaSupportLink" href="https://wa.me/91?text=MockMantra%20DDCET%20Support" target="_blank" rel="noopener">WhatsApp Support</a></div>
+    <p style="margin-top:8px;">MockMantra is an independent practice platform, not affiliated with GTU.</p>
+  </footer>
+</section>
 
   <section id="mmDashboardView" class="mm-hidden-view" aria-label="Student DDCET Dashboard">
     <div class="mm-dash-banner">
@@ -3536,151 +3502,6 @@ function mmOpenSupportWA() {
 })();
 </script>
 <!-- MM_PASS_GUARD_E -->
-<script id="mm-v3-sync">
-(function () {
-  const BLOCKED_CATS = /^(GUJCET|SSC|RRB|JEE|NEET|GATE)$/i;
-
-  function isAuthenticated() {
-    try {
-      const keys = Object.keys(localStorage || {});
-      const hasSupaSession = keys.some(k => k.includes("auth-token") && localStorage.getItem(k));
-      const userEl = document.querySelector("[data-user-email], #userEmail, #profileName");
-      const hasUserText = userEl && userEl.textContent && userEl.textContent.trim().length > 0;
-      return Boolean(hasSupaSession || hasUserText);
-    } catch (_) {
-      return false;
-    }
-  }
-
-  function hideNonDdcetPills() {
-    document.querySelectorAll("button, a, span, div, li").forEach(el => {
-      if (el.children.length === 0) {
-        const text = (el.textContent || "").trim();
-        if (BLOCKED_CATS.test(text) && !el.closest("#mmViewContainer, #scoreModal, #adminModal")) {
-          el.classList.add("mm-hide-cat");
-        }
-      }
-    });
-  }
-
-  function syncViews() {
-    const landing = document.getElementById("mmLandingView");
-    const dash = document.getElementById("mmDashboardView");
-    if (!landing || !dash) return;
-    const authed = isAuthenticated();
-    landing.classList.toggle("mm-hidden-view", authed);
-    dash.classList.toggle("mm-hidden-view", !authed);
-    document.body.classList.toggle("mm-explorer-sync", authed);
-  }
-
-  function jumpToTests() {
-    const target = document.querySelector('[data-cat="DDCET"], #mmAvailableTests, main');
-    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-
-  function placeShellBelowHeader() {
-    const container = document.getElementById("mmViewContainer");
-    const header = document.querySelector("header, .topbar, .top-bar, .navbar");
-    if (container && header && header.nextElementSibling !== container) {
-      header.insertAdjacentElement("afterend", container);
-    }
-  }
-
-  document.addEventListener("DOMContentLoaded", function () {
-    placeShellBelowHeader();
-    syncViews();
-    hideNonDdcetPills();
-    document.getElementById("mmStartPracticeBtn")?.addEventListener("click", jumpToTests);
-    document.getElementById("mmExploreMocksBtn")?.addEventListener("click", jumpToTests);
-    document.getElementById("mmDashStartBtn")?.addEventListener("click", jumpToTests);
-    window.addEventListener("storage", syncViews);
-    setTimeout(hideNonDdcetPills, 400);
-  });
-})();
-</script>
-<script id="mm-step-cards">
-(function () {
-  function clickFirst(selectors) {
-    for (const sel of selectors) {
-      const el = document.querySelector(sel);
-      if (el) {
-        el.click();
-        return true;
-      }
-    }
-    return false;
-  }
-
-  function scrollFirst(selectors) {
-    for (const sel of selectors) {
-      const el = document.querySelector(sel);
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth", block: "start" });
-        return true;
-      }
-    }
-    return false;
-  }
-
-  function wireCards() {
-    const cards = Array.from(document.querySelectorAll("#mmLandingView .mm-grid-v3 .mm-card-v3"));
-    if (!cards.length) return;
-
-    const actions = [
-      function openAuth() {
-        const triggered = clickFirst([
-          "[data-auth-open]", "#openAuthBtn", "#loginBtn", "#googleSignInBtn",
-          "button[onclick*='auth' i]", "button[onclick*='login' i]", "button[onclick*='sign' i]"
-        ]);
-        if (!triggered) scrollFirst(["header", ".topbar", ".top-bar"]);
-      },
-      function openMocks() {
-        const jumped = scrollFirst([
-          '[data-cat="DDCET"]', "#mmExplorerSection", "[id*='examHub']", "[id*='mockList']", "main"
-        ]);
-        if (!jumped) clickFirst(["[data-tab='exams']", "#navExams"]);
-      },
-      function openPerformance() {
-        const scoreModal = document.getElementById("scoreModal");
-        if (scoreModal && document.getElementById("scoreBig")?.textContent?.trim()) {
-          scoreModal.classList.add("active");
-          scoreModal.style.display = "flex";
-          return;
-        }
-        const jumped = scrollFirst(["#scoreModal", "[id*='rank' i]", "[id*='result' i]", "[id*='perf' i]"]);
-        if (!jumped) clickFirst(["[data-tab='ranks']", "#navRanks"]);
-      }
-    ];
-
-    cards.forEach((card, idx) => {
-      const fn = actions[idx];
-      if (!fn) return;
-      card.classList.add("mm-card-action");
-      card.setAttribute("role", "button");
-      card.setAttribute("tabindex", "0");
-      if (!card.querySelector(".mm-card-link")) {
-        const hint = document.createElement("span");
-        hint.className = "mm-card-link";
-        hint.textContent = idx === 0 ? "Open Sign In →" : idx === 1 ? "Browse DDCET Tests →" : "View Score Modal →";
-        card.appendChild(hint);
-      }
-      if (!card.dataset.mmWired) {
-        card.dataset.mmWired = "1";
-        card.addEventListener("click", fn);
-        card.addEventListener("keydown", function (e) {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            fn();
-          }
-        });
-      }
-    });
-  }
-
-  document.addEventListener("DOMContentLoaded", wireCards);
-  setTimeout(wireCards, 300);
-})();
-</script>
 <div id="mmPerfDrawer" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(9,26,54,.55);align-items:center;justify-content:center;padding:14px;">
   <div style="width:100%;max-width:520px;background:#fff;border-radius:18px;padding:20px;border:1px solid #dbeafe;color:#0f172a;box-shadow:0 20px 44px rgba(9,26,54,.25);">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
@@ -3762,6 +3583,46 @@ function mmOpenSupportWA() {
       if (link) link.textContent = "Open Attempt Summary →";
     }
   });
+})();
+</script>
+<script id="mm-landing-v4-js">
+(function () {
+  const root = document.getElementById("mmLandingView");
+  if (!root) return;
+  const clickSel = (sels) => {
+    for (const s of sels) {
+      const el = document.querySelector(s);
+      if (el) { el.click(); return true; }
+    }
+    return false;
+  };
+  root.querySelectorAll("[data-mm-auth]").forEach((b) => b.addEventListener("click", () => {
+    clickSel(["#googleSignInBtn", "#loginBtn", "[data-auth-open]", "button[onclick*='auth' i]"]);
+  }));
+  root.querySelectorAll("[data-mm-pro]").forEach((b) => b.addEventListener("click", () => {
+    window.__mmSelectedPlan = b.getAttribute("data-mm-pro") || "";
+    clickSel(["#buyProBtn", "[data-pro-open]", "button[onclick*='pro' i]", "button[onclick*='pay' i]"]);
+  }));
+  root.querySelectorAll("[data-mm-theme]").forEach((b) => b.addEventListener("click", () => {
+    if (!clickSel(["#themeToggle", "[data-theme-toggle]", "button[onclick*='theme' i]"])) {
+      document.body.classList.toggle("dark");
+    }
+  }));
+  const goMocks = () => {
+    const target = document.querySelector('[data-cat="DDCET"], #mmAvailableTests, #mmDashboardView');
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  root.querySelector("#mmStartPracticeBtn")?.addEventListener("click", goMocks);
+  root.querySelector("#mmExploreMocksBtn")?.addEventListener("click", goMocks);
+  root.querySelectorAll("[data-mm-mocks]").forEach((b) => b.addEventListener("click", goMocks));
+  root.querySelectorAll("[data-mm-perf]").forEach((b) => b.addEventListener("click", () => {
+    const drawer = document.getElementById("mmPerfDrawer");
+    if (drawer) drawer.style.display = "flex";
+  }));
+  const existingWa = Array.from(document.querySelectorAll("a[href*='wa.me'], a[href*='whatsapp.com']"))
+    .find((a) => a.id !== "mmWaSupportLink");
+  const waLink = root.querySelector("#mmWaSupportLink");
+  if (existingWa && waLink) waLink.href = existingWa.href;
 })();
 </script>
 </body>
