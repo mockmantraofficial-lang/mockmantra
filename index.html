@@ -362,6 +362,55 @@
     #mmLandingView .mm-preview-shell { grid-template-columns: minmax(0, 1fr) 150px !important; }
   }
 </style>
+<style id="mm-phone-lock">
+  html, body { width: 100%; max-width: 100vw; overflow-x: clip !important; }
+  #mmLandingView, #mmLandingView * {
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    writing-mode: horizontal-tb !important;
+    transform: none !important;
+  }
+  #mmLandingView {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 10px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+  }
+  #mmLandingView .mm-top-sticky {
+    position: sticky !important; top: 0 !important; z-index: 50 !important;
+    width: 100% !important;
+    display: flex !important; flex-wrap: wrap !important; gap: 8px !important;
+  }
+  #mmLandingView .mm-grid-3,
+  #mmLandingView .mm-grid-4,
+  #mmLandingView .mm-preview-shell {
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+  #mmLandingView .mm-box,
+  #mmLandingView .mm-hero,
+  #mmLandingView .mm-foot,
+  #mmLandingView details.mm-faq {
+    width: 100% !important;
+  }
+  #mmLandingView .mm-btn { white-space: normal !important; width: 100% !important; }
+  #mmLandingView .mm-nav-actions .mm-btn { width: auto !important; flex: 1 1 auto !important; }
+  #mmLandingView .mm-palette {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+  /* Hide duplicate old bar when landing is shown */
+  #mmLandingView ~ header,
+  #mmLandingView ~ .topbar,
+  #mmLandingView ~ .top-bar { display: none !important; }
+  body.mm-is-authed #mmLandingView { display: none !important; }
+</style>
 </head>
 <body>
 
