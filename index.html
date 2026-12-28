@@ -422,6 +422,25 @@
   /* Hide broken image box if logo.jpg fails to load */
   #mmLandingView .mm-brand img[src="logo.jpg"] { font-size: 0; }
 </style>
+<style id="mm-login-fix">
+  /* Hide legacy topbar/header whenever landing view exists */
+  body:has(#mmLandingView):not(.mm-force-legacy-bar) > header,
+  body:has(#mmLandingView):not(.mm-force-legacy-bar) .topbar,
+  body:has(#mmLandingView):not(.mm-force-legacy-bar) .top-bar,
+  body:has(#mmLandingView):not(.mm-force-legacy-bar) .app-header,
+  #mmLandingView ~ header,
+  #mmLandingView ~ .topbar,
+  #mmLandingView ~ .top-bar,
+  #mmLandingView ~ .app-header {
+    display: none !important;
+  }
+  /* Keep v4 bar clean on mobile */
+  #mmLandingView .mm-brand img {
+    display: inline-block;
+    min-width: 36px;
+    background: #2D1B69;
+  }
+</style>
 </head>
 <body>
 
@@ -3730,6 +3749,36 @@ function mmOpenSupportWA() {
     document.querySelectorAll("#mmDashboardView, .mm-hub-section, [data-exam-hub]").forEach(el => {
       if (!el.closest("#mmLandingView")) el.style.display = "none";
     });
+  }
+})();
+</script>
+<script id="mm-login-fix-js">
+(function () {
+  const landing = document.getElementById("mmLandingView");
+  if (!landing) return;
+
+  // Hide any duplicate sign-in/header bar outside #mmLandingView when not logged in
+  document.querySelectorAll("header, nav, div").forEach((el) => {
+    if (landing.contains(el) || el.contains(landing)) return;
+    const txt = (el.textContent || "").trim();
+    const hasSignIn = /g sign in|sign in|login/i.test(txt);
+    const hasBuyPro = /buy pro/i.test(txt);
+    const rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+    if (hasSignIn && hasBuyPro && rect && rect.height > 0 && rect.height < 140) {
+      el.style.setProperty("display", "none", "important");
+    }
+  });
+
+  // Fix logo fallback if logo.jpg fails
+  const img = landing.querySelector(".mm-brand img");
+  if (img) {
+    img.addEventListener("error", () => {
+      for (const candidate of ["Logo.jpg", "logo.png", "Logo.png", "assets/logo.jpg"]) {
+        const probe = new Image();
+        probe.onload = () => { img.src = candidate; };
+        probe.src = candidate;
+      }
+    }, { once: true });
   }
 })();
 </script>
