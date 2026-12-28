@@ -411,6 +411,17 @@
   #mmLandingView ~ .top-bar { display: none !important; }
   body.mm-is-authed #mmLandingView { display: none !important; }
 </style>
+<style id="mm-clean-dupes">
+  /* Hide old duplicate bar & all-India hubs when landing is visible */
+  #mmLandingView ~ .topbar,
+  #mmLandingView ~ .top-bar,
+  #mmLandingView ~ header,
+  #mmLandingView ~ #mmDashboardView,
+  #mmLandingView ~ main .hub-grid,
+  #mmLandingView ~ section .hub-grid { display: none !important; }
+  /* Hide broken image box if logo.jpg fails to load */
+  #mmLandingView .mm-brand img[src="logo.jpg"] { font-size: 0; }
+</style>
 </head>
 <body>
 
@@ -3700,6 +3711,26 @@ function mmOpenSupportWA() {
   document.addEventListener("DOMContentLoaded", syncAuthBody);
   window.addEventListener("storage", syncAuthBody);
   setTimeout(syncAuthBody, 400);
+})();
+</script>
+<script id="mm-clean-dupes-js">
+(function () {
+  const img = document.querySelector("#mmLandingView .mm-brand img");
+  if (img) {
+    img.addEventListener("error", () => {
+      for (const name of ["Logo.jpg", "logo.png", "assets/logo.jpg"]) {
+        const test = new Image();
+        test.onload = () => { img.src = name; };
+        test.src = name;
+      }
+    }, { once: true });
+  }
+  const hasSession = Object.keys(localStorage || {}).some(k => /supabase|auth-token|mm_user/i.test(k) && localStorage.getItem(k));
+  if (!hasSession) {
+    document.querySelectorAll("#mmDashboardView, .mm-hub-section, [data-exam-hub]").forEach(el => {
+      if (!el.closest("#mmLandingView")) el.style.display = "none";
+    });
+  }
 })();
 </script>
 </body>
