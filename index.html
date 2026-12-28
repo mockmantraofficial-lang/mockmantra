@@ -276,8 +276,16 @@
   }
 </style>
 
-<style id="mm-landing-v4">
-  :root {
+<style id="mm-landing-reset">
+  html, body { max-width: 100%; overflow-x: clip; }
+  #mmLandingView, #mmLandingView * {
+    box-sizing: border-box;
+    writing-mode: horizontal-tb !important;
+    text-orientation: mixed !important;
+    transform: none !important;
+    min-width: 0;
+  }
+  #mmLandingView {
     --mm-purple: #2D1B69;
     --mm-purple-2: #432B96;
     --mm-gold: #D4AF37;
@@ -286,116 +294,72 @@
     --mm-text: #161324;
     --mm-muted: #56506B;
     --mm-line: #E3DFF2;
-  }
-  body.dark, [data-theme="dark"] {
-    --mm-bg: #0F0B1D;
-    --mm-card: #19132E;
-    --mm-text: #F4F2FA;
-    --mm-muted: #B6B0CC;
-    --mm-line: #2E254E;
-  }
-  #mmLandingView {
+    display: block;
+    width: 100%;
     max-width: 1080px;
     margin: 0 auto;
-    padding: 16px;
+    padding: 14px;
     color: var(--mm-text);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
-  .mm-top-sticky {
+  body.dark #mmLandingView, [data-theme="dark"] #mmLandingView {
+    --mm-bg: #0F0B1D; --mm-card: #19132E; --mm-text: #F4F2FA; --mm-muted: #B6B0CC; --mm-line: #2E254E;
+  }
+  #mmLandingView .mm-top-sticky {
     position: sticky; top: 0; z-index: 40;
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
     padding: 10px 14px; margin-bottom: 16px;
     background: var(--mm-card); border: 1px solid var(--mm-line); border-radius: 14px;
   }
-  .mm-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--mm-purple); }
-  body.dark .mm-brand, [data-theme="dark"] .mm-brand { color: var(--mm-gold); }
-  .mm-brand img { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; border: 1px solid var(--mm-gold); }
-  .mm-nav-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-  .mm-btn {
+  #mmLandingView .mm-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--mm-purple); }
+  #mmLandingView .mm-brand img { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; border: 1px solid var(--mm-gold); }
+  #mmLandingView .mm-nav-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  #mmLandingView .mm-btn {
     min-height: 44px; padding: 0 14px; border-radius: 10px; font-weight: 700; cursor: pointer;
-    border: 1px solid var(--mm-line); background: var(--mm-card); color: var(--mm-text);
+    border: 1px solid var(--mm-line); background: var(--mm-card); color: var(--mm-text); white-space: nowrap;
   }
-  .mm-btn-primary { background: var(--mm-purple); color: #FFF; border-color: var(--mm-purple); }
-  .mm-btn-gold { background: var(--mm-gold); color: #161324; border-color: var(--mm-gold); }
-  .mm-sec { margin-top: 28px; }
-  .mm-hero {
-    padding: 24px 20px; border-radius: 18px;
+  #mmLandingView .mm-btn-primary { background: var(--mm-purple); color: #FFF; border-color: var(--mm-purple); }
+  #mmLandingView .mm-btn-gold { background: var(--mm-gold); color: #161324; border-color: var(--mm-gold); }
+  #mmLandingView .mm-sec { margin-top: 24px; }
+  #mmLandingView .mm-hero {
+    padding: 22px 18px; border-radius: 18px;
     background: linear-gradient(135deg, var(--mm-purple), var(--mm-purple-2)); color: #FFF;
   }
-  .mm-hero h1 { margin: 0 0 10px; font-size: clamp(1.65rem, 5vw, 2.4rem); line-height: 1.15; }
-  .mm-hero p { margin: 0 0 16px; color: #EFEAFF; }
-  .mm-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-  .mm-grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-  .mm-box { background: var(--mm-card); border: 1px solid var(--mm-line); border-radius: 14px; padding: 16px; }
-  .mm-box-action { width: 100%; text-align: left; cursor: pointer; min-height: 44px; }
-  .mm-featured { border: 2px solid var(--mm-gold); }
-  .mm-badge {
+  #mmLandingView .mm-hero h1 { margin: 0 0 10px; font-size: clamp(1.5rem, 4.5vw, 2.3rem); line-height: 1.15; }
+  #mmLandingView .mm-grid-3,
+  #mmLandingView .mm-grid-4 {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+  }
+  #mmLandingView .mm-preview-shell {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+    background: var(--mm-card); border: 1px solid var(--mm-line); border-radius: 14px; padding: 14px;
+  }
+  #mmLandingView .mm-box { background: var(--mm-card); border: 1px solid var(--mm-line); border-radius: 14px; padding: 16px; }
+  #mmLandingView .mm-box-action { width: 100%; text-align: left; cursor: pointer; min-height: 44px; }
+  #mmLandingView .mm-featured { border: 2px solid var(--mm-gold); }
+  #mmLandingView .mm-badge {
     display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 700;
     background: var(--mm-gold); color: #161324; margin-bottom: 8px;
   }
-  .mm-preview-shell {
-    display: grid; grid-template-columns: 1fr 120px; gap: 12px;
-    background: var(--mm-card); border: 1px solid var(--mm-line); border-radius: 14px; padding: 14px;
+  #mmLandingView .mm-palette { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  #mmLandingView .mm-palette span {
+    display: grid; place-items: center; height: 28px; border-radius: 6px; font-size: 12px;
+    background: var(--mm-bg); border: 1px solid var(--mm-line);
   }
-  .mm-palette { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-  .mm-palette span {
-    display: grid; place-items: center; height: 28px; border-radius: 6px;
-    font-size: 12px; background: var(--mm-bg); border: 1px solid var(--mm-line);
-  }
-  .mm-palette .done { background: var(--mm-purple); color: #FFF; }
-  details.mm-faq {
-    background: var(--mm-card); border: 1px solid var(--mm-line); border-radius: 12px;
-    padding: 12px 14px; margin-bottom: 8px;
-  }
+  #mmLandingView .mm-palette .done { background: var(--mm-purple); color: #FFF; }
+  details.mm-faq { background: var(--mm-card); border: 1px solid var(--mm-line); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; }
   details.mm-faq summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
-  .mm-foot { margin-top: 28px; padding: 18px 16px; border-top: 1px solid var(--mm-line); color: var(--mm-muted); font-size: 14px; }
+  #mmLandingView .mm-foot { margin-top: 24px; padding: 16px; border-top: 1px solid var(--mm-line); color: var(--mm-muted); font-size: 14px; }
   .mm-hidden-view { display: none !important; }
-  @media (max-width: 600px) { .mm-preview-shell { grid-template-columns: 1fr; } }
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
-</style>
-<style id="mm-phone-v4">
-  html, body {
-    max-width: 100%;
-    overflow-x: clip;
-  }
-  #mmLandingView, #mmLandingView * {
-    box-sizing: border-box;
-    max-width: 100%;
-  }
-  #mmLandingView {
-    width: 100%;
-    padding: 12px;
-    display: block;
-  }
-  #mmLandingView .mm-sec,
-  #mmLandingView .mm-hero,
-  #mmLandingView .mm-preview-shell,
-  #mmLandingView .mm-foot {
-    width: 100%;
-    float: none;
-  }
-  #mmLandingView .mm-grid-3,
-  #mmLandingView .mm-grid-4,
-  #mmLandingView .mm-preview-shell {
-    display: grid !important;
-    grid-template-columns: 1fr !important;
-    gap: 12px !important;
-  }
-  .mm-hidden-view {
-    display: none !important;
-  }
-  body.mm-is-authed #mmLandingView {
-    display: none !important;
-  }
-  body:not(.mm-is-authed) .mm-top-sticky ~ header,
-  body:not(.mm-is-authed) header.topbar,
-  body:not(.mm-is-authed) .top-bar {
-    display: none !important;
-  }
+  body.mm-is-authed #mmLandingView { display: none !important; }
   @media (min-width: 768px) {
     #mmLandingView .mm-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
     #mmLandingView .mm-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
-    #mmLandingView .mm-preview-shell { grid-template-columns: 1fr 140px !important; }
+    #mmLandingView .mm-preview-shell { grid-template-columns: minmax(0, 1fr) 150px !important; }
   }
 </style>
 </head>
