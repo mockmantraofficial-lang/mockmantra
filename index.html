@@ -353,6 +353,51 @@
   @media (max-width: 600px) { .mm-preview-shell { grid-template-columns: 1fr; } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 </style>
+<style id="mm-phone-v4">
+  html, body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+  #mmLandingView, #mmLandingView * {
+    box-sizing: border-box;
+    max-width: 100%;
+  }
+  #mmLandingView {
+    width: 100%;
+    padding: 12px;
+    display: block;
+  }
+  #mmLandingView .mm-sec,
+  #mmLandingView .mm-hero,
+  #mmLandingView .mm-preview-shell,
+  #mmLandingView .mm-foot {
+    width: 100%;
+    float: none;
+  }
+  #mmLandingView .mm-grid-3,
+  #mmLandingView .mm-grid-4,
+  #mmLandingView .mm-preview-shell {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+  .mm-hidden-view {
+    display: none !important;
+  }
+  body.mm-is-authed #mmLandingView {
+    display: none !important;
+  }
+  body:not(.mm-is-authed) .mm-top-sticky ~ header,
+  body:not(.mm-is-authed) header.topbar,
+  body:not(.mm-is-authed) .top-bar {
+    display: none !important;
+  }
+  @media (min-width: 768px) {
+    #mmLandingView .mm-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+    #mmLandingView .mm-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+    #mmLandingView .mm-preview-shell { grid-template-columns: 1fr 140px !important; }
+  }
+</style>
 </head>
 <body>
 
@@ -3623,6 +3668,25 @@ function mmOpenSupportWA() {
     .find((a) => a.id !== "mmWaSupportLink");
   const waLink = root.querySelector("#mmWaSupportLink");
   if (existingWa && waLink) waLink.href = existingWa.href;
+})();
+</script>
+<script id="mm-phone-v4-js">
+(function () {
+  function syncAuthBody() {
+    try {
+      const keys = Object.keys(localStorage || {});
+      const hasToken = keys.some(k => k.includes("auth-token") && localStorage.getItem(k));
+      const userEl = document.querySelector("[data-user-email], #userEmail, #profileName");
+      const hasUser = Boolean(userEl && userEl.textContent && userEl.textContent.trim());
+      const authed = Boolean(hasToken || hasUser);
+      document.body.classList.toggle("mm-is-authed", authed);
+      const dash = document.getElementById("mmDashboardView");
+      if (dash) dash.classList.toggle("mm-hidden-view", !authed);
+    } catch (_) {}
+  }
+  document.addEventListener("DOMContentLoaded", syncAuthBody);
+  window.addEventListener("storage", syncAuthBody);
+  setTimeout(syncAuthBody, 400);
 })();
 </script>
 </body>
